@@ -1,0 +1,42 @@
+package com.gitlab.minecraft_defense_force.asm.machineI.uyk43
+
+
+public enum class OperatingMode(memberID: Int, modeName: String) {
+   Manual,
+   ManualTarget,
+   HalfAuto,
+   FullAuto,
+   BMD;
+
+   public final val memberID: Int
+   public final val modeName: String
+   @JvmStatic
+   public OperatingMode.Companion Companion = OperatingMode.Companion(null);
+
+   public fun isAuto(): Boolean {
+      return this === FullAuto || this === HalfAuto
+   }
+
+   init {
+      this.memberID = memberID
+      this.modeName = modeName
+   }
+
+   public companion object {
+      public fun getOperatingModeFromInt(memberID: Int): OperatingMode {
+         var var10000: OperatingMode
+         when (memberID) {
+            0 -> var10000 = OperatingMode.Manual
+            1 -> var10000 = OperatingMode.ManualTarget
+            2 -> var10000 = OperatingMode.HalfAuto
+            3 -> var10000 = OperatingMode.FullAuto
+            4 -> var10000 = OperatingMode.BMD
+            else -> throw IllegalArgumentException(
+                  StringBuilder().append("Exception  OperatingMode getFromInt : ").append(memberID).toString()
+               ) as java.lang.Throwable
+         }
+
+         return var10000
+      }
+   }
+}

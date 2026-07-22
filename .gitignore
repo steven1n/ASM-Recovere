@@ -1,2 +1,48 @@
-# 忽略整个 IntelliJ IDEA 项目配置目录
+# ============================================
+# ASM-Recovere 逆向工程仓库 .gitignore
+# ============================================
+
+# ---- IDE / 系统 ----
 .idea/
+*.iml
+.DS_Store
+*.swp
+
+# ---- 构建产物 ----
+build/
+out/
+.gradle/
+bin/
+
+# ---- 第三方工具 jar（体积大，可自行下载，不进版本控制）----
+tool/*.jar
+# 如果想保留某个工具的jar，可用 ! 取消忽略，例如：
+# !tool/deobf_callsite.py 不受影响（不是.jar）
+
+# ---- 原始二进制与中间产物 ----
+# 原始混淆jar（受版权保护的发布产物，即使私有仓库也建议只在本地留存）
+original/*.jar
+# 解压出的 .class 字节码（可从jar再生，体积大）
+unpacked/
+# 反编译中间产物
+**/_raw_vineflower/
+# 旧的低质量反编译产物（已被 decompile_clean 取代）
+decompile/
+
+# ---- 脚本运行时产生的临时输出（可再生）----
+bytecode_scan_output/
+registration_scan_output/
+tree_report.txt
+project_structure.json
+package_summary.txt
+class_inventory.csv
+*_edges.csv
+
+# ============================================
+# 明确"应该"进版本控制的（作为提醒，无需配置）：
+#   decompile_clean/   <- 核心成果：高质量反编译源码
+#   tool/*.py          <- 你写的所有脚本
+#   scripts/*.py       <- 同上
+#   docs/              <- 所有分析文档
+#   build.gradle 等构建配置
+# ============================================
