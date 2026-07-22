@@ -9,37 +9,54 @@
 # Project Goal
 
 本项目目标不是简单反编译，而是尽可能恢复作者原始的 Forge 1.7.10 Kotlin 工程。
+# Aegis System Mod Reverse Engineering
 
-最终目标：
-
-- 恢复完整工程结构
-- 恢复源码可读性
-- 去除 CallSite_ASM 混淆
-- 恢复 Kotlin Data Class / Object / Companion
-- 恢复模块初始化关系
-- 最终重新编译运行
+> Reverse engineering and full source reconstruction of Aegis System Mod 1.5.7a (Minecraft Forge 1.7.10)
 
 ---
 
-# Current Status
+# Goal
 
-Version
+本项目目标：
 
-```
-ASM 1.5.7a
-Minecraft Forge 1.7.10
-```
+> **恢复作者原始工程结构，并最终重新编译整个 Mod。**
 
-Current Progress
+最终目标包括：
 
-- [x] 提取 JAR
-- [x] 获得全部 Class
-- [x] 批量反编译
-- [ ] 建立 Forge Workspace
-- [ ] 去除 CallSite_ASM
-- [ ] 恢复 Kotlin 特性
-- [ ] 修复全部编译错误
-- [ ] 成功重新编译
+- 100% Source Recovery
+- Restore Kotlin Source Style
+- Remove InvokeDynamic Obfuscation
+- Build Successfully
+- Produce Readable Source Code
+
+---
+
+# Current Progress
+
+## Stage 1 - Extract
+
+- [x] Extract JAR
+- [x] Obtain all .class files
+- [x] Batch decompile
+- [x] Build reverse engineering project
+
+---
+
+## Stage 2 - Analysis
+
+- [x] Find @Mod Entry
+- [x] Analyze project directory
+- [ ] Draw initialization flow
+- [ ] Analyze registration system
+
+---
+
+## Stage 3 - Recovery
+
+- [ ] Remove CallSite_ASM
+- [ ] Restore Kotlin syntax
+- [ ] Fix compiler errors
+- [ ] Successful build
 
 ---
 
@@ -55,7 +72,39 @@ Assets
 
 ```
 assets/
-    aegissystemmod/
+└── aegissystemmod/
+    ├── models/
+    ├── textures/
+    ├── sounds/
+    ├── lang/
+    └── logo.png
+```
+
+---
+
+# Mod Information
+
+```
+Mod Name
+Aegis System Mod
+
+Version
+1.5.7a
+
+Minecraft
+1.7.10
+
+Forge
+1.7.10
+
+Language
+Java + Kotlin
+
+Java
+Java 8
+
+Kotlin
+1.1.x
 ```
 
 ---
@@ -87,19 +136,8 @@ Aegis System Mod
 │   └── Other
 │
 ├── Cable System
-│   ├── MasterPort
-│   ├── SlavePort
-│   ├── InfinitySlavePorts
-│   └── Serializer
 │
 ├── Radar
-│   ├── SPY-1D V5
-│   ├── SPY-1D V6
-│   ├── OPS20
-│   ├── OPS24B
-│   ├── OPS28
-│   ├── SPS49
-│   └── LSD
 │
 ├── Radar Entity
 │
@@ -123,65 +161,181 @@ Aegis System Mod
 ├── ModelLoader
 ├── Vector
 ├── Matrix
-├── Particle
 ├── Observer
+├── Particle
 ├── Recipe
 └── CoreMod
 ```
 
 ---
 
-# Reverse Engineering Progress
+# Initialization Flow
+
+```
+Minecraft
+    │
+    ▼
+Forge Loader
+    │
+    ▼
+ModAegisSystem
+    │
+    ├── preInit()
+    │
+    ├── init()
+    │
+    ├── serverLoad()
+    │
+    ├── worldLoad()
+    │
+    ├── worldUnload()
+    │
+    └── missingMappings()
+```
+
+---
+
+## preInit()
+
+目前已发现：
+
+```
+preInit()
+
+│
+├── Config
+├── Logger
+├── PacketHandlerASM.init()
+├── ASMDebug.init()
+
+├── Proxy.preInit()
+
+├── Client
+│      ├── CustomModelLoader.init()
+│      ├── FireParticleIIconManager
+│      └── Renderer Registration
+│
+├── ForgeChunkManager
+│
+└── EventBus Register
+```
+
+---
+
+## init()
+
+```
+init()
+
+│
+├── Proxy.init()
+├── Recipes
+├── GUI
+├── Entity Register
+├── Block Register
+└── Network Register
+```
+
+---
+
+# Reverse Engineering Roadmap
 
 ## Phase 1
 
-- [ ] Main Mod
+- [x] Main Entry
 - [ ] Initialization Flow
 - [ ] Registration System
 
+---
+
 ## Phase 2
+
+基础数学库
 
 - [ ] Vector
 - [ ] Matrix
-- [ ] ModelLoader
+
+---
 
 ## Phase 3
 
-- [ ] Network
+基础系统
+
+- [ ] ModelLoader
+- [ ] Observer
 - [ ] Cable
+
+---
 
 ## Phase 4
 
-- [ ] Radar
-- [ ] RadarEntity
+通信系统
+
+- [ ] PacketHandlerASM
+- [ ] Network
+- [ ] DataLink
+- [ ] Link11
+
+---
 
 ## Phase 5
 
-- [ ] Weapon
-- [ ] Missile
+雷达系统
+
+- [ ] Radar
+- [ ] Radar Entity
+- [ ] SPY-1D
+- [ ] OPS28
+- [ ] SPS49
+
+---
 
 ## Phase 6
 
-- [ ] GUI
-- [ ] Renderer
+武器系统
+
+- [ ] Missile
+- [ ] MK41
+- [ ] SM-2
+- [ ] SM-3
+- [ ] CIWS
+- [ ] OTO127
+
+---
 
 ## Phase 7
 
+客户端
+
+- [ ] GUI
+- [ ] Renderer
+- [ ] Particle
+- [ ] Sound
+
+---
+
+## Phase 8
+
+Recovery
+
+- [ ] Remove InvokeDynamic
+- [ ] Restore Kotlin
 - [ ] Compile Successfully
 
 ---
 
-# Known Technologies
+# Technologies
 
 - Minecraft Forge 1.7.10
-- Kotlin 1.1.x
 - Java 8
+- Kotlin 1.1
 - ASM CoreMod
-- Custom Network System
-- Custom Cable System
+- InvokeDynamic
+- Kotlin Lazy Delegate
+- Custom Renderer
 - Custom Model Loader
-- Lazy Delegates
-- Invokedynamic / CallSite
+- Custom Packet System
+- Custom Cable System
 
 ---
 
@@ -189,34 +343,91 @@ Aegis System Mod
 
 ## Kotlin
 
-目前确认大量类由 Kotlin 编写，包括：
+确认使用 Kotlin 编写。
 
-- data class
+目前发现：
+
 - object
+- data class
 - Companion
 - Lazy
-- Extension Functions
+- Extension Function
+- Operator Overload
 
 ---
 
-## Obfuscation
+## InvokeDynamic
 
-存在自定义 InvokeDynamic 混淆：
+整个工程存在自定义 InvokeDynamic 混淆。
 
 ```
 CallSite_ASM
 ```
 
-后续需要恢复为普通 Java/Kotlin 调用。
+需要恢复：
+
+```
+CallSite_ASM
+
+↓
+
+普通 Java 方法调用
+```
 
 ---
 
-# TODO
+# Analysis Order
 
-下一步：
+为了恢复整个工程，采用以下分析顺序：
 
-1. 找到 @Mod 主入口
-2. 绘制初始化流程
-3. 分析所有 register()
-4. 建立调用关系图
-5. 开始恢复源码
+```
+Main
+    ↓
+Initialization
+    ↓
+PacketHandlerASM
+    ↓
+Proxy
+    ↓
+ModelLoader
+    ↓
+Network
+    ↓
+Cable
+    ↓
+Radar
+    ↓
+Weapon
+    ↓
+GUI
+    ↓
+Renderer
+```
+
+---
+
+# Final Goal
+
+```
+ASM.jar
+
+        ↓
+
+全部反编译
+
+        ↓
+
+恢复 Kotlin
+
+        ↓
+
+恢复工程结构
+
+        ↓
+
+成功编译
+
+        ↓
+
+得到作者原始源码
+```
