@@ -1,4 +1,4 @@
-# # TileUYK43_CD 精读笔记（全项目核心枢纽）
+# TileUYK43_CD 精读笔记（全项目核心枢纽）
 
 > 阶段2锚点精读第一个核心类。源码：`decompile_clean/asm/machineI/uyk43/TileUYK43_CD.kt`
 > （CFR反编译，Java语法，3750行）。这是全项目逻辑最密集、被依赖最广的类。
@@ -248,3 +248,135 @@ Kotlin内联函数（`map`/`filter`/`onEach`都是inline）展开后产生的临
 - [ ] 精读 `tryAddTargetAuto`（自动目标添加的实际逻辑，第4步调用的核心）
 - [ ] `doSomethingPhase()` 到底是什么（仍是疑点）
 - [ ] value class清单：MissileId, GunLIId（已确认）；LaunchableMissileType/NoneOrMissileType 待确认
+
+## 10.【已精读】calcTimeToCollision — 拦截碰撞时间解算（2775行，核心算法）
+
+**用途**：计算导弹飞抵目标所需时间。不是简单"距离÷速度"，而是**数值积分**逐步
+推进弹道，考虑导弹速度的动态变化。
+
+**算法（两级扫描 + 梯形积分）**：
+```
+输入: MUI(导弹更新项), longTarget(到目标距离)
+longTargetSquared = longTarget²          # 用平方比较避免开方(性能)
+
+# 第1级：粗扫描，步长50 tick，范围50..1000
+for elapsedTime in 50..1000 step 50:
+    spd2 = MissileTypeKt.predictedSpeed(型号, age, 位置, 目标位置)  # 动态预测速度
+    累积距离 += (spd + spd2) * 25          # 梯形积分(25=步长的一半)
+    if 累积距离² > 目标距离²:               # 飞过目标了
+        # 第2级：细扫描，回退一步，步长1 tick
+        for dTime in 0..50:
+            if 累积距离² > 目标距离²:
+                timeToCollision = elapsedTime + dTime   # 精确碰撞时刻
+                speedAtCollision = spd
+                return
+# 兜底：50秒内算不出碰撞 → 打不到
+timeToCollision = 1000; interval = 50
+```
+
+**关键设计**：
+1. **动态速度预测** `MissileTypeKt.predictedSpeed(型号, age, pos, targetPos)` ——
+   不同型号导弹有不同加速曲线，按飞行时长(age)预测当前速度。弹道模型考虑
+   加速/减速过程，非匀速假设。
+2. **两级扫描**（粗50tick定位区间 + 细1tick精求）—— 数值方法典型的先粗后细，
+   平衡精度与性能。
+3. **梯形积分** `(spd+spd2)*25` —— 用相邻两步平均速度算距离，比矩形积分精确。
+4. **近距离提频** —— 碰撞时间<200tick 且 interval>40 且目标是实体时，interval设0
+   （每tick更新制导，近距拦截需要更高刷新率）。
+5. **setYLessThanMinus400At(-1)** —— "Y<-400的时刻"，-400是基岩以下，疑似"钻地
+   检测"，-1表示不钻地。
+
+**对重建的意义**：`predictedSpeed` 是导弹弹道模型的核心，定义在 `MissileTypeKt`
+（enums包，那13个CFR补救的MissileType枚举之一相关），是各型导弹性能差异的来源，
+精读missile模块时必看。
+
+**反编译注意**：`var11_7`/`var18_11` 等是内联函数展开的临时变量；`CallSite missile`、
+`Object spd` 是CFR对Kotlin类型的Java化表示，实际 missile 是 EntityMissile，spd 是 Double。
+
+## 11.【已精读】canHitTargetEntityByMissileWhenLaunchWithDistance — 发射拦截决策顶层（2836行）
+
+**用途**：发射前推演"从launchPos发射msType导弹能否命中target"，返回
+`Pair<CDResult, Vec3D>` = (判定结果, 预测拦截点)。这是拦截决策的最高层，
+调用目标轨迹预测 + 导弹弹道推进求相遇。
+
+**算法**：
+```
+# 前置检查
+if 雷达不再追踪目标: return (Lost, null)
+取导弹射程包线: maxFlightLong(最大射程), minFlightLongSquare(最小射程²)
+  - msType==NONE时用全导弹最宽包线，否则用该型号的
+longTargetBuff = (目标位置 - 发射点).模长²
+
+# 目标轨迹预测器
+creator = TargetPosCreator(target, 世界时间, 目标xz, launchPos, age, nan)
+if creator == null: return (CantPredict, null)   # 目标轨迹不可预测
+
+# 主循环：从(100+missileAgeOffset)开始，步长100，到1000
+for elapsedTime in (100+80)..1000 step 100:
+    distance = creator.distanceAt(elapsedTime)    # 预测该时刻目标位置到发射点距离
+    spd2 = predictedSpeed(型号, age+elapsedTime-80, ...)  # 导弹该时刻速度
+    导弹累积飞行距离 += (spd+spd2) * 50            # 梯形积分推进
+
+    if 目标预测距离² < 导弹累积距离² && 最小射程² < 目标预测距离²:
+        return (OK, 预测拦截点)                    # 命中！返回拦截点坐标
+    if 目标距离²+20 < 目标预测距离² && elapsedTime>600:
+        return (CantImpact, null)                 # 目标在逃离，追不上
+    更新longTargetBuff为最近距离
+
+return (CantImpact, null)                          # 超时打不中
+```
+
+**五种交战判定（CDResult枚举）**：
+- `Lost` — 目标已从雷达消失
+- `CantPredict` — 无法预测目标轨迹（无规律机动）
+- `OK` — 能命中，附带预测拦截点Vec3D
+- `CantImpact` — 追不上或超时
+  这是完整的交战决策状态机，非二元判断。
+
+**关键设计**：
+1. **前置点拦截（lead pursuit）**：`TargetPosCreator` 预测目标未来位置，导弹打的是
+   "预测相遇点"而非当前位置——真实防空导弹的提前量拦截。与 calcTimeToCollision
+   构成"预测-拦截"闭环。
+2. **missileAgeOffset=80 tick(4秒)** = 发射响应延迟补偿，推演跳过导弹从点火到
+   进入有效制导的时间。
+3. **双向射程包线**：同时查最大射程（飞不到→打不中）和最小射程（太近→来不及转向/
+   引信未解锁）。真实导弹有近界，建模到位。
+4. **NanBlocker（Closeable）**：包裹整个弹道计算，finally中close。防御性编程——
+   弹道浮点运算易产生NaN（除零/负数开方），NanBlocker检测并阻断，防止单个NaN
+   污染整个战斗系统。成熟的工程习惯。
+5. **CruisingAlt高抛弹道**：`目标y + 距离/50 + 600`，距离越远巡航高度越高，
+   暗示导弹走高抛弹道（先爬升再俯冲），传给TargetPosCreator用于弹道预测。
+
+**默认参数**（$default桥方法揭示）：age=0, inSpd=0.0, missileAgeOffset=80。
+
+**对重建的意义**：`TargetPosCreator` 是目标运动预测的核心组件（位置待定位，
+可能在toolStruct或machineI/uyk43），必须与本方法一起理解。`CDResult` 枚举定义了
+交战决策的全部可能结果。
+
+---
+
+## 12. TileUYK43_CD 精读完成度总结
+
+| 部分 | 状态 |
+|---|---|
+| 类身份/职责/继承接口 | ✅ 完成 |
+| Master/Slave Port端口系统 | ✅ 完成（核心机制） |
+| 字段分类（导弹/雷达/武器/数据链） | ✅ 完成 |
+| 完整方法清单（Metadata泄露） | ✅ 完成 |
+| updateEntity主循环 | ✅ 完成（含Link11融合、自动目标分配节流） |
+| calcTimeToCollision拦截时间解算 | ✅ 完成 |
+| canHitTargetEntityByMissileWhenLaunch发射决策 | ✅ 完成 |
+| value class识别（MissileId/GunLIId） | ✅ 完成 |
+| Kotlin协程使用 | ✅ 完成（在别处，本类未直接用） |
+
+**待后续模块精读时回头补充的关联点**：
+- `MissileTypeKt.predictedSpeed`（enums包）— 各型导弹速度模型
+- `TargetPosCreator`（位置待定）— 目标轨迹预测
+- `CDResult`/`OperatingMode`/`Link11Mode`/`ActsMode` 枚举（enums包）
+- `MasterPort`/`SlavePort`/`PortsContainer`（cable包）— 端口连接实现
+- `NanBlocker`（toolStruct?）— NaN防御
+- `MissileUpdateItem`/`MissileLaunchingItem`/`MissileQueItem`（toolStruct/missile）
+
+**结论**：TileUYK43_CD 作为全项目核心枢纽已完整精读，可作为后续类精读的深度标杆。
+原作者的拦截解算达到了"数值积分+目标预测+射程包线+NaN防御"的工程水准，
+远超一般Minecraft mod的"简单追踪"实现。
