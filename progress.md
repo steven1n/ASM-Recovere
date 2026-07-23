@@ -25,7 +25,7 @@
 ## 部分完成（需要补齐才算数）
 
 - [x] `docs/06_radarEntity/` — 核心+server已完成，**缺**：recording子包、debugPoint子包
-- [ ] `docs/07_toolStruct/` — 核心机制（Coefficients/NanBlocker/LateInitArray/
+- [x] `docs/07_toolStruct/` — 核心机制（Coefficients/NanBlocker/LateInitArray/
   TickRunner/发射管理三层数据结构）已完成，**缺**：剩余约55个文件
   （NormalNetworkData, KotlinUtil, MissileLaunchingItemViewOfGunLI 等）
 - [ ] `docs/10_machineI_uyk43/` — 仅TileUYK43_CD一个类完成，**缺**：
