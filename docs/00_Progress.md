@@ -38,10 +38,10 @@
 ### 3.1 核心枢纽：TileUYK43_CD（战斗指挥）
 - Master/Slave Port端口系统：CD是几乎所有子系统的连接中枢
 - **完整拦截解算闭环**：
-    - `predictedSpeed`（导弹速度，分段多项式弹道拟合）
-    - `calcTimeToCollision`（碰撞时间，两级数值积分）
-    - `canHitTargetEntityByMissileWhenLaunch`（发射决策，前置点拦截+射程包线）
-    - `TargetPosCreator`（目标轨迹预测，主轴降维多项式拟合）
+  - `predictedSpeed`（导弹速度，分段多项式弹道拟合）
+  - `calcTimeToCollision`（碰撞时间，两级数值积分）
+  - `canHitTargetEntityByMissileWhenLaunch`（发射决策，前置点拦截+射程包线）
+  - `TargetPosCreator`（目标轨迹预测，主轴降维多项式拟合）
 - `updateEntity`主循环：Link11数据链融合 + 自动目标分配的分批节流
 - Kotlin value class（MissileId/GunLIId）确认使用
 
@@ -98,11 +98,31 @@
 
 ## 4. 项目级发现汇总（跨模块的重要结论）
 
-### 4.1 技术亮点（体现原作者工程能力的证据）
-1. 拦截解算闭环：数值积分+多项式回归+前置点拦截+NaN防御
-2. LaunchingItem统一状态机：导弹与火炮共用一套抽象，避免重复设计
-3. Cable端口协议：图搜索式连接+物理拓扑感知失效检测+专业网络同步协议
-4. CoreMod的ASM补丁：为原版打洞式增加性能优化所需的API
+### 4.1 技术亮点（体现原作者工程能力的证据）—— 累计已确认十三处以上
+
+**四大"超出游戏mod常规水准"的重大技术发现**（贯穿多个完全不同领域）：
+1. CD拦截解算（数值积分+最小二乘拟合+前置点计算+近炸引信解析几何）
+2. ActsWorld引擎级定制（自定义160格空间分区+US Standard Atmosphere式数学
+   平面地板，虽是游戏地形非大气，但同属"真实物理近似建模"精神）
+3. **EntitySM2.motion()跨音速空气动力学仿真**——真实推力曲线(BUST/SUSTAIN/
+   INERTIA)+**US Standard Atmosphere美国标准大气模型**+Cd(马赫数)阻力发散
+   曲线精确复现真实风洞数据形状
+4. **gui.newGui自研UI框架**——9-Slice纹理拉伸+OpenGL模板缓冲区滚动裁剪+
+   DSL声明式语法，媲美轻量级现代UI工具包
+
+**其余技术亮点**：LaunchingItem统一状态机(3处适配器模式)、Cable端口协议+
+洪水填充连通分量网络、CoreMod字节码注入(WeakHashMap去重)、雷达聚类算法
+(checkIsSpited图论BFS)、Coefficients手写最小二乘、NanBlocker诊断闭环、
+CMath查表三角函数库、SPY-1D雷达地平线公式、EntityMissileBase的强制区块
+加载+身份重建机制、"大方块"HitBox透明代理、罗德里格旋转公式(3处应用：
+SPY-1D定位/炮口焰方向/HitBox坐标转换)。
+
+### 4.1b 疑似bug/技术债追加
+
+| # | 位置 | 状态 |
+|---|---|---|
+| 5 | `weapon.vls/TileVLS.init()`的cellMissileStatus被覆盖两次 | 疑似bug，预装弹药STARE状态设计从未生效，待javap验证（简单赋值语句，非循环resugar，可信度较高） |
+| 6 | `weapon.vls/TileVLS.mqiLaunchSer` | **确认**：SM-3/ESSM/SM2Block4/SRBOC/VLA连EntityXXX类都不存在，非bug而是明确的开发缺口 |
 
 ### 4.2 疑似"控制流异常"清单 —— 已全部用javap字节码验证完毕
 
@@ -194,20 +214,108 @@
 
 
 
-## 5. 尚未系统精读的部分（后续候选）
+## 5. 本轮新增完成的模块（datalink → gui.toastAlert，一次性列出）
+
+> 这一轮精读一口气完成了几乎全部剩余模块。以下按完成顺序简要记录核心发现，
+> 详细内容见各自的文档文件。
+
+### 5.1 Datalink 模块（5/5文件）
+Link11数据链完整实现：`RadarSystemInfo`(压缩摘要传输)、`Link11Channel`(距离
+过滤，MAX_DISTANCE)、**`BmdExtraRadarInfo`(弹道导弹防御专用扩展——预测落点+
+命中时间的跨舰共享，对应真实CEC协同交战能力)**、`ILink11Member`接口契约、
+`Link11`全局信道管理器。→ `11_datalink/Datalink模块.md`
+
+### 5.2 machineI.uyk43 模块（18/18类）
+UYK-43核心枢纽的全部8个职能变体+支撑类。关键发现：**"切换UYK43Type需要真正
+替换TileEntity对象"**（非改字段）；`TileUYK43_WCS`是继CD后第二繁忙节点（完整
+接线图：CIWS/反舰导弹/防空导弹/VLS/显控台/GunFCS互锁）；`TileUYK43_LINK`确认
+Link11非单机模式需USC-42卫星终端；**`TileUYK43_SPY1D.canSeeEntityAt`用了真实
+雷达地平线物理公式**`(√h雷达+√h目标)×常数`；`LIContainer.defaultLimit=32`
+确认WCSFull阈值；`GunLIController`完整还原"分配→绑定炮塔→开火→驱动状态机→
+同步"全流程。→ `10_machineI_uyk43/UYK43其余变体_第一/二/三批.md`
+
+### 5.3 machineI.uyk44 模块（16/16类）
+三层指挥链确认：CD/WCS→UYK44薄壳中转→真实硬件。`TileUYK44GunFCS`的火控雷达
+互斥选择(FCS2/SPQ9)；`JavaHocks.java`——Kotlin泛型表达力不足时切回Java写桥接
+代码的务实设计。→ `12_machineI_uyk44/UYK44模块.md`
+
+### 5.4 machineI_other 模块（uyq21/anuyh3/cicClearBoard/electric，16/16类）
+**"先坐下再点一次才开界面"两段式交互设计**；UYQ21的ADS/WCS物理接线自动决定
+双模式(导弹台/炮控台)；**明确区分"真正互动设备"(UYQ21/Electric)与"纯装饰
+道具"(ANUYH3/ClearBoard)**。→ `13_machineI_other/machineI_other模块.md`
+
+### 5.5 machineO 模块（52/52类，14个子包）—— 含完成度全景图
+**用户提醒"很大一部分没完成"，精读证实并精确定位**：14个子模块中7个是纯空壳
+（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN），5个功能完整
+（FCS2/SPQ9/SPG62/NORA/USC42）。→ `14_machineO/machineO模块.md`
+
+### 5.6 Radar 模块（35/35类）—— 与machineO对比鲜明，无空壳设备
+**`EntityRadar.updateRadar`(830行)是全项目雷达探测真正的主引擎**，解开
+checkIsSpited触发时机（周期性全量重扫）和BMD独立检测路径两大悬案；大规模
+舰队距离排序性能优化；SPY-1D用完整雷达地平线公式，普通表面雷达用简化版
+（分层建模精细度）；**LSD显示的是CD的画面（共享ServerEntityRadarAccess），
+非独立追踪**；录像持久化为独立JSON文件。→ `15_radar/`（3份文档）
+
+### 5.7 Weapon 模块（35/35类）—— 武器架构完整分类
+**5种武器架构对照表**：CIWS(完全自主，EntityRadar.autoWeaponRadar直接调用)
+/干扰弹(简化触发)/反舰导弹(完整UYK44→WCS→CD)/舰炮(GunLIController分配+
+手动瞄准)/VLS(mqiLaunchSer队列)。`TileNavalGun`(703行)含真实弹壳抛出+冷却
+水粒子。**TileVLS.init()做了CFR技术债修复(262处CallSite全部还原)**，深度
+精读发现`cellMissileStatus`疑似bug（被覆盖两次，预装弹药STARE状态从未生效，
+待javap验证）；**`mqiLaunchSer`确认SM-3/ESSM/SM2Block4/SRBOC/VLA连
+EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管线缺失）。
+→ `16_weapon/`（5份文档）
+
+### 5.8 Missile 模块（entity 8/8 + 核心6类 + item 15类）
+**全项目技术含量最高的发现**：`EntitySM2.motion()`是真正的火箭推进+跨音速
+空气动力学仿真——含随时间变化的推力曲线(BUST/SUSTAIN/INERTIA真实固体火箭
+发动机阶段)、**`getDensity()`精确复现US Standard Atmosphere美国标准大气
+模型**、`Cd(马赫数)`阻力系数曲线精确复现真实跨音速阻力发散现象。
+`FlightPhase(LIFT/TURN/UP/FALL/STARE)`还原真实SAM垂直发射飞行剖面。
+`checkHit`是解析几何求解的近炸引信（两条运动轨迹线最近交会点）。
+**`MissileQueItem.wait=80`确认了CD核心算法`missileAgeOffset=80tick`的具体
+实现**——横跨整个精读历程的悬案闭环。TcTM确认为长航时(108分钟)定速巡航训练
+靶弹。CSV飞行数据记录仪(专业调试基础设施)。→ `17_missile/`（3份文档）
+
+### 5.9 小模块速览（hooks/debug/recipe/particle/modelLoader/block）
+- **hooks(7/7)**：CoreMod注入点消费端。`fireLivingAttackEvent`用WeakHashMap
+  做"同帧去重"，精巧设计。→ `24_hooks/hooks模块.md`
+- **debug(4/4)**：反射驱动的端口可视化+类型化打印器注册框架。**首次获得
+  确凿的日文文本证据**，强化原作者日本开发者背景判断。→ `23_debug/debug模块.md`
+- **recipe(1/1)**：全项目唯一合成配方——电缆。→ `20_recipe/recipe模块.md`
+- **particle(12/12)**：`CustomParticle.spawnParticle`三层性能过滤(ACTS跳过/
+  图形设置响应/150格视距剔除)。→ `21_particle/particle模块.md`
+- **modelLoader(11/11)**：**重要修正**——`GroupObject`已用Display List缓存
+  (按光照等级最多缓存5变体)，此前"每帧重提交顶点"的性能担忧不成立；
+  `MetasequoiaObject`确认是真正的mqo文本解析器（自我纠正了"可能是OBJ解析器"
+  的错误初判）。→ `22_modelLoader/modelLoader_渲染与数据结构.md`
+- **block(13/13)**：**电缆自身的洪水填充连通分量网络**(CableConnectionMaker，
+  cable模块重要补充机制)；**"大方块"HitBox幽灵占位实现原理解密**；罗德里格
+  公式第三处应用(HitBox交互坐标转换)。→ `19_block/block模块.md`
+
+### 5.10 gui.newGui + gui.toastAlert（40/40类）
+**本次逆向工程第四个"超出游戏mod常规水准"的技术亮点**：`EdgeReactRenderer`
+9-切片(9-Slice)纹理拉伸、`ScrollGuiElement`用OpenGL模板缓冲区实现真正的滚动
+裁剪、DSL声明式构建语法(`unaryPlus`运算符)、`RadioButtonController<T>`泛型
+单选组、内置可视化调试覆盖层(`drawDebug`)。`toastAlert`21个类验证了"简单GUI
+类过滤风险可控"的判断——具体Toast子类均为无逻辑数据配置类。
+→ `18_gui/gui_newGui_核心框架.md`, `gui_toastAlert.md`
+
+## 6. 尚未系统精读的部分（准确的剩余清单）
 
 | 模块 | 备注 |
 |---|---|
-| `radar`（8个子包） | 具体雷达型号实现 |
-| `machineO`（14个子包） | 外围传感器/执行器 |
-| `machineI.uyk44` | UYK-44火控计算机（9个职能变体） |
-| `weapon`（多个子包） | 具体武器系统实现 |
-| `missile.entity` | 导弹实体（580KB，全项目单模块最大） |
-| `gui` / `gui.newGui` | GUI系统（已知newGui是被gui使用的新组件库；已确认gui主动调用newGui，方向明确） |
-| `datalink` | Link11协议实现本体（下一站） |
-| `radarEntity/recording`, `radarEntity/debugPoint` | 雷达录制回放、调试点（radarEntity其余部分） |
-| `toolStruct`剩余部分 | `NormalNetworkData`, `KotlinUtil`, `MissileLaunchingItemViewOfGunLI`等 |
-| `PowerCategory`具体调度实现 | 枚举+网络协议(PowerMessage)已确认，`doSomethingPhase`层面的实际分配逻辑待查 |
+| `gui.radarGui` | 6个文件，雷达显示界面本体 |
+| `gui`本体 | 34个文件，具体界面类（最后一块） |
+| `exception` | **此前被跳过**，自定义异常类定义（PowerCantChangeException等已知被使用但未读源码） |
+| `observer` | **此前被跳过，需要优先**——Subject/Observer模式本体，全项目反复用到
+（ServerEntityRadarAccess/LIContainer等）但从未正式读过实现细节（订阅/退订
+机制、线程安全性等） |
+
+**下次回来的建议顺序**：先补`observer`（体量应该很小，但是理解全项目观察者
+模式实现细节的关键缺口）→ `exception` → `gui.radarGui` → `gui`本体（收官）。
+
+
 
 ## 6. 关于"能编译运行"的说明
 
@@ -238,10 +346,57 @@ docs/06_radarEntity/
   RadarEntity模块_第一批.md
   ServerRadarEntityData.md
   ComplexServerRadarEntityData.md
-docs/07_toolStruct/toolStruct_核心机制.md
+  RadarEntity_recording.md
+  RadarEntity_debugPoint.md
+docs/07_toolStruct/
+  toolStruct_核心机制.md
+  toolStruct_接口契约.md
+  toolStruct_基础工具.md
+  toolStruct_适配器与收官.md
 docs/08_network/Network模块_核心.md
 docs/09_acts/Acts模块_骨架.md
 docs/10_machineI_uyk43/
   TileUYK43_CD.md          核心枢纽类完整精读
   TargetPosCreator.md      目标轨迹预测
+  UYK43其余变体_第一批.md
+  UYK43其余变体_第二批.md
+  UYK43其余变体_第三批与收官.md
+docs/11_datalink/Datalink模块.md
+docs/12_machineI_uyk44/UYK44模块.md
+docs/13_machineI_other/machineI_other模块.md
+docs/14_machineO/machineO模块.md            含完成度全景图(7/14空壳待开发)
+docs/15_radar/
+  radar模块_核心引擎.md
+  radar_lsd模块.md
+  radar_具体型号与收官.md
+docs/16_weapon/
+  weapon_核心基类.md
+  weapon_CIWS.md
+  weapon_CH_HM发射器.md
+  weapon_VLS与收官.md
+  TileVLS_init精读.md
+docs/17_missile/
+  missile_entity_骨架.md   含全项目技术含量最高的EntitySM2.motion()发现
+  missile_核心与item.md   含MissileQueItem的80tick悬案闭环
+docs/18_gui/
+  gui_newGui_核心框架.md   含9-Slice/模板缓冲区裁剪/DSL语法三大发现
+  gui_toastAlert.md
+docs/19_block/block模块.md   含cable洪水填充网络+大方块HitBox机制两大补充发现
+docs/20_recipe/recipe模块.md
+docs/21_particle/particle模块.md
+docs/22_modelLoader/modelLoader_渲染与数据结构.md   含Display List渲染修正
+docs/23_debug/debug模块.md   含日文文本确凿证据
+docs/24_hooks/hooks模块.md   与CoreMod彻底闭环
+docs/99_Rebuild/装备参照表.md
+docs/PROGRESS.md              进度打勾清单，每完成一个模块请更新
 ```
+
+## 8. 下次继续的入口点
+
+按优先级：`observer`（体量小但是理解全项目观察者模式实现细节的关键缺口）→
+`exception`（自定义异常类定义）→ `gui.radarGui`（6文件，雷达显示界面本体）→
+`gui`本体（34文件，最后一块，收官）。
+
+完成以上四块后，整个mod的系统性精读将100%完成，之后的工作重心应转向：
+1. 按`4.4`的待开发清单和本文档各模块记录的"待办"逐项修复/补全
+2. 继续`重写代码进度`部分列出的模块（cable端口协议等）
