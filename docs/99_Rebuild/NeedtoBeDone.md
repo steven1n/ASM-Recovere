@@ -98,3 +98,80 @@ ESSM等案例是同一类问题的不同层级体现。
    直接影响拦截系统能不能应对不同类型的威胁
 3. TomahawkMissile/VLA/DataLINK4A/machineO的7个空壳设备——这些是"锦上添花"
    性质的内容扩展，可以按开发精力灵活安排，不是核心可玩性的阻塞项
+
+---
+
+## 附录：一个诚实记录的未解矛盾 —— TileMk158VLS 的真实格子数
+
+> 这一段完整记录了一次深入排查但最终没有得出结论的过程，如实保留，
+> 供以后重新审视或有新线索时参考，而不是勉强给出一个缺乏证据的解释。
+
+**用户确认的事实**：游戏里`Mk158`和`Mk159`是两个独立的可放置方块，右键
+打开后装载单元数量：`Mk159`=32个，`Mk158`=64个。用户明确排除了"版本不
+一致"的可能性（同一个jar，同一次测试）。
+
+**静态代码分析已排查、且全部证伪的假设**：
+
+1. **构造函数覆盖**：`TileMk41VLSBase`（抽象基类）只有一个无参构造函数
+   `init(this, 32, "Mk.159 VLS")`，`TileMk158VLS`/`TileMk159VLS`均未覆盖
+   构造函数（源码grep确认 + javap字节码确认，`TileMk158VLS`真实只有1个
+   无参构造函数、5个方法，没有任何隐藏方法）
+2. **方块放置时的动态大方块逻辑**：`BlockMk158VLS.kt`只有23行，是最简单
+   的单方块实现（`func_149915_a`直接`TileMk158VLS()`），没有`BigBlock`/
+   `IBigBlock`相关的多格拼接逻辑
+3. **物品堆叠数量**：`MissileItem`没有覆盖`maxStackSize`/
+   `getItemStackLimit`等任何堆叠数量相关方法，排除"32格×2堆叠=64发"的
+   猜测
+
+**结论**：静态代码层面（源码 + 字节码双重验证），`TileMk158VLS`和
+`TileMk159VLS`的格子数配置逻辑完全相同（都是基类默认的32），找不到任何
+让`Mk158`变成64格的机制。但用户确认游戏里`Mk158`确实是64格。
+
+**这是一个目前无法解释的真实矛盾**，已排查的方向全部证伪。可能的方向
+（未验证，仅供以后参考，不作为结论）：
+- 反编译/反混淆流程中，这部分代码可能存在我们未发现的还原错误
+  （`CallSite_ASM`混淆还原涉及17000+处调用，理论上不能100%排除个别
+  还原错误的可能，但目前没有具体证据指向哪里）
+- 可能存在我们完全没有找到的、真正配置64格的代码路径（比如某个我们
+  没有精读过的角落）
+
+**如果以后要重新调查，建议的下一步**（本轮未执行，留给未来）：
+- 直接对比`TileMk158VLS.class`的原始字节码指令（不经过Vineflower反编译，
+  用`javap -c`看完整的指令级别内容），确认`init`调用点传入的常量到底是
+  32还是64，排除反编译工具本身的问题
+- 检查是否存在跨版本的资源文件（如`.json`配置）动态控制格子数的可能性
+  （本次分析范围仅限`.kt`/`.java`源码，未检查`assets`资源目录）
+
+---
+
+## 重写代码的"欠账清单"（依赖顺序导致的暂时占位，必须回来补）
+
+> 按"一个模块写完才能下一个"的规则，以下是因为依赖的模块还没写到，
+> 暂时用占位/TODO处理的地方。每写完对应的依赖模块后，必须回来逐项补上。
+
+### 1. `toolStruct/MissileTarget.kt` — 依赖 `radarEntity` 模块
+
+`MissileTargetEntityServer`/`MissileTargetEntityClient`目前是`@Deprecated`
+占位类，`position`访问会直接抛异常。**待`radarEntity`模块（
+`ServerRadarEntityData`/`ClientRadarEntityData`）写完后，回来**：
+1. 给这两个类真正的构造参数类型（换掉占位的`Any`）
+2. 实现`position`真正读取雷达追踪目标的当前位置
+3. 实现原mod`writeData`/`readData`的服务端→客户端格式统一转换
+4. 保留原mod对`MissileTargetEntityServer`禁用Java默认序列化的设计
+
+### 2. `toolStruct/CustomTileEntity.kt` + `cable/WorldAccess.kt` — 依赖 `network`/`coreMod` 模块
+
+`sendToLoadingPlayers`扩展函数目前是空函数体（已用注释标注）。**待
+`network`模块（PacketHandlerASM等）和`coreMod`模块（ASM注入的
+`getLoadingPlayersAt`）写完后，回来**接上真正的"只通知区块观察者"逻辑。
+
+### 3. `cable/serializer/CableWireFormat.kt` — 依赖 `network` 模块
+
+`ChunkedPacketSink`接口标注了"怎么把分片数据变成真正的Minecraft网络包
+发出去"，目前完全没有实现。**待`network`模块写完后，回来**对接真实的
+Packet发送/接收。
+
+### 4. `enums/VLSType.kt` 附近 — Mk158的64格之谜（悬而未决，非依赖阻塞）
+
+不属于"依赖顺序"欠账，是一个我们排查了四条路径仍未解开的真实矛盾（详见
+本文档"附录"章节），留待以后有新线索时重新调查。
