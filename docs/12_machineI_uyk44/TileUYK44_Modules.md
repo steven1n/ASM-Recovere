@@ -124,23 +124,45 @@ MissileVLS, SatelliteTR, SurfaceRadar
   TileUYK44TomahawkMissile + 相关Block/Model/Renderer + 可能的
   EntityTomahawk导弹实体类
 
-## 待办：需要重新提取并精读这4个类型对应的文件
+## 【已确认，反编译代码实锤】LAMPS/VLA/DataLINK4A/TomahawkMissile
+## 是比"占位型号"更早期的"纯枚举占位"
 
-```bash
-# 建议重新完整提取uyk44目录，确认实际文件总数
-ls ~/IdeaProjects/ASM-Recovere/decompile_clean/asm/machineI/uyk44/
+> 用户后续追问后，直接反编译`UYK44Type.kt`得到确定性结论，以下更新此前的
+> "待办：需要反编译确认"章节。
+
+`UYK44Type.kt`的真实完整内容：
+
+```kotlin
+enum class UYK44Type {
+    None, LAMPS, VLA, SatelliteTR, SurfaceRadar, DataLINK11, DataLINK4A,
+    HarpoonMissile, TomahawkMissile, MissileVLS, GunFCS, MissileFCS, CIWS;
+
+    open fun createTE(): TileUYK44 = TileSimpleUYK44(this)   // 基类默认实现
+
+    // 只有以下8个类型override了createTE，指向真正有逻辑的Tile类：
+    // CIWS, DataLINK11, GunFCS, HarpoonMissile, MissileFCS, MissileVLS,
+    // SatelliteTR, SurfaceRadar
+    // LAMPS、VLA、DataLINK4A、TomahawkMissile 均未override，
+    // 全部落回基类默认值 —— TileSimpleUYK44(this)
+}
 ```
 
-这4个新类型可能带来的连锁待读项：
-1. `TileUYK44LAMPS`及其可能关联的直升机/反潜相关逻辑（machineO或别处可能
-   有对应的LAMPS终端硬件设备，此前未发现）
-2. `TileUYK44DataLINK4A`及Link 4A协议实现（`datalink`模块此前只读到Link11，
-   可能存在并行的Link4A实现未被发现）
-3. `TileUYK44VLA`的具体职责（与反潜火箭ASROC的关系）
-4. **`TileUYK44TomahawkMissile`——最重要的缺口**，可能牵连一整套此前完全
-   未发现的"战斧巡航导弹"武器系统（专属Entity/发射逻辑/可能是完全独立于
-   VLS体系的另一种导弹平台）
+**确定性结论**：`LAMPS`/`VLA`(uyk44语境)/`DataLINK4A`/`TomahawkMissile`这
+4个类型选中后实际生成的Tile，就是`TileSimpleUYK44`——也就是`None`(未配置)
+用的那个完全空壳类，没有任何端口、没有任何业务逻辑。这4个类型和选择`None`
+几乎是一模一样的东西。
 
-**这是通过实际游戏截图交叉验证发现代码精读缺口的好例子**——纯读反编译代码
-容易被提取脚本的过滤逻辑遮蔽某些内容，实际运行游戏/查看GUI能提供额外的
-交叉验证信息源。
+**这是比"占位型号"(SM-3/ESSM等导弹型号，machineO的7个空壳设备)更早期的
+完成度层级**——SM-3好歹有专属的空壳类和参数占位，而这4个类型连"为它写一个
+专属空壳类"这个最低门槛都没跨过，直接复用了`None`类型的实现。
+
+**完成度层级对照表**：
+| 层级 | 例子 | 具体表现 |
+|---|---|---|
+| 完整实现 | SM-2, TileFCS2, CIWS(uyk44) | 真实逻辑齐全 |
+| 占位(有专属空壳类) | SM-3/ESSM导弹型号, machineO的7个空壳设备 | 有专属类，但无端口/无逻辑 |
+| **纯枚举占位(无专属类)** | **LAMPS/VLA/DataLINK4A/TomahawkMissile** | **连createTE()都未override，直接复用None的空壳实现** |
+
+**印证用户猜测**：原作者大概率是先把"这个设备将来要做"的名字写进枚举（可能
+是规划阶段随手加入，或是为了让GUI按钮先出现），但完全没有开始写对应的Tile
+类实现。这是目前发现的所有"未完成内容"里，完成度最低的一批。
