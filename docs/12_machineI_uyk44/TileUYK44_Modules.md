@@ -43,7 +43,7 @@ class TileUYK44GunFCS : ICableUpdateTile {
     controllerPort: ControllerPort<*>           // 泛型端口，连WCS或TileUYK43_GunFCS
 
     doSomethingPhase():
-        根据连接的炮的FCSType，只允许fcsPort或spqPort二选一接受连接(互斥)
+    根据连接的炮的FCSType，只允许fcsPort或spqPort二选一接受连接(互斥)
 }
 ```
 **本批唯一有实际业务逻辑的类**——判断连接火炮需要哪种火控雷达(FCS-2或SPQ-9)，
@@ -95,3 +95,52 @@ SatelliteTR, SurfaceRadar（8个，配合TileSimpleUYK44推测还有None基础�
 
 **技术亮点**：JavaHocks.java展示了"Kotlin泛型表达力不足时切回Java写桥接代码"
 的务实工程决策，是一个值得记住的跨语言互操作技巧。
+
+---
+
+# 【重要补充】用户提供的实际游戏截图揭示了未精读的4个UYK44类型
+
+> 通过对照实际游戏内GUI截图（UYK44类型选择菜单），发现此前"16/16文件100%完成"
+> 的判断有误——`01_ModuleMap.md`最初统计machineI.uyk44包有27个文件，但当时
+> 只拿到16个文件的提取材料就误判为完整覆盖，实际遗漏了约11个文件，对应下面
+> 4个从未精读过的新类型。
+
+## 游戏截图确认的完整UYK44类型清单（12种，非此前认为的8种）
+
+**已精读(8个)**：CIWS, DataLINK11, GunFCS, HarpoonMissile, MissileFCS,
+MissileVLS, SatelliteTR, SurfaceRadar
+
+**未精读，本次通过截图新发现(4个)**：
+- **LAMPS**（轻型机载多用途系统）—— 真实对应舰载反潜直升机(SH-60等)的数据链
+  终端，用于母舰与直升机之间的战术数据交联
+- **DataLINK4A**（Link 4A）—— 真实美国海军战术数据链，比Link 11更早期，
+  专门用于舰载机引导。与`DataLINK11`是两种不同的数据链制式，说明这个mod
+  同时建模了两套历史上真实存在的Link协议
+- **VLA**（此前仅作为导弹型号出现，这里作为UYK44配置选项）—— 暗示可能存在
+  专门管理反潜火箭(ASROC)发射的UYK44控制单元，与导弹型号`VLA`是否有直接
+  代码关联待确认
+- **TomahawkMissile**（战斧巡航导弹）—— 全新的、完全未曾精读过的武器系统
+  分支，暗示存在专门的战斧导弹控制/发射逻辑，可能对应一套独立的
+  TileUYK44TomahawkMissile + 相关Block/Model/Renderer + 可能的
+  EntityTomahawk导弹实体类
+
+## 待办：需要重新提取并精读这4个类型对应的文件
+
+```bash
+# 建议重新完整提取uyk44目录，确认实际文件总数
+ls ~/IdeaProjects/ASM-Recovere/decompile_clean/asm/machineI/uyk44/
+```
+
+这4个新类型可能带来的连锁待读项：
+1. `TileUYK44LAMPS`及其可能关联的直升机/反潜相关逻辑（machineO或别处可能
+   有对应的LAMPS终端硬件设备，此前未发现）
+2. `TileUYK44DataLINK4A`及Link 4A协议实现（`datalink`模块此前只读到Link11，
+   可能存在并行的Link4A实现未被发现）
+3. `TileUYK44VLA`的具体职责（与反潜火箭ASROC的关系）
+4. **`TileUYK44TomahawkMissile`——最重要的缺口**，可能牵连一整套此前完全
+   未发现的"战斧巡航导弹"武器系统（专属Entity/发射逻辑/可能是完全独立于
+   VLS体系的另一种导弹平台）
+
+**这是通过实际游戏截图交叉验证发现代码精读缺口的好例子**——纯读反编译代码
+容易被提取脚本的过滤逻辑遮蔽某些内容，实际运行游戏/查看GUI能提供额外的
+交叉验证信息源。
