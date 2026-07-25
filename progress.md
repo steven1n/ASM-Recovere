@@ -30,7 +30,7 @@
   证实为误判——差异是Kotlin编译器生成的合成类）
 - [x] `cable`（24个文件，端口协议+网络同步协议）
 - [x] `coreMod`（ASM字节码注入）
-- [x] `radarEntity`（核心+server+recording+debugPoint，8个文件）
+- [x] `radarEntity`（核心+server+recording+debugPoint，**28个真实文件4462行**；此前记的"8个文件"只数了顶层包）
 - [x] `toolStruct`（61个源文件，接口契约+基础工具+适配器模式全覆盖）
 - [x] `network`（8个子包全部精读）
 - [x] `acts`（9/9文件，训练沙盒系统）
@@ -85,9 +85,26 @@
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
   —— **23项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
-- [x] `toolStruct` — 全部子部分编写完成 + 包结构拆分（9个子包：
-  math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
-  **✅拆分后已重新编译验证通过（2026-07-25 `./gradlew compileKotlin` BUILD SUCCESSFUL）**
+- [~] `toolStruct` — **⚠️ 此前误标为"全部子部分编写完成"，2026-07-25 写 `radarEntity`
+  时发现有真实缺口**。已完成部分：9 个子包
+  （math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
+  编译验证通过。**但原 56 个真实顶层文件里，以下 10 个类从未被重写**
+  （已逐个 grep 全 `src/main` 确认不是改名、不是跨包移动）：
+
+  | 缺失类 | 原体量 | 为何重要 |
+  |---|---|---|
+  | `MissileLaunchingItemViewOfGunLI` | 355 行 | **三大适配器模式之二**（让 GunLaunchingItem 伪装成 MissileLaunchingItem，见 AI_ONBOARDING 1.5） |
+  | `GunLaunchingItem` | 383 行 | 火炮版发射项，与 MissileLaunchingItem 镜像对称 |
+  | `WeaponEntityData` / `WeaponEntity` / `WeaponRadarEntityData` | 42+97+98 行 | **三大适配器模式之三**（统一真实实体 vs 雷达航迹） |
+  | `Tool` | 247 行 | 通用工具类 |
+  | `EntityBasicInfo` | 67 行 | **`radarEntity` 直接依赖，当前阻塞项** |
+  | `ASMRandom` | 42 行 | |
+  | `Link11Mode` | 37 行 | |
+  | `VlsModuleCell` | 20 行 | |
+
+  合计约 1388 行。**这正是 `AI_ONBOARDING.md` 6.2.1 警告过的失败模式**
+  （"enums 模块曾因此漏掉 CanisterType 家族"）——写了几个有意思的类就当模块完成。
+  离开阶段1 之前必须补完。
 - [~] `network` — **A 层基础设施已完成**（2026-07-25，编译+逻辑验证通过）：
   `ByteBufOutputStream`、`NetworkSerialization`（gzip/gunzip/forData/toData/
   readList/writeList/readCollectionTo/writeCollection/UTF8/outputStream，
@@ -148,8 +165,10 @@
 
 ## 四、下一步立即要做的事（优先级最高）
 
-**阶段1（横切基础设施）已收尾**（2026-07-25）：`cable`/`toolStruct`/`observer`/
-`exception`/`network` A层/`coreMod`+`hooks` 全部完成并提交。
+**🔴 阶段1 尚未真正收尾**：2026-07-25 动手写 `radarEntity` 时发现
+`toolStruct` 有 10 个类从未重写（约1388行，详见上文阶段1条目）。
+`cable`/`observer`/`exception`/`network` A层/`coreMod`+`hooks` 均已完成并提交，
+**但 `toolStruct` 必须先补完**——`radarEntity` 已被其中的 `EntityBasicInfo` 卡住。
 
 **测试基础设施已正规化**（2026-07-25）：配好 `src/test/kotlin` + JUnit 5 +
 `kotlin.test`，原先 5 个 `fun main()` 式烟雾测试全部迁移为 **40 个独立
@@ -158,16 +177,18 @@
 **新模块的验证一律写进 `src/test/kotlin/mil/usn/asm/<模块>/`，
 不要再往 `src/main` 塞验证脚本。**
 
-**下一步进入阶段2**，按依赖顺序：
+**下一步顺序**：
 
-1. **`radarEntity`**（下一个就做这个）——雷达追踪核心，8个文件全部精读完毕。
-   含`ServerRadarEntityData`/`ClientRadarEntityData`/`ComplexServerRadarEntityData`
-   （编队聚类图论算法）/录制回放/调试点。反编译源码在
-   `decompile_clean/asm/radarEntity/`（36个文件），精读文档
-   `docs/06_radar-entity/`下全部5份。**写完可立刻回补
-   `MissileTarget.kt` 的占位**（阶段2收尾检查清单第一条）。
-2. **`radar`**（35个类）——`EntityRadar.updateRadar`主引擎(830行)+LSD+6个型号。
-3. **`machineI.uyk43`**——CD核心枢纽，全项目最复杂模块，拦截解算算法建议单独
+1. **补完 `toolStruct` 的 10 个缺失类**（最高优先级，见 `TODO.md` P6 的🔴段）。
+   先做 `EntityBasicInfo`(67行) 解 `radarEntity` 的阻塞。
+2. **`radarEntity`**（已开工，未提交）——雷达追踪核心，**28个真实文件4462行**
+   （比此前记的"8个文件"大得多）。已写完：`RadarEnums`(枚举实参已用 javap 从
+   原 jar `<clinit>` 取回)、`RadarEntityInterfaces`、`ServerRadarEntityData`
+   (对数时间轴历史缓冲，5处 downTo 循环已 javap 核实)。待写：
+   `ServerEntityRadarAccess`/`Single`/`Complex`(928行编队聚类)/client/recording/
+   debugPoint。**写完可立刻回补 `MissileTarget.kt` 的占位**。
+3. **`radar`**（35个类）——`EntityRadar.updateRadar`主引擎(830行)+LSD+6个型号。
+4. **`machineI.uyk43`**——CD核心枢纽，全项目最复杂模块，拦截解算算法建议单独
    分配充分时间 + 额外的数值验证测试。
 
 **跨模块提醒**：从阶段2开始，每个业务模块要顺带把自己名下的 network B 层消息类

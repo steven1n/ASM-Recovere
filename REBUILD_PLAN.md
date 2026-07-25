@@ -38,9 +38,7 @@
 | `cable`（端口协议核心） | ✅ 完成，17项逻辑验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
 | `cable.serializer`（压缩分片） | ✅ 完成，23项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
-| `toolStruct` | ✅ 完成，已编译验证 | 全部子部分编写完成+包结构拆分（9个子包：
-  math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
-  拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
+| `toolStruct` | ⚠️ **未完成**（此前误标为完成） | 9个子包已写并编译通过，但原56个真实顶层文件里有**10个类从未重写**（约1388行），含三大适配器模式中的两个（`MissileLaunchingItemViewOfGunLI`/`WeaponEntityData`家族）。2026-07-25 写`radarEntity`时因`EntityBasicInfo`缺失而暴露。详见`progress.md`阶段1条目 |
 | `network` | 🟡 A层基础设施完成，B层消息类待随业务模块补 | A层（2026-07-25，编译+6项烟雾测试通过）：`ByteBufOutputStream`/`NetworkSerialization`（序列化工具库，含resugar artifact修正）/`PacketHandlerASM`（channel+发送方法+`PacketId`保留全部66个discriminator分配表）/`TileEntityMessage`基类（ACTS寻址用`ActsWorldResolver`接口seam占位）。B层64个具体消息类按约定随各自业务模块重写时再写 |
 | `coreMod` + `hooks` | ✅ 完成，22项逻辑验证通过，**已提交** | ASM字节码注入（8文件）+ 事件消费端`hooks`（7文件）。4个Visitor：实体受击钩子/TextureMap图标补注册/`PlayerManager`+`PlayerInstance`联手新增"查询区块观察玩家"公开API/替换`HooksKt._getLoadingPlayersAt`占位体。`build.gradle.kts`补`FMLCorePlugin`+`FMLCorePluginContainsFMLMod` manifest。同时回补`sendToLoadingPlayers`欠账（2026-07-25，Aegis-System-Mod commit d8f356b） |
 | `observer` | ✅ 完成，8项逻辑验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
@@ -48,6 +46,14 @@
 
 **阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
 - [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）
+- [ ] **🔴 补完 `toolStruct` 缺失的 10 个类**（2026-07-25 发现，约1388行）——
+  这是当前**最高优先级**，`radarEntity` 被 `EntityBasicInfo` 卡住。
+  建议顺序：`EntityBasicInfo`(67行，解阻塞) → `WeaponEntity`/`WeaponEntityData`/
+  `WeaponRadarEntityData`(237行，适配器模式三) → `GunLaunchingItem`(383行) →
+  `MissileLaunchingItemViewOfGunLI`(355行，适配器模式二) →
+  `Tool`/`ASMRandom`/`Link11Mode`/`VlsModuleCell`(346行)
+- [ ] 补完后重新核对：用"原始文件名清单 vs 重写工程实际类型名"逐个 diff，
+  不能再靠印象判断模块是否完整
 - [ ] `toolStruct`各子包的逻辑验证脚本（若有）重新跑通
 - [~] `network`模块：**A层基础设施已完成**（2026-07-25，编译+烟雾测试通过）。
   **B层64个具体消息类未写**——决定按约定随各自业务模块（li/gunLi/missile/
