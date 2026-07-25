@@ -145,7 +145,37 @@
 - [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25），
   **已提交（同 commit 2e959ec）**
 
-### 阶段2-5：未开始
+### 阶段2：雷达与核心枢纽（进行中）
+
+**规划变更（2026-07-25）**：`radarEntity` 与 `radar` **合并为一个块**一起写。
+原因是三方循环依赖——`ServerEntityRadarAccess` 持有 `TileUYK43_CD` 反向引用、
+`SingleServerRadarEntityData` 的构造要 `EntityRadar.getEntityNameForAssign`、
+而 `EntityRadar` 反过来消费雷达航迹。曾考虑接口 seam 拆开，最终判断两者咬合太紧、
+窄接口会切在不自然的地方，合并更诚实。详见 `REBUILD_PLAN.md` 阶段2。
+
+`radar` 的**渲染层 444 行剥离到阶段5**（6型号的 `*Model`/`*Renderer` 共12文件，
+依赖 `modelLoader`）。合并块的逻辑部分约 6800 行。
+
+- [x] `radarEntity` 枚举（`Ally`/`TargetKind`/`RadarEntityStatus`）+ 三个接口
+      —— 提交 da7fc0a。**枚举构造实参已用 javap 从原 jar `<clinit>` 取回**
+      （Vineflower 会把枚举实参全丢掉）：`Ally.Enemy = -1`（负数）、
+      `TargetKind.Submarine = 5`（4 是故意留的空档，传 4 抛异常）、
+      `RadarEntityStatus.Found(0,可见)/NotFound(1,不可见)/Lost(2,不可见)`
+- [x] `radarEntity.debugPoint` + `CommonEntityRadarAccess` —— 提交 7d6007e，
+      10 项测试。调试点增量同步：脏标记只在值真变时触发；删除靠哨兵名编码且
+      不写坐标
+- [x] `Logger`（合并块共同前置）—— 提交 104fb24
+- [~] `ServerRadarEntityData`（对数时间轴历史缓冲）—— **已写完但未提交**，
+      依赖尚未写的 `ServerEntityRadarAccess`，暂存 scratchpad。
+      **5 处 downTo 循环已 javap 逐条核实**（反编译把退出条件整个反了，
+      照抄会得到立刻 break 的空壳）；发现 `posBuffClear` 的真实 bug 与
+      `underCnt == 10` 死分支，详见 `docs/99_rebuild/need-to-be-done.md`
+- [ ] `CommonVars` / `ASMConfigCore`（共同前置，291行）
+- [ ] `ServerEntityRadarAccess`(324) / `Single`(395) / `Complex`(928，编队聚类图论)
+- [ ] `radarEntity` client(680) / recording(912)
+- [ ] `radar` 顶层 `EntityRadar`(829主引擎) 等 + `lsd`(1330) + 6型号 Block/Tile
+
+### 阶段3-5：未开始
 
 详见`REBUILD_PLAN.md`的完整阶段划分。
 
@@ -173,35 +203,54 @@
 
 ---
 
-## 四、下一步立即要做的事（优先级最高）
+## 四、今日（2026-07-25）进度小结与下一步
 
-**阶段1 已收尾**（2026-07-25）：`cable`/`toolStruct`/`observer`/`exception`/
-`network` A层/`coreMod`+`hooks` 全部完成并提交。
+### 本日完成
 
-`toolStruct` 曾发现缺 10 个类，核对依赖后确认：**能写的 4 项 285 行已补完**
-（commit da7fc0a，12 项测试），**余下 5 项 1103 行是真实的跨阶段依赖阻塞**，
-已转记为跨阶段欠账，不阻塞进入阶段2。
+| 提交 | 内容 |
+|---|---|
+| `d8f356b` | **`coreMod` + `hooks`**：ASM 字节码注入 4 个 Visitor + 事件消费端；回补 `sendToLoadingPlayers` 欠账；jar manifest 补 `FMLCorePlugin` |
+| `76816fc` | **测试基础设施正规化**：`src/test/kotlin` + JUnit 5，5 套烟雾测试迁为独立 `@Test`；顺带修掉"测试被打进发布 jar"的实际问题 |
+| `da7fc0a` | **补 `toolStruct` 缺口第一批**（4类285行）+ `radarEntity` 地基 |
+| `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
+| `104fb24` | **`Logger`** |
 
-**测试基础设施已正规化**（2026-07-25）：配好 `src/test/kotlin` + JUnit 5 +
-`kotlin.test`，原先 5 个 `fun main()` 式烟雾测试全部迁移为 **40 个独立
-`@Test`（现共52个用例），`./gradlew test` 一条命令全绿**。顺带修掉一个实际问题——这些测试
-原本躺在 `src/main` 里，会被编译进发布 jar 分发给玩家。
-**新模块的验证一律写进 `src/test/kotlin/mil/usn/asm/<模块>/`，
-不要再往 `src/main` 塞验证脚本。**
+**测试：40 → 62 个用例，全绿**（`./gradlew test`）。
 
-**下一步顺序**：
+### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 
-1. **补完 `toolStruct` 的 10 个缺失类**（最高优先级，见 `TODO.md` P6 的🔴段）。
-   先做 `EntityBasicInfo`(67行) 解 `radarEntity` 的阻塞。
-2. **`radarEntity`**（已开工，未提交）——雷达追踪核心，**28个真实文件4462行**
-   （比此前记的"8个文件"大得多）。已写完：`RadarEnums`(枚举实参已用 javap 从
-   原 jar `<clinit>` 取回)、`RadarEntityInterfaces`、`ServerRadarEntityData`
-   (对数时间轴历史缓冲，5处 downTo 循环已 javap 核实)。待写：
-   `ServerEntityRadarAccess`/`Single`/`Complex`(928行编队聚类)/client/recording/
-   debugPoint。**写完可立刻回补 `MissileTarget.kt` 的占位**。
-3. **`radar`**（35个类）——`EntityRadar.updateRadar`主引擎(830行)+LSD+6个型号。
-4. **`machineI.uyk43`**——CD核心枢纽，全项目最复杂模块，拦截解算算法建议单独
-   分配充分时间 + 额外的数值验证测试。
+1. `coreMod` 三个注入型 `MethodVisitor` 未覆写 `visitMaxs`，注入正确性依赖宿主
+   方法栈深 —— **已修**，烟雾测试用极简桩类复现了原始 `VerifyError`
+2. `fireLivingAttackEvent` 去重集合从不清空，第二次同参攻击去重失效 ——
+   **照实复现未擅自改**，待定夺（`TODO.md` P0）
+3. `ServerRadarEntityData.posBuffClear` 清空循环的下标恒为起点，同槽反复写、
+   后面全没清 —— **已修**（行为中性：唯一调用点在死分支里）
+4. 上条的调用点 `underCnt == 10` 永不成立（守卫是 `< 9`）—— 照实保留
+5. `WeaponRadarEntityData.isDead` 返回 `isVisibleFromRadar`，**逻辑反转** ——
+   字节码无取反指令，确认真实 bug。待该类落地时修（与 `Vec3IRange.contains` 同类）
+
+### 本日发现的文档失真（均已修正）
+
+- `toolStruct` 被三份文档标为"✅ 完成"，实际缺 10 个类。核对依赖后：4 类 285 行
+  确属漏写（已补完），5 类 1103 行是真实的跨阶段阻塞（已转欠账）。
+  **教训：光靠"编译通过"测不出漏写**——没人引用的类缺了也照样 BUILD SUCCESSFUL。
+  文件级 diff 复核方法已固化进 `AI_ONBOARDING.md` 6.2.1
+- `radarEntity` 规模记录"8个文件"实为 **28个真实文件4462行**
+- `machineO` 空壳设备数"7"实为 **9**（5+7=12≠14 是算术破绽）
+- `machineI.uyk44` 未完成项"5项"实为 **6项**（漏了 STR）
+- `TickRunnerSmokeTest.kt` 被当作既有范例引用，该文件**从未存在**
+- 55 处失效的文档交叉引用（`cc01868` 改 kebab-case 时遗留）
+
+### 下一步
+
+继续 **`radarEntity` + `radar` 合并块**，按依赖顺序：
+
+1. `CommonVars` / `ASMConfigCore`（291行，两模块共同前置）
+2. `ServerEntityRadarAccess`(324) + `Single`(395) + `Complex`(928) ——
+   这三个必须一起落地，`ServerRadarEntityData` 是 sealed 且事件总线里有
+   `is Single`/`is Complex` 分支
+3. `radarEntity` client / recording
+4. `radar` 顶层 `EntityRadar`(829) + `lsd`(1330) + 6型号 Block/Tile
 
 **跨模块提醒**：从阶段2开始，每个业务模块要顺带把自己名下的 network B 层消息类
-一起写掉（在`PacketHandlerASM.init()`逐条取消注释注册），这是阶段1定下的约定。
+一起写掉（在 `PacketHandlerASM.init()` 逐条取消注释注册），这是阶段1定下的约定。

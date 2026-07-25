@@ -76,15 +76,44 @@
 
 ### 阶段2：雷达与核心枢纽
 
+> **⚠️ 2026-07-25 规划变更：`radarEntity` 与 `radar` 合并为一个块一起写。**
+>
+> 动手写 `radarEntity` 时发现它与 `radar`、`machineI.uyk43` 之间是**真正的三方
+> 循环依赖**，不是线性的：`ServerEntityRadarAccess` 持有 `TileUYK43_CD` 反向引用，
+> `SingleServerRadarEntityData` 的构造要 `EntityRadar.getEntityNameForAssign`，
+> 而 `EntityRadar` 反过来消费雷达航迹数据。
+>
+> 曾考虑用接口 seam 拆开（照 `ActsWorldResolver` 的成例），最终选择**合并**——
+> 两者咬合太紧，窄接口会切在不自然的地方，且会多留两笔欠账。CD 仍排在其后。
+>
+> **合并块的范围**（约6800行反编译源码，是 `coreMod` 的近20倍）：
+> - `radarEntity` 全部（28个真实文件4462行）
+> - `radar` 的**逻辑部分**（3660 - 444 = 3216行）
+>
+> **`radar` 的渲染层 444 行剥离到阶段5**：6个雷达型号的 `*Model.kt`/`*Renderer.kt`
+> 共12个文件，依赖 `modelLoader.DirectionModelParallelLoad` + `toolStruct.IParallelModelLoad`
+> （都属阶段5）。这是个干净的天然切分，不是绕路。
+
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `radarEntity` | ⬜ 未开始（精读已完成，8个文件全部精读） | 含`ServerRadarEntityData`/
-`ClientRadarEntityData`/`ComplexServerRadarEntityData`（编队聚类图论
-算法）/录制回放/调试点 |
-| `radar` | ⬜ 未开始（精读已完成，35个类全部精读） | `EntityRadar.updateRadar`
-主引擎(830行)/LSD显控台/6个具体雷达型号 |
+| `radarEntity` + `radar`（合并块） | 🟡 **进行中** | 见下方进度细目 |
 | `machineI.uyk43` | ⬜ 未开始（精读已完成，45个文件全部精读） | CD核心枢纽
 +8种职能变体，是全项目最复杂的单一模块 |
+
+**合并块进度**（2026-07-25）：
+
+| 部分 | 状态 |
+|---|---|
+| `radarEntity` 枚举 + 接口 | ✅ 已提交 da7fc0a（枚举实参已用 javap 从原 jar `<clinit>` 取回） |
+| `radarEntity` `debugPoint` + `CommonEntityRadarAccess` | ✅ 已提交 7d6007e（10项测试） |
+| `Logger`（共同前置） | ✅ 已提交 104fb24 |
+| `ServerRadarEntityData`（对数时间轴历史缓冲） | 🟡 已写完但**未提交**——依赖尚未写的 `ServerEntityRadarAccess`，暂存于 scratchpad。5处 downTo 循环已 javap 核实 |
+| `CommonVars` / `ASMConfigCore`（共同前置，291行） | ⬜ 未开始 |
+| `ServerEntityRadarAccess`（事件总线324行） | ⬜ 未开始 |
+| `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ⬜ 未开始 |
+| `radarEntity` client(680) / recording(912) | ⬜ 未开始 |
+| `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ⬜ 未开始 |
+| `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ⬜ 未开始 |
 
 **阶段2收尾检查清单**：
 - [ ] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
@@ -144,6 +173,9 @@
 `UYQ21*`系列实际操作界面 |
 | `hooks`/`debug`/`recipe` | ⬜ 未开始（精读已完成，体量都很小） | 可以
 穿插在其他阶段空隙时间完成 |
+| `radar` 渲染层（12文件444行） | ⬜ 未开始 | 阶段2 合并块剥离出来的：6个雷达型号的
+`*Model.kt`/`*Renderer.kt`，依赖 `modelLoader.DirectionModelParallelLoad` +
+`toolStruct.IParallelModelLoad` |
 
 ---
 
