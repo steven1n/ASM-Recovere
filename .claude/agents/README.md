@@ -26,9 +26,10 @@
 
 | Agent | 职责 | 产出落点 |
 |---|---|---|
-| `decompile-reader` | 吃下大类的反编译源码，产出结构化规格 | 待定（尚未创建） |
-| `bytecode-verifier` | javap 核实单个方法的真实语义 | 回报给主控，重要结论进登记簿 |
-| `doc-auditor` | 交叉引用/数字/模块完整性的机械稽核 | 待定（尚未创建） |
+| `decompile-reader` | 吃下大类的反编译源码，产出结构化规格（**上下文防火墙**，900行→80~150行） | `docs/_specs/<模块>/<类名>.md` |
+| `bytecode-verifier` | javap 核实单个方法/字段/构造调用的真实语义 | 回报给主控（**无 Write 权限**，结论由主控审核后落盘） |
+| `doc-auditor` | 交叉引用/数字/模块完整性的机械稽核 | `docs/00_project/07_doc-audit-<日期>.md` |
+| `decompile-rescuer` | 抢救 Vineflower 彻底失败的方法（CFR + javap + 字节码注释三路互证） | `docs/_specs/<模块>/<类>.<方法>-rescued.md` |
 
 ### B 组 · 一次性语料扫描（跑一次，全工程受益）
 
@@ -133,5 +134,9 @@ sealed 类层次、git 都是串行点）。
 主控在这里记"该由谁做但还没派"的事。agent 也可以往登记簿里提。
 
 - `LaunchableMissileType` 的默认参数实参需要逐个核实
-  （`enum-arg-extractor` 发现，`bytecode-verifier` 或再派一次 `enum-arg-extractor`）
+  （`enum-arg-extractor` 发现 → 派 `bytecode-verifier`）
   → 已进 `TODO.md` P3.5，阶段4 写 `missile` 前必须做
+- ⚠️ **`cable/MasterPort.kt:84` 与 `toolStruct/Coefficients.kt:140` 是 Vineflower
+  彻底反编译失败的方法，而这两个模块都已经重写完并通过测试**——
+  等于当时是在看不到原方法体的情况下写的。派 `decompile-rescuer` 抢救出来后
+  与重写版本比对。→ 已进 `TODO.md` P3.5

@@ -69,6 +69,15 @@
       参照 `docs/04_enums/enum-wire-values.md` 里 `GunLaunchItemPhase` 的判别方法：
       看 `invokespecial` 走的是真构造器还是带 `DefaultConstructorMarker` 的合成版
 
+- [ ] ⚠️ **抢救两处"已重写但当时看不到原方法体"的方法**（2026-07-25 扫描发现）：
+      `cable/MasterPort.kt:84` 和 `toolStruct/Coefficients.kt:140` 是 Vineflower
+      彻底反编译失败的方法（源码里只剩 `$VF: Couldn't be decompiled` + 字节码注释），
+      **而 `cable` 和 `toolStruct` 都已经重写完并通过测试**——说明当时是在没有
+      原方法体的情况下写的，正确性没有依据。
+      派 `decompile-rescuer` 用 CFR + javap 抢救出来，**与重写版本逐条比对**。
+      这是验证既有代码，不只是补资料。全部受影响文件：
+      `grep -rn "Couldn't be decompiled" decompile_clean/`（11 个文件）
+
 - [ ] 用 `resugar-sweeper` 跑一次全语料循环边界扫描，产出对照表
       （`enum-arg-extractor` 已验证 agent 产出可信，这个可以放心跑）
 
