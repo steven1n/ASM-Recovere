@@ -1,6 +1,6 @@
 # REBUILD_PLAN.md
 
-> 重写工作的阶段/模块/优先级规划。与`docs/99_rebuild/完成度总清单.md`
+> 重写工作的阶段/模块/优先级规划。与`docs/99_rebuild/need-to-be-done.md`
 > （"mod内容缺什么"）配套使用——那份文档回答"原mod缺什么"，本文档回答
 > "重写工作该按什么顺序推进"。
 
@@ -58,7 +58,7 @@
   `ClassVisitor`机制）
 - [x] `observer`/`exception`补上（2026-07-25，已提交 commit 2e959ec）
 - [ ] 回头补上阶段0/1里所有标记"待`network`/`coreMod`补上"的占位代码
-  （对照`完成度总清单.md`的欠账清单逐项核对）
+  （对照`docs/99_rebuild/need-to-be-done.md`的欠账清单逐项核对）
 
 ### 阶段2：雷达与核心枢纽
 
@@ -77,7 +77,7 @@
   `MissileTargetEntityServer`/`MissileTargetEntityClient`的真实实现
   （依赖本阶段的`ServerRadarEntityData`/`ClientRadarEntityData`）
 - [ ] CD的拦截解算核心算法（`calcTimeToCollision`等）需要参照
-  `docs/10_machine-i-uyk43/TileUYK43_CD.md`逐一还原，这是全项目最
+  `docs/10_machine-i-uyk43/tile-uyk43-cd-00.md ~ -03.md`逐一还原，这是全项目最
   关键的核心算法，建议单独分配充分时间+额外的数值验证测试（比如
   构造已知输入输出的拦截场景，验证解算结果是否合理）
 
@@ -171,11 +171,16 @@
 ```
 REBUILD_PLAN.md              本文档
 AI_ONBOARDING.md             新AI/新开发者入职文档
-docs/00_总览.md               逆向工程全局导航
+progress.md                  精读 + 重写进度的唯一权威打勾清单
+TODO.md                      全部具体行动项（P0-P7 分级）
+docs/00_progress.md          逆向工程全局导航（正文标题仍写作"00_总览"）
 docs/99_rebuild/
-  完成度总清单.md              mod内容缺什么 + 重写欠账清单
-  系统结构图.txt               纯文本符号版整体架构图
-  装备参照表.md                真实装备参数考据数据
-docs/PROGRESS.md              精读进度打勾清单（精读阶段用，重写阶段
-                               可在本文档基础上另建重写进度追踪）
+  need-to-be-done.md         标题"完成度总清单"：mod内容缺什么 + 重写欠账清单
+  99_all-needed.md           标题"装备参照表"：真实装备参数考据数据
 ```
+
+**文件名与标题不一致**：上面 `docs/` 下三份文档的正文标题与文件名对不上
+（`cc01868` 改 kebab-case 时未同步标题）。按旧标题 grep 不到时查本表，
+不要断定文档缺失。此外，早期文档里提到的 `docs/99_rebuild/系统结构图.txt`
+（"纯文本符号版整体架构图"）**从未真正创建过**——git 全历史无任何提交添加
+过该文件，引用已删除。

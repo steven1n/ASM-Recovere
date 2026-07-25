@@ -1,4 +1,4 @@
-# PROGRESS.md
+# progress.md（根目录）— 精读 + 重写进度打勾清单
 
 > 精读进度 + 重写进度的打勾清单。本文件在本轮长期对话结尾处基于完整对话
 > 记录重新生成，反映截至目前的真实状态。请用这份覆盖本地旧版本。
@@ -58,7 +58,7 @@
 ### 精读阶段遗留的未解问题（非"未读"，是"读了但有矛盾"）
 
 - [ ] `TileMk158VLS`为何在游戏里是64格——四条排查路径已证伪，诚实记录为
-  未解矛盾（详见`docs/99_rebuild/完成度总清单.md`附录）
+  未解矛盾（详见`docs/99_rebuild/need-to-be-done.md`附录）
 - [ ] `HarpoonMissile`为何用户实测不可用——代码层面看是完整实现，矛盾未解
 
 **逆向工程精读阶段：实质性完成。** 剩余的是"已读但有解释不了的矛盾"，
@@ -111,7 +111,7 @@
 
 ---
 
-## 三、已知技术债/欠账（详见`docs/99_rebuild/完成度总清单.md`）
+## 三、已知技术债/欠账（详见`docs/99_rebuild/need-to-be-done.md`）
 
 - `toolStruct/launchingitem/MissileTarget.kt`的`MissileTargetEntityServer`/
   `MissileTargetEntityClient`占位，待`radarEntity`模块重写后补

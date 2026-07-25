@@ -2,7 +2,7 @@
 
 > 本文档是给**任何接手本项目的新AI/新开发者**看的入职文档。
 > 项目：AegisSystemMod（Minecraft Forge 1.7.10 Kotlin mod）逆向工程 + 从零重写。
-> 阅读顺序建议：本文档 → `docs/00_总览.md` → `docs/99_rebuild/完成度总清单.md`
+> 阅读顺序建议：本文档 → `docs/00_progress.md` → `docs/99_rebuild/need-to-be-done.md`
 > → `REBUILD_PLAN.md` → 具体要动手的模块对应的精读文档。
 
 ---
@@ -78,7 +78,7 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   深度——是"骨架扎实、肉没长满"的项目
 
 ### 1.4 十三处以上体现原作者工程能力扎实的技术亮点（精选，完整列表见
-`docs/00_总览.md`第4.1节）
+`docs/00_progress.md`第4.1节）
 1. **CD拦截解算**：数值积分+最小二乘拟合+前置点计算+近炸引信解析几何
 2. **ActsWorld引擎级定制**：自定义160格空间分区索引（16×10）+
    `FloorHeight`数学平面替代真实地形（不是标准Minecraft维度）
@@ -154,7 +154,7 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
    构造函数覆盖（无）、方块放置动态大方块逻辑（无）、物品堆叠数量（无覆盖）、
    独立次构造函数（javap确认只有1个）。用户100%确认是同一版本、单个方块、
    右键确实看到64格。**这是一个诚实记录的未解矛盾**，详见
-   `docs/99_rebuild/完成度总清单.md`附录。下一步建议：直接用`javap -c`
+   `docs/99_rebuild/need-to-be-done.md`附录。下一步建议：直接用`javap -c`
    看完整指令级字节码（不经过Vineflower反编译），或检查资源文件里有无
    动态配置格子数的可能性（本轮分析范围仅限.kt/.java源码）。
 2. **HarpoonMissile为何用户实测不可用**：代码层面`TileUYK44HarpoonMissile`
@@ -320,7 +320,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
    "看起来完整"而写一段自欺欺人的空转代码（`setSTARE()`的教训——发现
    STARE根本不属于当前枚举后，直接删除该方法并注释说明，而不是写一个
    什么都不做的假实现）
-5. **依赖顺序导致的占位，必须同步记入`docs/99_rebuild/完成度总清单.md`
+5. **依赖顺序导致的占位，必须同步记入`docs/99_rebuild/need-to-be-done.md`
    的"欠账清单"**，防止遗忘
 
 ### 6.3 与用户的沟通/工具使用纪律
@@ -342,12 +342,24 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 
 ### 7.1 必须提供给新AI的文档（按阅读优先级）
 1. **本文档**（`AI_ONBOARDING.md`）
-2. `docs/00_总览.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
-3. `docs/99_rebuild/完成度总清单.md`——mod内容缺什么的权威清单+欠账清单
+2. `docs/00_progress.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
+3. `docs/99_rebuild/need-to-be-done.md`——mod内容缺什么的权威清单+欠账清单
 4. `REBUILD_PLAN.md`（本次同步生成）——重写阶段/模块/优先级规划
-5. `docs/PROGRESS.md`——精读进度打勾清单
+5. `progress.md`（根目录）——精读+重写进度打勾清单
 6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
    `docs/06_radar-entity/`下的全部文件）
+
+> **⚠️ 文件名与正文标题不一致（`cc01868` 改 kebab-case 时未同步标题）**。
+> 早期文档/对话里按旧标题引用时，用下表换算，不要因为路径打不开就断定
+> 文档缺失：
+>
+> | 旧引用 | 真实路径 |
+> |---|---|
+> | `docs/00_总览.md` | `docs/00_progress.md`（正文标题仍是"00_总览"，内容是导航索引不是进度） |
+> | `docs/PROGRESS.md` | 根目录 `progress.md` |
+> | `docs/99_rebuild/完成度总清单.md` | `docs/99_rebuild/need-to-be-done.md` |
+> | `docs/99_rebuild/装备参照表.md` | `docs/99_rebuild/99_all-needed.md` |
+> | `docs/99_rebuild/系统结构图.txt` | **从未创建过**，git 全历史无此文件 |
 
 ### 7.2 必须提供的项目现状信息
 1. **当前`git log`/`git status`**——确认代码实际进度，不要轻信对话记忆
@@ -362,7 +374,8 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 ### 7.3 建议的第一步操作（新对话开场白模板）
 ```
 继续 AegisSystemMod 逆向工程+重写项目。
-已读 AI_ONBOARDING.md / 00_总览.md / 完成度总清单.md / REBUILD_PLAN.md。
+已读 AI_ONBOARDING.md / docs/00_progress.md /
+     docs/99_rebuild/need-to-be-done.md / REBUILD_PLAN.md / progress.md。
 
 两个工程：
 - 资料库 ASM-Recovere（反编译源码+文档+进度）
