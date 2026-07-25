@@ -43,9 +43,8 @@
   拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
 | `network` | ⬜ 未开始 | `PacketHandlerASM`+66种Packet+`IMessage`基础设施，`cable.serializer`真正发包依赖它 |
 | `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
-| `observer` | ⬜ 未开始（精读已完成） | `Subject`/`Observable`，体量小，建议提前到本阶段一起做，
-  toolStruct的某些部分（如未来的雷达追踪）会用到 |
-| `exception` | ⬜ 未开始（精读已完成） | 仅`PowerCantChangeException`一个类，体量小，可随手补上 |
+| `observer` | ✅ 完成，8项逻辑验证通过 | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件），编译验证通过（2026-07-25） |
+| `exception` | ✅ 完成，已编译验证 | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25） |
 
 **阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
 - [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）

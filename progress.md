@@ -76,8 +76,9 @@
   **✅拆分后已重新编译验证通过（2026-07-25 `./gradlew compileKotlin` BUILD SUCCESSFUL）**
 - [ ] `network` — 未开始
 - [ ] `coreMod` — 未开始
-- [ ] `observer` — 未开始（精读已完成，体量小）
-- [ ] `exception` — 未开始（精读已完成，体量小）
+- [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
+  subscribes{}工具函数（4文件），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**
+- [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25）
 
 ### 阶段2-5：未开始
 
