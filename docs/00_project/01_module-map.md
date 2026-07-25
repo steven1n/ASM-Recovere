@@ -1,4 +1,4 @@
-# 01_ModuleMap — Aegis System Mod 真实模块地图
+# 01_module-map — Aegis System Mod 真实模块地图
 
 > 数据来源：`scan_project.py` 对 `decompile/com/gitlab/minecraft_defense_force/asm` 的
 > 全量扫描结果（849 个源文件，91 个包）。本文档不是猜测，是对

@@ -2,7 +2,7 @@
 
 > 本文档是给**任何接手本项目的新AI/新开发者**看的入职文档。
 > 项目：AegisSystemMod（Minecraft Forge 1.7.10 Kotlin mod）逆向工程 + 从零重写。
-> 阅读顺序建议：本文档 → `docs/00_总览.md` → `docs/99_Rebuild/完成度总清单.md`
+> 阅读顺序建议：本文档 → `docs/00_总览.md` → `docs/99_rebuild/完成度总清单.md`
 > → `REBUILD_PLAN.md` → 具体要动手的模块对应的精读文档。
 
 ---
@@ -136,7 +136,7 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
    构造函数覆盖（无）、方块放置动态大方块逻辑（无）、物品堆叠数量（无覆盖）、
    独立次构造函数（javap确认只有1个）。用户100%确认是同一版本、单个方块、
    右键确实看到64格。**这是一个诚实记录的未解矛盾**，详见
-   `docs/99_Rebuild/完成度总清单.md`附录。下一步建议：直接用`javap -c`
+   `docs/99_rebuild/完成度总清单.md`附录。下一步建议：直接用`javap -c`
    看完整指令级字节码（不经过Vineflower反编译），或检查资源文件里有无
    动态配置格子数的可能性（本轮分析范围仅限.kt/.java源码）。
 2. **HarpoonMissile为何用户实测不可用**：代码层面`TileUYK44HarpoonMissile`
@@ -289,7 +289,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
    "看起来完整"而写一段自欺欺人的空转代码（`setSTARE()`的教训——发现
    STARE根本不属于当前枚举后，直接删除该方法并注释说明，而不是写一个
    什么都不做的假实现）
-5. **依赖顺序导致的占位，必须同步记入`docs/99_Rebuild/完成度总清单.md`
+5. **依赖顺序导致的占位，必须同步记入`docs/99_rebuild/完成度总清单.md`
    的"欠账清单"**，防止遗忘
 
 ### 6.3 与用户的沟通/工具使用纪律
@@ -312,11 +312,11 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 ### 7.1 必须提供给新AI的文档（按阅读优先级）
 1. **本文档**（`AI_ONBOARDING.md`）
 2. `docs/00_总览.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
-3. `docs/99_Rebuild/完成度总清单.md`——mod内容缺什么的权威清单+欠账清单
+3. `docs/99_rebuild/完成度总清单.md`——mod内容缺什么的权威清单+欠账清单
 4. `REBUILD_PLAN.md`（本次同步生成）——重写阶段/模块/优先级规划
 5. `docs/PROGRESS.md`——精读进度打勾清单
 6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
-   `docs/06_radarEntity/`下的全部文件）
+   `docs/06_radar-entity/`下的全部文件）
 
 ### 7.2 必须提供的项目现状信息
 1. **当前`git log`/`git status`**——确认代码实际进度，不要轻信对话记忆

@@ -1,7 +1,7 @@
 # modelLoader 模块 — 渲染机制与数据结构精读（第一批：5个类）
 
 > 精读来源：Vertex, TextureCoordinate, Face, GroupObject, ModelCustom。
-> CustomModelLoader/MqoModelLoader/三个ParallelLoad基类此前已精读（见02_AnchorReadingList
+> CustomModelLoader/MqoModelLoader/三个ParallelLoad基类此前已精读（见02_anchor-reading-list
 > 阶段的骨架分析），本次补齐渲染实现和数据结构部分。
 
 ---

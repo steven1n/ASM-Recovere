@@ -1,4 +1,4 @@
-# 04_Deobfuscation — invokedynamic 混淆的诊断与还原
+# 04_deobfuscation — invokedynamic 混淆的诊断与还原
 
 > 这是阶段2中途插入的"工具链攻坚"记录。解决了阻塞后续所有精读的反编译质量问题。
 

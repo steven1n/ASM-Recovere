@@ -45,7 +45,7 @@
 - `updateEntity`主循环：Link11数据链融合 + 自动目标分配的分批节流
 - Kotlin value class（MissileId/GunLIId）确认使用
 
-→ 详见 `10_machineI_uyk43/TileUYK43_CD.md`, `TargetPosCreator.md`
+→ 详见 `10_machine-i-uyk43/TileUYK43_CD.md`, `target-pos-creator.md`
 
 ### 3.2 Vector 模块（数学地基）
 - 惰性求值+缓存（`by lazy`）：全项目"平方比较避免开方"性能哲学的源头
@@ -74,8 +74,8 @@
 - **新发现待探索系统**：`PowerCategory`电力管理（Radar/Network/WeaponMissile/
   WeaponGun/Gui五类）
 
-→ 详见 `04_enums/Enums模块_第一批.md`（含第二批合并）, `LaunchableMissileType.md`,
-`MissileType_ParameterTable.md`
+→ 详见 `04_enums/Enums模块_第一批.md`（含第二批合并）, `launchable-missile-type.md`,
+`missile-type-parameter-table.md`
 
 ### 3.5 Cable 模块（全项目第二基础设施）
 - Master/Slave端口连接协议：真实图搜索+物理断线检测
@@ -94,7 +94,7 @@
   是网络性能优化的底层黑科技
 - 完成度评价：全项目少数"无占位迹象"的扎实模块之一
 
-→ 详见 `03_coreMod/CoreMod模块.md`
+→ 详见 `03_core-mod/CoreMod模块.md`
 
 ## 4. 项目级发现汇总（跨模块的重要结论）
 
@@ -168,8 +168,8 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 - 编队位置=全体成员质心（复用vector.average()）
 - Ally敌我识别、TargetKind按Y轴高度自动分类（善用游戏引擎特性简化实现）
 
-→ 详见 `06_radarEntity/RadarEntity模块_第一批.md`, `ServerRadarEntityData.md`,
-`ComplexServerRadarEntityData.md`
+→ 详见 `06_radar-entity/RadarEntity模块_第一批.md`, `server-radar-entity-data.md`,
+`complex-server-radar-entity-data.md`
 
 ### 3.8 toolStruct 模块（全项目耦合度最高的包，拦截系统的底层机制）
 - `Coefficients`：手写高斯消元法的最小二乘多项式拟合，含自动降阶容错
@@ -180,7 +180,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
   结构（交战意图/飞行物理状态/调度凭证），此前的悬案已解开
 - `GunLaunchingItem`：与MissileLaunchingItem镜像对称的火炮版实现
 
-→ 详见 `07_toolStruct/toolStruct_核心机制.md`
+→ 详见 `07_tool-struct/toolStruct_核心机制.md`
 
 ### 3.9 Network 模块（横切通信层，8个子包全部精读完毕）
 - `PacketHandlerASM`：66种Packet的完整注册清单，是整个mod功能面最细粒度的索引
@@ -232,22 +232,22 @@ UYK-43核心枢纽的全部8个职能变体+支撑类。关键发现：**"切换
 Link11非单机模式需USC-42卫星终端；**`TileUYK43_SPY1D.canSeeEntityAt`用了真实
 雷达地平线物理公式**`(√h雷达+√h目标)×常数`；`LIContainer.defaultLimit=32`
 确认WCSFull阈值；`GunLIController`完整还原"分配→绑定炮塔→开火→驱动状态机→
-同步"全流程。→ `10_machineI_uyk43/UYK43其余变体_第一/二/三批.md`
+同步"全流程。→ `10_machine-i-uyk43/UYK43其余变体_第一/二/三批.md`
 
 ### 5.3 machineI.uyk44 模块（16/16类）
 三层指挥链确认：CD/WCS→UYK44薄壳中转→真实硬件。`TileUYK44GunFCS`的火控雷达
 互斥选择(FCS2/SPQ9)；`JavaHocks.java`——Kotlin泛型表达力不足时切回Java写桥接
-代码的务实设计。→ `12_machineI_uyk44/UYK44模块.md`
+代码的务实设计。→ `12_machine-i-uyk44/UYK44模块.md`
 
 ### 5.4 machineI_other 模块（uyq21/anuyh3/cicClearBoard/electric，16/16类）
 **"先坐下再点一次才开界面"两段式交互设计**；UYQ21的ADS/WCS物理接线自动决定
 双模式(导弹台/炮控台)；**明确区分"真正互动设备"(UYQ21/Electric)与"纯装饰
-道具"(ANUYH3/ClearBoard)**。→ `13_machineI_other/machineI_other模块.md`
+道具"(ANUYH3/ClearBoard)**。→ `13_machine-i-other/machineI_other模块.md`
 
 ### 5.5 machineO 模块（52/52类，14个子包）—— 含完成度全景图
 **用户提醒"很大一部分没完成"，精读证实并精确定位**：14个子模块中7个是纯空壳
 （BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN），5个功能完整
-（FCS2/SPQ9/SPG62/NORA/USC42）。→ `14_machineO/machineO模块.md`
+（FCS2/SPQ9/SPG62/NORA/USC42）。→ `14_machine-o/machineO模块.md`
 
 ### 5.6 Radar 模块（35/35类）—— 与machineO对比鲜明，无空壳设备
 **`EntityRadar.updateRadar`(830行)是全项目雷达探测真正的主引擎**，解开
@@ -288,7 +288,7 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 - **modelLoader(11/11)**：**重要修正**——`GroupObject`已用Display List缓存
   (按光照等级最多缓存5变体)，此前"每帧重提交顶点"的性能担忧不成立；
   `MetasequoiaObject`确认是真正的mqo文本解析器（自我纠正了"可能是OBJ解析器"
-  的错误初判）。→ `22_modelLoader/modelLoader_渲染与数据结构.md`
+  的错误初判）。→ `22_model-loader/modelLoader_渲染与数据结构.md`
 - **block(13/13)**：**电缆自身的洪水填充连通分量网络**(CableConnectionMaker，
   cable模块重要补充机制)；**"大方块"HitBox幽灵占位实现原理解密**；罗德里格
   公式第三处应用(HitBox交互坐标转换)。→ `19_block/block模块.md`
@@ -311,7 +311,7 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 - `machineI.uyk44`的4个新类型(LAMPS/VLA/DataLINK4A/TomahawkMissile)——已直接
   反编译`UYK44Type.kt`确认：均未override`createTE()`，全部是复用`None`空壳
   实现的"纯枚举占位"，比SM-3等占位型号完成度更低（详见
-  `12_machineI_uyk44/UYK44模块.md`和`99_Rebuild/完成度总清单.md`）
+  `12_machine-i-uyk44/UYK44模块.md`和`99_rebuild/完成度总清单.md`）
 
 **方法论经验**：核对"是否真的漏读"时，必须对照反编译源码目录的真实文件列表
 （区分真实业务类 vs 编译器生成的`$`合成类），不能仅凭"提取材料数量少于统计
@@ -328,44 +328,44 @@ Mat3x3D.pow）应在填充编译阶段一并验证修复。
 ## 7. 文档索引
 
 ```
-docs/00_Project/
-  01_ModuleMap.md          真实依赖图验证过的模块地图（91个包完整分层）
-  02_AnchorReadingList.md  阶段2精读优先级清单
-  03_ModEntry.md           Mod入口分析 + 内容清单
-  04_Deobfuscation.md      反混淆全记录 + 方块注册ID核对表
+docs/00_project/
+  01_module-map.md          真实依赖图验证过的模块地图（91个包完整分层）
+  02_anchor-reading-list.md  阶段2精读优先级清单
+  03_mod-entry.md           Mod入口分析 + 内容清单
+  04_deobfuscation.md      反混淆全记录 + 方块注册ID核对表
   00_总览.md               本文档
 
 docs/01_vector/Vector模块.md
 docs/02_matrix/Matrix模块.md
-docs/03_coreMod/CoreMod模块.md
+docs/03_core-mod/CoreMod模块.md
 docs/04_enums/
   Enums模块_第一批.md（含第二批合并内容）
-  LaunchableMissileType.md
-  MissileType_ParameterTable.md
+  launchable-missile-type.md
+  missile-type-parameter-table.md
 docs/05_cable/Cable模块.md
-docs/06_radarEntity/
+docs/06_radar-entity/
   RadarEntity模块_第一批.md
-  ServerRadarEntityData.md
-  ComplexServerRadarEntityData.md
+  server-radar-entity-data.md
+  complex-server-radar-entity-data.md
   RadarEntity_recording.md
   RadarEntity_debugPoint.md
-docs/07_toolStruct/
+docs/07_tool-struct/
   toolStruct_核心机制.md
   toolStruct_接口契约.md
   toolStruct_基础工具.md
   toolStruct_适配器与收官.md
 docs/08_network/Network模块_核心.md
 docs/09_acts/Acts模块_骨架.md
-docs/10_machineI_uyk43/
+docs/10_machine-i-uyk43/
   TileUYK43_CD.md          核心枢纽类完整精读
-  TargetPosCreator.md      目标轨迹预测
+  target-pos-creator.md      目标轨迹预测
   UYK43其余变体_第一批.md
   UYK43其余变体_第二批.md
   UYK43其余变体_第三批与收官.md
 docs/11_datalink/Datalink模块.md
-docs/12_machineI_uyk44/UYK44模块.md
-docs/13_machineI_other/machineI_other模块.md
-docs/14_machineO/machineO模块.md            含完成度全景图(7/14空壳待开发)
+docs/12_machine-i-uyk44/UYK44模块.md
+docs/13_machine-i-other/machineI_other模块.md
+docs/14_machine-o/machineO模块.md            含完成度全景图(7/14空壳待开发)
 docs/15_radar/
   radar模块_核心引擎.md
   radar_lsd模块.md
@@ -375,7 +375,7 @@ docs/16_weapon/
   weapon_CIWS.md
   weapon_CH_HM发射器.md
   weapon_VLS与收官.md
-  TileVLS_init精读.md
+  tile-vls-init.md
 docs/17_missile/
   missile_entity_骨架.md   含全项目技术含量最高的EntitySM2.motion()发现
   missile_核心与item.md   含MissileQueItem的80tick悬案闭环
@@ -385,10 +385,10 @@ docs/18_gui/
 docs/19_block/block模块.md   含cable洪水填充网络+大方块HitBox机制两大补充发现
 docs/20_recipe/recipe模块.md
 docs/21_particle/particle模块.md
-docs/22_modelLoader/modelLoader_渲染与数据结构.md   含Display List渲染修正
+docs/22_model-loader/modelLoader_渲染与数据结构.md   含Display List渲染修正
 docs/23_debug/debug模块.md   含日文文本确凿证据
 docs/24_hooks/hooks模块.md   与CoreMod彻底闭环
-docs/99_Rebuild/装备参照表.md
+docs/99_rebuild/装备参照表.md
 docs/PROGRESS.md              进度打勾清单，每完成一个模块请更新
 ```
 

@@ -2,7 +2,7 @@
 
 > 精读来源：`matrix/Mat3x3D.kt`（全项目matrix模块唯一文件，417行）。
 > 依赖vector模块（Vec3D），是vector之上的薄封装，不构成独立大模块（已在
-> 01_ModuleMap.md验证）。
+> 01_module-map.md验证）。
 
 ---
 

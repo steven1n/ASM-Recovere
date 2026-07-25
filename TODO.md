@@ -94,7 +94,7 @@
 ## 参考文档索引（做以上任务时对应查阅）
 
 - 完整精读成果：`docs/00_总览.md`（全局导航）
-- 装备考据数据：`docs/99_Rebuild/装备参照表.md`
-- 完成度详情：`docs/99_Rebuild/完成度总清单.md`（本清单的详细版本）
-- 系统结构图：`docs/99_Rebuild/系统结构图.txt`
+- 装备考据数据：`docs/99_rebuild/装备参照表.md`
+- 完成度详情：`docs/99_rebuild/完成度总清单.md`（本清单的详细版本）
+- 系统结构图：`docs/99_rebuild/系统结构图.txt`
 - 精读进度追踪：`docs/PROGRESS.md`

@@ -1,6 +1,6 @@
 # REBUILD_PLAN.md
 
-> 重写工作的阶段/模块/优先级规划。与`docs/99_Rebuild/完成度总清单.md`
+> 重写工作的阶段/模块/优先级规划。与`docs/99_rebuild/完成度总清单.md`
 > （"mod内容缺什么"）配套使用——那份文档回答"原mod缺什么"，本文档回答
 > "重写工作该按什么顺序推进"。
 
@@ -75,7 +75,7 @@
   `MissileTargetEntityServer`/`MissileTargetEntityClient`的真实实现
   （依赖本阶段的`ServerRadarEntityData`/`ClientRadarEntityData`）
 - [ ] CD的拦截解算核心算法（`calcTimeToCollision`等）需要参照
-  `docs/10_machineI_uyk43/TileUYK43_CD.md`逐一还原，这是全项目最
+  `docs/10_machine-i-uyk43/TileUYK43_CD.md`逐一还原，这是全项目最
   关键的核心算法，建议单独分配充分时间+额外的数值验证测试（比如
   构造已知输入输出的拦截场景，验证解算结果是否合理）
 
@@ -170,7 +170,7 @@
 REBUILD_PLAN.md              本文档
 AI_ONBOARDING.md             新AI/新开发者入职文档
 docs/00_总览.md               逆向工程全局导航
-docs/99_Rebuild/
+docs/99_rebuild/
   完成度总清单.md              mod内容缺什么 + 重写欠账清单
   系统结构图.txt               纯文本符号版整体架构图
   装备参照表.md                真实装备参数考据数据

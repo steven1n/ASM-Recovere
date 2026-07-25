@@ -9,7 +9,7 @@
 
 ### 已100%完成精读的模块
 
-- [x] `00_Project`（4份元信息：ModuleMap/AnchorReadingList/ModEntry/Deobfuscation）
+- [x] `00_project`（4份元信息：module-map/anchor-reading-list/mod-entry/deobfuscation）
 - [x] `vector`（8个源文件，Vec2D/Vec3D/Vec3I/Vec3IRange/CastKt/RangeKt/UtilKt）
 - [x] `matrix`（Mat3x3D）
 - [x] `enums`（33个源文件全部核实，此前"少读3个"的判断已核对反编译目录后
@@ -44,7 +44,7 @@
 ### 精读阶段遗留的未解问题（非"未读"，是"读了但有矛盾"）
 
 - [ ] `TileMk158VLS`为何在游戏里是64格——四条排查路径已证伪，诚实记录为
-  未解矛盾（详见`docs/99_Rebuild/完成度总清单.md`附录）
+  未解矛盾（详见`docs/99_rebuild/完成度总清单.md`附录）
 - [ ] `HarpoonMissile`为何用户实测不可用——代码层面看是完整实现，矛盾未解
 
 **逆向工程精读阶段：实质性完成。** 剩余的是"已读但有解释不了的矛盾"，
@@ -85,7 +85,7 @@
 
 ---
 
-## 三、已知技术债/欠账（详见`docs/99_Rebuild/完成度总清单.md`）
+## 三、已知技术债/欠账（详见`docs/99_rebuild/完成度总清单.md`）
 
 - `toolStruct/launchingitem/MissileTarget.kt`的`MissileTargetEntityServer`/
   `MissileTargetEntityClient`占位，待`radarEntity`模块重写后补

@@ -1,7 +1,7 @@
-# 03_ModEntry — Mod入口点分析
+# 03_mod-entry — Mod入口点分析
 
 > 数据来源：`ModAegisSystem.kt`（@Mod主类）源码精读 + import清单统计。
-> 这是阶段2锚点精读的第一个完成项，对应 `02_AnchorReadingList.md` 的P0首条。
+> 这是阶段2锚点精读的第一个完成项，对应 `02_anchor-reading-list.md` 的P0首条。
 
 ---
 
@@ -140,7 +140,7 @@ Vineflower 在缺少 Kotlin 元数据时无法把这些 indy 调用点还原成�
    或用 **jadx** / **Procyon** 对比，看哪个对 Kotlin indy 的还原更好
 2. 或者在 Vineflower 反编译时**开启保留Kotlin元数据的选项**（如果jar里
    `.kotlin_module` 和 `@Metadata` 注解还在的话，反编译器应该能利用）
-3. **对于协程相关类**（见 `01_ModuleMap.md` 3.8节）和这种 indy 密集的入口类，
+3. **对于协程相关类**（见 `01_module-map.md` 3.8节）和这种 indy 密集的入口类，
    最可靠的还是**对照字节码**（我们已有的 `bytecode_structure.json`）来核对，
    不要完全信任反编译源码的控制流
 

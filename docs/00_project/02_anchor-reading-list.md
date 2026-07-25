@@ -1,6 +1,6 @@
-# 02_AnchorReadingList — 阶段2锚点精读清单
+# 02_anchor-reading-list — 阶段2锚点精读清单
 
-> 本清单基于 `01_ModuleMap.md` 第3节的真实依赖图分析结果生成，不是主观猜测。
+> 本清单基于 `01_module-map.md` 第3节的真实依赖图分析结果生成，不是主观猜测。
 > 排序即精读优先级。每完成一项，在对应模块的 `08_KeyClasses.md` 记录笔记，
 > 并同步勾掉这里的复选框。
 
@@ -21,7 +21,7 @@
    `ICableUpdateTile`(27实现)、`ICableConnectableTile`(13实现)——任何新增的"能通电缆的
    方块"都要接入这三个接口，这是重建/扩展时必须遵守的契约。
 5. **`IParallelModelLoad`(35个实现)** 说明模型加载是并行/异步的，很可能是Kotlin协程
-   （见 `01_ModuleMap.md` 3.8节）的主要落脚点，精读优先级高。
+   （见 `01_module-map.md` 3.8节）的主要落脚点，精读优先级高。
 
 ---
 

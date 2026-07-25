@@ -2,7 +2,7 @@
 
 > 精读来源：BlockLSD, LSDGuiMode, LSDMode, LSDModel, LSDRenderer,
 > RecordedVideoSaveController, TileLSD。这是radar模块体量最大的子包。
-> 注：TileLSD.kt有已知的CallSite_ASM残留（详见04_Deobfuscation.md记录，
+> 注：TileLSD.kt有已知的CallSite_ASM残留（详见04_deobfuscation.md记录，
 > 是Vineflower局部反编译失败，非新问题），本次通过参数信息仍能读懂逻辑语义。
 
 ---
