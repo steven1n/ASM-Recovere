@@ -84,7 +84,7 @@
   —— **17项逻辑验证通过**
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
-  —— **21项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
+  —— **23项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
 - [x] `toolStruct` — 全部子部分编写完成 + 包结构拆分（9个子包：
   math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
   **✅拆分后已重新编译验证通过（2026-07-25 `./gradlew compileKotlin` BUILD SUCCESSFUL）**
@@ -98,7 +98,26 @@
   6 项序列化烟雾测试 ALL PASS。**B 层 64 个具体消息类未写**——按约定随各自
   业务模块（li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时
   在 `PacketHandlerASM.init()` 逐条取消注释注册。
-- [ ] `coreMod` — 未开始
+- [x] `coreMod` + `hooks` — ASM 字节码注入（8文件）+ 事件消费端（7文件）。
+  4 个 Visitor：`EntityAttackEventVisitor`（所有实体受击可取消钩子）/
+  `TextureMapHookVisitor`（图标补注册）/`PlayerManagerHookVisitor` +
+  `PlayerInstanceHookVisitor`（联手给原版新增"查询区块观察玩家"公开 API）/
+  `HooksKtVisitor`（整体替换 `HooksKt._getLoadingPlayersAt` 占位方法体）。
+  **22 项逻辑验证通过 + 编译验证通过（2026-07-25）**，其中 4 项把转换结果真正
+  `Class.forName` 加载进 JVM，由字节码校验器验证手写的 frame/maxs。
+  **已提交（Aegis-System-Mod commit d8f356b）**
+
+  **相对原 mod 的两处有意修正**：
+  1. 三个注入型 `MethodVisitor` 覆写 `visitMaxs` 抬高 `maxStack`。原 mod 未覆写，
+     等于假定宿主方法栈深天然够用——真实 MC 里恰好成立所以从未暴露，但这让注入
+     正确性依赖宿主实现细节。烟雾测试用 `maxStack=1` 的极简实体复现出了
+     `VerifyError: Operand stack overflow`
+  2. 注入方法的泛型签名原写作 `Set<+EntityPlayerMP>`，与实际 `List` 描述符自相
+     矛盾（纯元数据，不影响运行），改正为 `List`
+
+  **已 javap 核实**：`fireLivingAttackEvent` 的去重语义确为"同一
+  `(entity, source, amount)` 三元组第二次调用才发事件"（反编译准确，非 artifact）。
+  照实复现，并在 KDoc 标注其集合永不清空的缺陷
 - [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
   subscribes{}工具函数（4文件+烟雾测试），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**，
   **已提交（Aegis-System-Mod commit 2e959ec，2026-07-25）**
@@ -115,24 +134,36 @@
 
 - `toolStruct/launchingitem/MissileTarget.kt`的`MissileTargetEntityServer`/
   `MissileTargetEntityClient`占位，待`radarEntity`模块重写后补
-- `CustomTileEntity.sendToLoadingPlayers`空函数体，待`network`+`coreMod`
-  模块重写后补
-- `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`未接入真实
-  网络层，待`network`模块重写后补
+- ~~`CustomTileEntity.sendToLoadingPlayers`空函数体~~ **✅已回补**
+  （2026-07-25，commit d8f356b）：新增
+  `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经 coreMod 注入的
+  `PlayerManager.getLoadingPlayersAt` 拿到区块观察者后逐个发包
+- `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`未接入真实网络层
+  ——**发送基础设施已齐备**，现在缺的是 B 层消息类
+  `CableConnectionDataPacketMessage`（PacketId=96），随相关业务模块补
+- `network/TileEntityMessage.kt`的`ActsWorldResolver`接口 seam，待`acts`+
+  `machineI.uyk43`写完后安装真实 resolver
 
 ---
 
 ## 四、下一步立即要做的事（优先级最高）
 
-`observer`+`exception`已完成并提交（commit 2e959ec）。阶段1现在**只剩
-network + coreMod**两块：
+**阶段1（横切基础设施）已收尾**（2026-07-25）：`cable`/`toolStruct`/`observer`/
+`exception`/`network` A层/`coreMod`+`hooks` 全部完成并提交。累计烟雾测试
+**76 项全通过**（cable 17 + cable.serializer 23 + observer 8 + network 6 +
+coreMod 22）。
 
-1. **`network`**（下一步就做这个）——`PacketHandlerASM`+约66个Packet消息类
-   +`IMessage`基础设施。反编译源码在`ASM-Recovere/decompile_clean/asm/network/`
-   （7个子包：missile/gunLi/other/link11/tileSync/li/radar + 顶层
-   `PacketHandlerASM`/`ByteBufOutputStream`/`TileEntityMessage`/`KotlinUtilKt`）。
-   精读文档`docs/08_network/network-modules-core.md`。写完可一次性回补
-   `CableWireFormat`真实发包 + `sendToLoadingPlayers`两项欠账。
-2. **`coreMod`**——ASM字节码注入（`getLoadingPlayersAt`等），全新技术挑战，
-   原mod用自定义`FMLPlugin`+`ClassVisitor`机制，单独分配时间。
-3. 阶段1收尾后按`REBUILD_PLAN.md`进入阶段2（radarEntity/radar/CD核心）。
+**下一步进入阶段2**，按依赖顺序：
+
+1. **`radarEntity`**（下一个就做这个）——雷达追踪核心，8个文件全部精读完毕。
+   含`ServerRadarEntityData`/`ClientRadarEntityData`/`ComplexServerRadarEntityData`
+   （编队聚类图论算法）/录制回放/调试点。反编译源码在
+   `decompile_clean/asm/radarEntity/`（36个文件），精读文档
+   `docs/06_radar-entity/`下全部5份。**写完可立刻回补
+   `MissileTarget.kt` 的占位**（阶段2收尾检查清单第一条）。
+2. **`radar`**（35个类）——`EntityRadar.updateRadar`主引擎(830行)+LSD+6个型号。
+3. **`machineI.uyk43`**——CD核心枢纽，全项目最复杂模块，拦截解算算法建议单独
+   分配充分时间 + 额外的数值验证测试。
+
+**跨模块提醒**：从阶段2开始，每个业务模块要顺带把自己名下的 network B 层消息类
+一起写掉（在`PacketHandlerASM.init()`逐条取消注释注册），这是阶段1定下的约定。

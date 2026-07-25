@@ -37,12 +37,12 @@
 |---|---|---|
 | `cable`（端口协议核心） | ✅ 完成，17项逻辑验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
-| `cable.serializer`（压缩分片） | ✅ 完成，21项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
+| `cable.serializer`（压缩分片） | ✅ 完成，23项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
 | `toolStruct` | ✅ 完成，已编译验证 | 全部子部分编写完成+包结构拆分（9个子包：
   math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
   拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
 | `network` | 🟡 A层基础设施完成，B层消息类待随业务模块补 | A层（2026-07-25，编译+6项烟雾测试通过）：`ByteBufOutputStream`/`NetworkSerialization`（序列化工具库，含resugar artifact修正）/`PacketHandlerASM`（channel+发送方法+`PacketId`保留全部66个discriminator分配表）/`TileEntityMessage`基类（ACTS寻址用`ActsWorldResolver`接口seam占位）。B层64个具体消息类按约定随各自业务模块重写时再写 |
-| `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
+| `coreMod` + `hooks` | ✅ 完成，22项逻辑验证通过，**已提交** | ASM字节码注入（8文件）+ 事件消费端`hooks`（7文件）。4个Visitor：实体受击钩子/TextureMap图标补注册/`PlayerManager`+`PlayerInstance`联手新增"查询区块观察玩家"公开API/替换`HooksKt._getLoadingPlayersAt`占位体。`build.gradle.kts`补`FMLCorePlugin`+`FMLCorePluginContainsFMLMod` manifest。同时回补`sendToLoadingPlayers`欠账（2026-07-25，Aegis-System-Mod commit d8f356b） |
 | `observer` | ✅ 完成，8项逻辑验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
 | `exception` | ✅ 完成，已编译验证，**已提交** | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25，同 commit 2e959ec） |
 
@@ -53,12 +53,23 @@
   **B层64个具体消息类未写**——决定按约定随各自业务模块（li/gunLi/missile/
   radar/tileSync/link11/other）重写时再补，不在阶段1一次性写完。因此本条
   在阶段1语境下视为"基础设施部分已完成"，B层消息类分散到阶段2-4各业务模块
-- [ ] `coreMod`完整编写（ASM注入部分需要研究Kotlin/Java环境下怎么复现
-  字节码注入，这是全新技术挑战，原mod用的是自定义`FMLPlugin`+
-  `ClassVisitor`机制）
+- [x] `coreMod`完整编写（2026-07-25，commit d8f356b）。ASM注入用
+  `org.ow2.asm:asm-debug-all:5.0.3`（Forge 1.7.10 自带，已在编译类路径上，
+  API 常量 `ASM5`=327680 与原mod一致），沿用原mod的自定义`FMLPlugin`+
+  `ClassVisitor`机制，未引入新框架
 - [x] `observer`/`exception`补上（2026-07-25，已提交 commit 2e959ec）
-- [ ] 回头补上阶段0/1里所有标记"待`network`/`coreMod`补上"的占位代码
-  （对照`docs/99_rebuild/need-to-be-done.md`的欠账清单逐项核对）
+- [x] 回头补上阶段0/1里所有标记"待`network`/`coreMod`补上"的占位代码：
+  `CustomTileEntity.sendToLoadingPlayers`已接通
+  （新增`PacketHandlerASM.sendPacketPlayersLoadingTheBlock`）。
+  剩余两项见下方"阶段1遗留欠账"
+
+**阶段1遗留欠账**（不阻塞进入阶段2，但必须记住）：
+- [ ] `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`仍未接真实网络层
+  ——发送基础设施现已齐备，但还缺 B 层消息类
+  `CableConnectionDataPacketMessage`（PacketId=96），随`cable`相关业务补
+- [ ] `toolStruct/launchingitem/MissileTarget.kt`占位，待阶段2`radarEntity`
+- [ ] `network/TileEntityMessage.kt`的`ActsWorldResolver` seam，待`acts`+
+  `machineI.uyk43`写完后安装真实resolver
 
 ### 阶段2：雷达与核心枢纽
 
@@ -157,7 +168,7 @@
 
 - **无正式测试框架**（`test` source set当前是`NO-SOURCE`）
 - 已建立的临时验证模式：在对应包内直接写`fun main()` + 手写`[PASS]/[FAIL]`
-  断言的"烟雾测试"文件（`CableSmokeTest.kt`/`TickRunnerSmokeTest.kt`/
+  断言的"烟雾测试"文件（`CableSmokeTest.kt`/`ObserverSmokeTest.kt`/`CoreModSmokeTest.kt`/
   `CableWireFormatSmokeTest.kt`），用`java -cp build/classes/kotlin/main:
   <kotlin-stdlib路径> <类名Kt>`的方式手动运行
 - **建议**：进入阶段2之前，考虑配置一个正式的`src/test/kotlin`源码集

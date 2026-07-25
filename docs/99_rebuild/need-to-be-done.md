@@ -74,6 +74,46 @@ ESSM等案例是同一类问题的不同层级体现。
 |---|---|---|
 | 1 | `vector/Vec3IRange.contains` | **确认真实bug**，逻辑反转 |
 | 2 | `weapon.vls/TileVLS.init()`的`cellMissileStatus`被覆盖两次 | 疑似bug，待javap验证 |
+| 3 | `hooks/EntityAttackEventKt.fireLivingAttackEvent`的去重集合从不清空 | **✅javap确认反编译准确**，是原mod真实行为，非artifact。见下方说明 |
+| 4 | `coreMod`三个注入型`MethodVisitor`未覆写`visitMaxs` | **重写时已修正**，见下方说明 |
+| 5 | `coreMod`注入方法的泛型签名`Set<+EntityPlayerMP>`与`List`描述符矛盾 | 纯元数据不影响运行，**重写时已改正为List** |
+
+### 4.1 关于 `fireLivingAttackEvent` 的去重语义（2026-07-25 javap 核实）
+
+字节码（`javap -p -c`）确认的真实逻辑：
+
+```
+140: Set.add(Float)        → boolean
+147: ifeq 152              → add()==false（已存在=重复）才跳去 post 事件
+150: iconst_0; ireturn     → add()==true（首次出现）直接返回 false，不发事件
+```
+
+即**同一 `(entity, source, amount)` 三元组第一次调用不发事件，第二次才发**。
+这是刻意的去重设计：`attackEntityFrom` 在子类→super 调用链上会被注入多次
+（每个签名匹配的类都被 patch），"第二次才发"使一次逻辑攻击只产生一个事件。
+
+**缺陷**：`WeakHashMap` 只能在 entity/DamageSource 被 GC 时回收整个条目，但
+`Set<Float>` 内部的 amount 集合从不清空。而 `DamageSource` 大量使用静态单例
+（`DamageSource.inFire` 等），所以**第二次发生同样参数的攻击时，会在调用链
+第一层就触发事件**，去重失效。重写代码照实复现了原行为并在 KDoc 标注，
+未擅自"修好"——因为正确的修法（比如按 tick 清空）会改变可观察行为，
+需要先确认原作者意图。
+
+### 4.2 关于 coreMod 的 `visitMaxs`（2026-07-25 重写时发现并修正）
+
+原 mod 的 `EntityAttackEventVisitor.InnerMethodVisitor` 等三个注入型
+`MethodVisitor` **都没有覆写 `visitMaxs`**。由于 `ASMClassTransformer` 用的是
+`ClassWriter(0)`（不自动重算 maxs），宿主方法原本声明的 `maxStack` 会被原样
+写出——如果它小于注入代码所需的栈深，JVM 校验器会以
+`VerifyError: Operand stack overflow` 拒绝加载该类。
+
+真实 MC 的 `attackEntityFrom`/`addPlayer`/`registerIcons` 实现栈深都天然够用，
+所以原 mod 从未暴露这个问题。但这让注入的正确性依赖于宿主方法的实现细节，
+一旦某个 mod 或某个版本提供了极简实现就会炸。
+
+重写代码已覆写 `visitMaxs` 抬高下限（分别为 3/2/1）。
+`CoreModSmokeTest` 用 `maxStack=1` 的极简实体和 `maxStack=0` 的极简
+`registerIcons` 复现了原始 `VerifyError`，修正后 22 项全通过。
 
 ## 5. 关于"精读覆盖率"的诚实说明（与本清单性质不同，另案处理）
 
