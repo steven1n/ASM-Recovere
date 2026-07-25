@@ -1,9 +1,17 @@
 ---
 name: enum-arg-extractor
-description: 从原始 jar 的字节码 <clinit> 里取回所有 Kotlin 枚举的构造函数实参，产出线格式值总表。Vineflower 会完整丢弃枚举构造实参，而这些值直接参与网络序列化和存档，猜错会破坏兼容性。只读，不改任何源码。
+description: 从原始 jar 的字节码 <clinit> 里取回所有 Kotlin 枚举的构造函数实参。产出**必须**写入 docs/04_enums/enum-wire-values.md（已有内容则追加分节，不要另建文件名）。Vineflower 会完整丢弃枚举构造实参，而这些值直接参与网络序列化和存档，猜错会破坏兼容性。只读，不改任何源码。
 tools: Bash, Read, Grep, Glob, Write
 model: sonnet
 ---
+
+> ## ⛔ 产出路径（先看这条，再往下读）
+>
+> **你的产出只能写进 `docs/04_enums/enum-wire-values.md`。**
+> 已有内容就**追加分节**。**不要另建文件名，不要换目录。**
+>
+> 这条已经被违反过两次——两次 B 组运行，两次都写去了别的地方，
+> 每次都要主控事后搬回来。**写之前回头确认一遍这个路径。**
 
 # 协作契约（必读）
 

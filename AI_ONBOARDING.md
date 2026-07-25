@@ -299,6 +299,18 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 1. **凡是涉及循环控制流的"诡异反编译代码"，必须用javap验证再下bug结论**，
    不能仅凭反编译源码的"控制流古怪"就判定是bug（已有3次假警报的教训）。
    简单的if-else/instanceof条件跳转链，反编译可靠，不需要额外验证。
+
+   ⚠️ **`// $VF: Unable to resugar` 这条注释底下盖着至少两种不同的缺陷**
+   （2026-07-25 `resugar-sweeper` 发现第二种）：
+
+   | 缺陷 | 表现 | 实例 |
+   |---|---|---|
+   | **边界颠倒** | 循环的方向/初值被搞反，渲染成立刻 break 的死循环 | `ServerRadarEntityData.update` 的 5 处 `downTo` |
+   | **布尔极性反转** | 内联 `while(cond){}` 丢了取反号，渲染成 `if (cond) break`——**语义完全相反** | `RadarDataRecorder.removeDuplicates` 的 `if (var23.has(var25)) break`，真实是 `while (has())` |
+
+   **看到这条注释不能只按"downTo 颠倒"一种模式脑补**，必须每次拉字节码看
+   `if_icmpge`/`ifeq`/`ifne` 到底是哪个分支跳到退出。
+   已核实的循环查 `docs/00_project/05_resugar-table.md`，不要重复验。
 2. **精读一个模块，必须核对反编译源码目录的真实文件数量**（排除Kotlin
    编译器生成的`$WhenMappings`/内联lambda等合成类），不能仅凭"提取材料
    数量少于统计数字"就断定有缺口，也不能不核对就宣称"100%完成"

@@ -66,20 +66,41 @@
 
 ## 2026-07-25 · resugar-sweeper · 第 1 次
 
-**状态**：🟡 运行中，结果待补。
+**范围**：`decompile_clean/asm/radarEntity/` + `radar/`。
+**未覆盖**：其余全部包（`machineI`/`machineO`/`weapon`/`missile`/`gui`/`acts`/
+`block`/`particle` 等），需要再派。`ServerRadarEntityData.kt` 的 5 处 `downTo`
+它主动跳过了（判定为主控已核实，不重复劳动）——**决定是对的，但这也意味着
+预设的三个验收锚点里有两个没被测到**。
 
-**范围**（预期）：`decompile_clean/asm/radarEntity/` + `radar/`。
-先限范围看小样质量，与 `enum-arg-extractor` 首跑同样的策略。
+**产出**：`docs/00_project/05_resugar-table.md`（160 行）
+判定分布：**7 ARTIFACT / 1 REAL_BUG / 0 FAITHFUL / 0 UNCERTAIN**。
 
-**验收锚点**（主控已亲手 javap 验过，用来判断产出对不对）：
-扫到 `radarEntity/server/ServerRadarEntityData.kt` 的 `update()` 时，
-应得出 `for (i in 8 downTo 5)` 与 `for (i in 9 downTo 1)`。**对不上即有问题。**
+**结论**：可信，已采纳。锚点 2（`posBuffClear` 应判 `REAL_BUG`）命中，且它
+额外指出该方法的调用分支不可达、"从未在原 mod 里被真正执行过"——与主控此前
+独立发现的 `underCnt == 10` 死分支互相印证。
 
-同一方法里另有两处已知结论，可一并对照：
-- `posBuffClear` 的清空循环：**REAL_BUG**——计数器自增但数组下标恒为起点 `i`，
-  同一槽被反复写 `size-i+1` 次，`i` 之后的槽一个都没清
-- `getXSpeedAverage`/`getZSpeedAverage` 的 `for (i in pointCount..1)`：
-  **ARTIFACT**，真实是正常的 `for (i in 1 until pointCount)`
+**🔑 最有价值的发现（新知识，不是复核）**：
+`// $VF: Unable to resugar` 这条注释底下**盖着至少两种不同的 resugar 缺陷**：
+1. 边界颠倒（已知）——`downTo` 方向/初值被搞反
+2. **布尔极性反转（新）**——内联 `while(cond){}` 丢了取反号，
+   渲染成 `if (cond) break`，语义完全相反。
+   实例：`RadarDataRecorder.removeDuplicates:212`
 
-> 本次运行时 agent 定义里还没有登记簿协议，所以这条由主控代填。
-> 下次跑之前会把协议加进 `resugar-sweeper.md`。
+它还用 `ComplexServerRadarEntityData.checkIsSpited` 的原始字节码转储做了独立
+交叉印证（那段同样用 `NextOp.has()`，字节码是 `ifeq exit`）。
+**已把这条方法论更新写进 `AI_ONBOARDING.md` 6.1。**
+
+**主控后续核查**：受此影响的 `toolStruct/container/NextOp.kt` 已重写，
+查得重写版是 `while (direction.has(iterator))`，**极性正确**，未受该 artifact 影响。
+
+**移交**：
+- `ComplexServerRadarEntityData.checkIsSpited` 整个方法反编译失败（源码里全是
+  原始字节码转储），超出循环扫描范围 → 派 `decompile-rescuer`
+- 其余包尚未扫，需再派本 agent
+
+**偏差**（已由主控修正）：
+1. **产出又写去了 `docs/99_rebuild/resugar-sweep-radarEntity-radar.md`**，
+   而非定义指定的 `docs/00_project/05_resugar-table.md`。
+   **这是两次 B 组运行、两次都跑偏**——已判定为定义的结构缺陷（产出路径埋在
+   正文 60 行之后），现已提到 frontmatter `description` + 正文第一屏的 ⛔ 横幅。
+2. 本次运行时定义里还没有协作契约与登记簿协议（跑的是旧定义），本条由主控代填。

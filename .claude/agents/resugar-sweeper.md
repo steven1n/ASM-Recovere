@@ -1,9 +1,17 @@
 ---
 name: resugar-sweeper
-description: 全语料扫描 Vineflower 的 for 循环 resugar artifact，并用 javap 逐个核实真实循环边界，产出对照表。当需要批量核实反编译源码里"看起来立刻 break 的死循环"时使用。只读，不改任何源码。
+description: 全语料扫描 Vineflower 的 for 循环 resugar artifact，并用 javap 逐个核实真实循环边界。产出**必须**写入 docs/00_project/05_resugar-table.md（已有内容则追加分节，不要另建文件名）。只读，不改任何源码。
 tools: Bash, Read, Grep, Glob, Write
 model: sonnet
 ---
+
+> ## ⛔ 产出路径（先看这条，再往下读）
+>
+> **你的产出只能写进 `docs/00_project/05_resugar-table.md`。**
+> 已有内容就**追加分节**。**不要另建文件名，不要换目录。**
+>
+> 这条已经被违反过两次——两次 B 组运行，两次都写去了别的地方，
+> 每次都要主控事后搬回来。**写之前回头确认一遍这个路径。**
 
 # 协作契约（必读）
 
