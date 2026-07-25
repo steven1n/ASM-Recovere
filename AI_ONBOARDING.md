@@ -14,11 +14,27 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 完整逆向工程（反混淆+精读），现在正在从零重写为一个新项目
 （包名`mil.usn.asm`，仓库路径本地为`~/IdeaProjects/Aegis-System-Mod`）。
 
-**当前所处阶段**：逆向工程精读部分已基本完成（除个别已知缺口外），重写
-代码进度在`vector`/`matrix`/`enums`/`cable`/`toolStruct`这几个基础模块，
-`toolStruct`包结构拆分（9个子包）已完成并通过编译验证（2026-07-25
-`./gradlew compileKotlin` BUILD SUCCESSFUL）。阶段1剩余：`network`/`coreMod`/
-`observer`/`exception`。
+**两个工程的分工（新接手第一件要搞清楚的事）**：
+- **`ASM-Recovere`**（本目录）= 逆向资料库 + 进度中枢。存放 `decompile_clean/asm/`
+  反编译源码、`docs/` 精读成果、`progress.md`/`REBUILD_PLAN.md`/`TODO.md`/
+  本文档等全部规划文档。**无 gradle 工程，不编译。**
+- **`Aegis-System-Mod`**（`~/IdeaProjects/Aegis-System-Mod`）= 真正的重写
+  gradle 工程。重写后的 Kotlin 代码（`src/main/kotlin/mil/usn/asm/`）全部在这里，
+  编译用 `./gradlew compileKotlin`。
+- **约定**：精读/规划/进度记录写在本目录；重写代码写进 `Aegis-System-Mod`。
+  提交时两个工程各自 commit。
+
+**当前所处阶段**（截至 2026-07-25）：逆向精读已实质性完成。重写进度：
+- 阶段0 地基：✅ `vector`/`matrix`/`enums`
+- 阶段1 横切基础设施：✅ `cable`/`toolStruct`（9子包）/`observer`/`exception`
+  （均已提交）；✅ `network` **A层基础设施**（`ByteBufOutputStream`/
+  `NetworkSerialization`/`PacketHandlerASM`+`PacketId`表/`TileEntityMessage`
+  基类，编译+6项烟雾测试通过，commit 623046d）；⬜ **`coreMod`（阶段1只剩这块）**
+- `network` **B层的64个具体消息类未写**——已决定按约定随各自业务模块
+  （li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时在
+  `PacketHandlerASM.init()` 逐条取消注释注册。这是对"一个模块一次写完"
+  原则的有意偏离，已在 `progress.md`/`REBUILD_PLAN.md` 标注。
+- 阶段2-5：未开始（精读全部完成，待推进）。
 
 ---
 
@@ -171,9 +187,19 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
    `MissileTargetEntityClient`是`@Deprecated`占位类，等`radarEntity`模块
    写完后要补上真实的`ServerRadarEntityData`/`ClientRadarEntityData`引用
 2. `tileentity/CustomTileEntity.kt` + `cable/WorldAccess.kt`——
-   `sendToLoadingPlayers`是空函数体，等`network`+`coreMod`模块写完后补上
-3. `cable/serializer/CableWireFormat.kt`——`ChunkedPacketSink`只有接口，
-   等`network`模块写完后接上真实的Packet发送/接收
+   `sendToLoadingPlayers`是空函数体。`network` A层已提供发送基础设施
+   （`PacketHandlerASM`），但真正回补还需`coreMod`注入的`getLoadingPlayersAt`
+   （查询区块观察玩家）到位，因此仍挂账，待`coreMod`写完补上
+3. `cable/serializer/CableWireFormat.kt`——`ChunkedPacketSink`只有接口。
+   `network` A层已就绪，但真正发包需要`cable`的`CableConnectionDataPacketMessage`
+   （B层消息类，PacketId=96）落地，届时用`PacketHandlerASM.sendPacketPlayersLoadingTheBlock`
+   接上。**注意**：`sendPacketPlayersLoadingTheBlock`这个发送扩展本身也还没写
+   （它依赖`coreMod`的`getLoadingPlayersAt`），A层目前只有`sendPacketServer/
+   All/EPM/Around`四个不依赖coreMod的发送方法
+4. `network/TileEntityMessage.kt`——`ActsWorldResolver`是接口seam，默认实现
+   把所有世界都当作非ACTS世界（正常路径可用）。等`acts`+`machineI.uyk43`
+   写完后安装真实resolver（`ActsWorldResolver.installed = ...`），打通
+   "世界套世界"训练沙盒寻址
 
 ### 3.3 需要你（AI）主动核实的风险点
 - `mil.usn.asm.tileentity.CustomTileEntity`真实继承了Forge的`TileEntity`
@@ -216,7 +242,10 @@ CD/WCS(第二层) → UYK44薄壳中转(第三层) → 真实武器/传感器硬
 - **Cable电缆网络**：Master/Slave端口图搜索 + 电缆自身的洪水填充连通
   分量网络（两套独立算法配合，前者管设备互联，后者管物理电缆分组）
 - **Network协议**：66种Packet，服务端权威架构，按需/全服广播区分，
-  GZIP压缩是集合类数据的默认编码规范
+  GZIP压缩是集合类数据的默认编码规范。**重写现状**：A层基础设施已完成
+  （见开头阶段说明），B层64个消息类的discriminator分配表完整保留在
+  `PacketId`对象里（重写工程`network/PacketHandlerASM.kt`），可作为
+  "每种玩家交互→Packet ID"的功能地图直接查阅
 - **PowerCategory电力系统**：`try+验证+失败反馈+兜底广播`容错范式
   （`PowerMessage`），正式玩家界面按分类分组展示（`UYQ21PowerGui`）
 - **导弹物理引擎**：`predictedSpeed`（CD用的简化多项式近似，用于快速
@@ -334,8 +363,24 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 ```
 继续 AegisSystemMod 逆向工程+重写项目。
 已读 AI_ONBOARDING.md / 00_总览.md / 完成度总清单.md / REBUILD_PLAN.md。
-当前 git 状态：[粘贴 git log --oneline -5 的结果]
-当前 docs/ 目录：[粘贴 find docs -name "*.md" 的结果]
-接下来想做：[具体任务，比如"继续写 radarEntity 模块" 或
+
+两个工程：
+- 资料库 ASM-Recovere（反编译源码+文档+进度）
+- 重写工程 ~/IdeaProjects/Aegis-System-Mod（gradle，代码写这里）
+
+当前资料库 git：[粘贴 git log --oneline -5]
+当前重写工程 git：[粘贴 cd Aegis-System-Mod && git log --oneline -5]
+当前 docs/ 目录：[粘贴 find docs -name "*.md"]
+接下来想做：[具体任务，比如"继续写 coreMod 模块" 或
             "调查 TileMk158VLS 64格之谜" 或 "补全 SM-3 导弹实体类"]
 ```
+
+### 7.4 权威进度文档的分工（避免文档打架）
+- `progress.md`（资料库根目录）= 精读+重写进度的**唯一权威打勾清单**，
+  含两工程关系说明。任何进度变化以它为准。
+- `REBUILD_PLAN.md`（资料库根目录）= 重写阶段/模块/优先级规划（阶段0-5）。
+- `TODO.md`（资料库根目录）= 全部具体行动项（P0-P7 分级）。
+- `docs/00_progress.md` = 逆向精读期的总结导航，第8节起指向上述三份文档，
+  **不再记录重写进度**（避免与 progress.md 重复冲突）。
+- 每完成一个模块并提交，请同步更新 progress.md + REBUILD_PLAN.md，并在
+  commit message 里写清对应的另一工程 commit 号，方便交叉追溯。
