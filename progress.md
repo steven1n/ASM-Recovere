@@ -166,7 +166,7 @@
       不写坐标
 - [x] `Logger`（合并块共同前置）—— 提交 104fb24
 - [~] `ServerRadarEntityData`（对数时间轴历史缓冲）—— **已写完但未提交**，
-      依赖尚未写的 `ServerEntityRadarAccess`，暂存 scratchpad。
+      依赖尚未写的 `ServerEntityRadarAccess`，**暂存于本仓库 `wip/`（见 `wip/README.md`）**。
       **5 处 downTo 循环已 javap 逐条核实**（反编译把退出条件整个反了，
       照抄会得到立刻 break 的空壳）；发现 `posBuffClear` 的真实 bug 与
       `underCnt == 10` 死分支，详见 `docs/99_rebuild/need-to-be-done.md`

@@ -107,7 +107,7 @@
 | `radarEntity` 枚举 + 接口 | ✅ 已提交 da7fc0a（枚举实参已用 javap 从原 jar `<clinit>` 取回） |
 | `radarEntity` `debugPoint` + `CommonEntityRadarAccess` | ✅ 已提交 7d6007e（10项测试） |
 | `Logger`（共同前置） | ✅ 已提交 104fb24 |
-| `ServerRadarEntityData`（对数时间轴历史缓冲） | 🟡 已写完但**未提交**——依赖尚未写的 `ServerEntityRadarAccess`，暂存于 scratchpad。5处 downTo 循环已 javap 核实 |
+| `ServerRadarEntityData`（对数时间轴历史缓冲） | 🟡 已写完但**未提交**——依赖尚未写的 `ServerEntityRadarAccess`，暂存于本仓库 `wip/`。5处 downTo 循环已 javap 核实 |
 | `CommonVars` / `ASMConfigCore`（共同前置，291行） | ⬜ 未开始 |
 | `ServerEntityRadarAccess`（事件总线324行） | ⬜ 未开始 |
 | `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ⬜ 未开始 |
