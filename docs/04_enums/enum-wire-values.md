@@ -226,20 +226,157 @@ launchCoolTimeModule / launchCoolTimeVLS），本身也无常量。它的 7 个 
 memberID 均已用 javap 核对（字节码里紧跟 name 字符串常量之后的
 `iconst_N`/`bipush N`），与反编译源码一致，无出入。
 
-**已知但未深挖的坑（不影响 memberID，仅影响物理参数）**：`MissileTypeESSM`、
-`MissileTypeSRBOC`（编号已单独确认过一次源码字面值 4092 掩码同样存在）、
-`MissileTypeSM3`、`MissileTypeSM2Block4`、`MissileTypeVLA` 这 5 个子类调用父类
-构造器时用的是 Kotlin 编译器为"默认参数"生成的合成构造器
-（`invokespecial ...<init>(...III Lkotlin/jvm/internal/DefaultConstructorMarker;)`），
-并携带一个默认参数位掩码（观察到的字面值是 `4092` = `0b111111111100`）。这意味着
-**反编译源码里出现的那些 `0.0, 0.0, 0.0, 0.0, null, ...` physics 字面量不一定是
-最终生效值**——掩码为 1 的位会被替换成 `LaunchableMissileType` 构造函数签名里
-声明的默认值，而不是调用处写的字面量。`MissileTypeSM2` 和 `MissileTypeTcTM`
-没有这个掩码（它们走的是不带掩码的普通 12-参构造器，说明源码里的物理参数字面量
-是真实生效值，可信）。**如果后续重写要用到 ESSM/SRBOC/SM3/SM2Block4/VLA 的
-maxHeight/minHeight/effectiveRange 等物理参数，需要单独把 `LaunchableMissileType`
-的默认参数值表和掩码位序对上，本次未做这一步（memberID 本身不受此掩码影响，
-因为 memberID 没有默认值、恒为显式传参，是可靠的）。**
+**物理参数的默认参数掩码已于 2026-07-25 解开**，见下面的专节。memberID 本身不受
+此掩码影响（没有默认值、恒为显式传参，可靠）。
+
+> ⚠️ **本段原有一条陈述已被字节码推翻，现予删除留痕**：原文称"`MissileTypeSM2`
+> 和 `MissileTypeTcTM` 没有这个掩码（它们走的是不带掩码的普通 12-参构造器，说明
+> 源码里的物理参数字面量是真实生效值，可信）"。**这是错的。7 个 object 全部走
+> 合成构造器**，SM2 和 TcTM 只是掩码位更少（部分掩码），不是没有掩码——它们各自
+> 都有物理参数被默认值覆盖。详见下节。
+
+#### 默认参数掩码解开结果（权威数值，阶段 4 写 `missile` 必须按此表）
+
+来源：`bytecode-verifier` 2026-07-25，主控已独立复验（复验范围见本节末）。
+
+**两个构造器并存**（`javap -p` 确认）：
+
+```
+private LaunchableMissileType(String, int, double, double, double, double,
+    ClosedFloatingPointRange, double, double, double, int, int);          // 12 参，真构造器
+        LaunchableMissileType(String, int, double, double, double, double,
+    ClosedFloatingPointRange, double, double, double, int, int,
+    int, DefaultConstructorMarker);                                       // 14 参，合成构造器
+```
+
+**7 个 object 的 `<init>` 里 `invokespecial` 打的全是 14 参合成版本，无一例外。**
+
+掩码位序按声明参数顺序、从第一个参数起算 bit0（`name`=bit0、`memberID`=bit1，
+这两位从不被命中）：
+
+| bit | 位值 | 参数 | 默认值（合成构造器内表达式） |
+|---|---|---|---|
+| 2 | 4 | maxHeight | `-1.0` |
+| 3 | 8 | minHeight | `0.0` |
+| 4 | 16 | minFlightLong | `-1.0` |
+| 5 | 32 | maxFlightLong | `-1.0` |
+| 6 | 64 | effectiveRange | `RangesKt.rangeTo(1.0, -1.0)` ← 倒置区间，**不是 null** |
+| 7 | 128 | interceptionStartRadius | `0.0` |
+| 8 | 256 | interceptionStartRadiusOnBMD | **`dload 12` = 此刻的 interceptionStartRadius** ← 动态默认值，非常量 |
+| 9 | 512 | destroySPD | `-1.0` |
+| 10 | 1024 | launchCoolTimeModule | `20` |
+| 11 | 2048 | launchCoolTimeVLS | `10` |
+
+字节码证据（`LaunchableMissileType` 14 参构造器，offset 0–155，每位一个
+`iload 20 / iand / ifeq` 守卫）：
+
+```
+ 0: iload 20; iconst_4;      iand; ifeq 11  →  7: ldc2_w -1.0d;  10: dstore_3      (maxHeight)
+11: iload 20; bipush 8;      iand; ifeq 22  → 19: dconst_0;      20: dstore 5      (minHeight)
+22: iload 20; bipush 16;     iand; ifeq 35  → 30: ldc2_w -1.0d;  33: dstore 7      (minFlightLong)
+35: iload 20; bipush 32;     iand; ifeq 48  → 43: ldc2_w -1.0d;  46: dstore 9      (maxFlightLong)
+48: iload 20; bipush 64;     iand; ifeq 65  → 56: dconst_1; 57: ldc2_w -1.0d;
+                                              60: invokestatic RangesKt.rangeTo:(DD)…; 63: astore 11
+65: iload 20; sipush 128;    iand; ifeq 77  → 74: dconst_0;      75: dstore 12     (interceptionStartRadius)
+77: iload 20; sipush 256;    iand; ifeq 90  → 86: dload 12;      88: dstore 14     (…OnBMD ← 抄上一个)
+90: iload 20; sipush 512;    iand; ifeq 104 → 99: ldc2_w -1.0d; 102: dstore 16     (destroySPD)
+104: iload 20; sipush 1024;  iand; ifeq 117 → 113: bipush 20;   115: istore 18     (launchCoolTimeModule)
+117: iload 20; sipush 2048;  iand; ifeq 130 → 126: bipush 10;   128: istore 19     (launchCoolTimeVLS)
+152: invokespecial "<init>":(Ljava/lang/String;IDDDDL…ClosedFloatingPointRange;DDDII)V
+```
+
+⚠️ **bit7 的守卫在 bit8 之前执行**（offset 65 → 77），所以 `…OnBMD` 抄到的是
+`interceptionStartRadius` **已经过默认值处理后**的值。
+
+⚠️ **调用点为被掩码命中的参数压的字面量是编译器占位符**（double→`dconst_0`、
+int→`iconst_0`、引用→`aconst_null`），与真实默认值无关。这就是反编译源码里
+那一串 `0.0, 0.0, …, null, 0, 0` 的来源——**它们不是任何有意义的字面量**。
+
+**各 object 掩码值**（`javap -p -c` 逐个确认）：
+
+| object | 掩码 | 二进制 | 命中位 | 性质 |
+|---|---|---|---|---|
+| MissileTypeSM2 | `sipush 3336` | `0b110100001000` | 3, 8, 10, 11 | 部分掩码 |
+| MissileTypeTcTM | `sipush 264` | `0b000100001000` | 3, 8 | 部分掩码（掩得最少） |
+| MissileTypeVLA | `sipush 3964` | `0b111011111100` | 2,3,4,5,6,8,9,10,11（缺 7） | 近乎全掩 |
+| MissileTypeESSM | `sipush 4092` | `0b111111111100` | 2–11 全中 | 全掩 |
+| MissileTypeSRBOC | `sipush 4092` | 同上 | 2–11 全中 | 全掩 |
+| MissileTypeSM3 | `sipush 4092` | 同上 | 2–11 全中 | 全掩 |
+| MissileTypeSM2Block4 | `sipush 4092` | 同上 | 2–11 全中 | 全掩 |
+
+**"源码显示值 ≠ 实际生效值"清单** —— 重写时照抄源码字面值会错的地方：
+
+| object | 参数 | 源码显示 | **实际生效** |
+|---|---|---|---|
+| SM2 | interceptionStartRadiusOnBMD | 0.0 | **30000.0**（= 其 interceptionStartRadius） |
+| SM2 | launchCoolTimeModule | 0 | **20** |
+| SM2 | launchCoolTimeVLS | 0 | **10** |
+| TcTM | interceptionStartRadiusOnBMD | 0.0 | **700000.0**（= 其 interceptionStartRadius） |
+| VLA | maxHeight / minFlightLong / maxFlightLong / destroySPD | 0.0 | **-1.0**（各） |
+| VLA | effectiveRange | null | **1.0..-1.0** |
+| VLA | interceptionStartRadiusOnBMD | 0.0 | **20000.0** |
+| VLA | launchCoolTimeModule / launchCoolTimeVLS | 0 / 0 | **20 / 10** |
+| ESSM / SRBOC / SM3 / SM2Block4（4 个各一份） | maxHeight / minFlightLong / maxFlightLong / destroySPD | 0.0 | **-1.0**（各） |
+| 同上 4 个 | effectiveRange | null | **1.0..-1.0** |
+| 同上 4 个 | launchCoolTimeModule / launchCoolTimeVLS | 0 / 0 | **20 / 10** |
+
+**掩码命中但数值恰好不变（巧合，不要误记为"未被掩"）**：全部 7 个的
+`minHeight`（默认 0.0 = 占位符 0.0）；ESSM/SRBOC/SM3/SM2Block4 的
+`interceptionStartRadius`（默认 0.0）及随之而来的 `…OnBMD`（0.0）。
+
+**真实生效的物理参数**（未被掩码命中，源码字面值可信）：
+SM2 的 maxHeight=24400.0 / minFlightLong=2740.0 / maxFlightLong=160000.0 /
+effectiveRange=20000.0..160000.0 / interceptionStartRadius=30000.0 /
+destroySPD=11.0；TcTM 的 maxHeight=256.0 / minFlightLong=2740.0 /
+maxFlightLong=1600000.0 / effectiveRange=20000.0..1600000.0 /
+interceptionStartRadius=700000.0 / destroySPD=4.0 /
+**launchCoolTimeModule=200 / launchCoolTimeVLS=100**（TcTM 这两个是真值，
+不是 20/10——`264 & 1024 == 0`、`264 & 2048 == 0`）；VLA 的
+interceptionStartRadius=20000.0。
+
+**主控复验记录**：独立跑 javap 三条正交抽验全部命中——(1) 7 个 object 的
+`invokespecial` 目标签名与掩码字面值（推翻旧表那条"无掩码"陈述）；(2) 14 参
+构造器全部 10 条默认值表达式逐条比对，含最微妙的 `dload 12` 动态默认值；
+(3) 反编译源码 `LaunchableMissileType.kt:11-20` 的声明处默认值与字节码独立吻合
+（Vineflower **成功**恢复了声明处默认值，丢失的只是"哪些调用点用了默认值"，
+这解释了为什么这个坑不容易被发现）。
+
+#### 由此暴露的下游事实：5 个 object 的 `canUseFor` 恒为 false
+
+这是解掩码后新发现的，**不属于枚举实参问题，但影响 `missile` 与 `gui` 的重写**：
+
+`LaunchableMissileType.canUseFor` 基类实现（`LaunchableMissileType.kt:53-59`）是
+
+```kotlin
+val y = launchingItem.targetSpot.y
+return y >= this.minHeight && y <= this.maxHeight
+```
+
+对 `maxHeight` 被默认成 `-1.0`、`minHeight` 被默认成 `0.0` 的 object，该式为
+`y >= 0.0 && y <= -1.0`，**恒假**。
+
+`javap -p` 确认这 5 个 object **不覆写 `canUseFor`**（也不覆写 `predictedSpeed`）：
+ESSM / SRBOC / SM3 / SM2Block4 / VLA 均无任何覆写方法。只有 SM2 覆写
+`predictedSpeed`、TcTM 覆写 `canUseFor`。
+
+唯一调用点是 `gui/UYQ21MissileLaunchSetGui.kt:169`，在 `GuiState` 分支 1（assign）：
+
+```kotlin
+assignEnablePhases.contains(li.phase) && (weaponType == null || weaponType.canUseFor(li))
+```
+
+即：`weaponType` 非 null 时，这 5 型在 UYQ21 装订界面**永远无法被勾选**。
+
+**状态：静态结论，未经实机验证。** 按本项目纪律（实机测试高于静态分析），这条
+记为**待实机确认的强假设**，不作为既定 mod 行为。重写 `missile`/`gui` 时按上表
+数值如实照搬即可自然复现该行为，**不要"修好"它**；但在实机确认之前，也不要
+反过来依赖"这 5 型不可用"去简化代码。
+
+**已排除的一条误判**：`effectiveRangePow2`（由 `effectiveRange` 平方而来）在
+全语料内**没有任何读取点**（`grep -rn effectiveRangePow2 decompile_clean/` 只命中
+定义处），所以"倒置区间 `1.0..-1.0` 会影响 `contains()` 判断"这个担心不成立。
+另注：倒置区间平方后是 `rangeTo(1.0, 1.0)`（因 `(-1.0)^2 = 1.0`），是退化的单点
+区间 `[1.0, 1.0]`，**并非空区间**——若将来有代码开始读它，这个细节会咬人。
 
 ### enums.LaunchingItemWeaponType 及其 2 个实现
 
