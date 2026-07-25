@@ -71,9 +71,9 @@
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
   —— **21项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
-- [x] `toolStruct` — 全部子部分编写完成，**刚完成包结构拆分**（6个子包：
-  math/diagnostics/container/tick/launchingitem/power+aiming+radar+capability），
-  **⚠️拆分后尚未重新编译验证，这是下一步的第一优先级**
+- [x] `toolStruct` — 全部子部分编写完成 + 包结构拆分（9个子包：
+  math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
+  **✅拆分后已重新编译验证通过（2026-07-25 `./gradlew compileKotlin` BUILD SUCCESSFUL）**
 - [ ] `network` — 未开始
 - [ ] `coreMod` — 未开始
 - [ ] `observer` — 未开始（精读已完成，体量小）
@@ -98,7 +98,12 @@
 
 ## 四、下一步立即要做的事（优先级最高）
 
-1. **`toolStruct`包拆分后的编译验证**——已给出完整的文件迁移对照表，
-   需要用户执行文件移动+`./gradlew build`验证，尚未收到结果
-2. 验证通过后，按`REBUILD_PLAN.md`阶段1收尾检查清单，继续`network`/
-   `coreMod`/`observer`/`exception`
+`toolStruct`拆分后的编译验证已完成（BUILD SUCCESSFUL），阶段1剩余模块：
+
+1. **`observer` + `exception`**——体量最小，先做（`exception`仅`PowerCantChangeException`
+   一个类；`observer`是`Subject`/`Observable`属性委托）
+2. **`network`**——`PacketHandlerASM`+66种Packet+`IMessage`基础设施，写完可
+   一次性回补`CableWireFormat`真实发包 + `sendToLoadingPlayers`两项欠账
+3. **`coreMod`**——ASM字节码注入（`getLoadingPlayersAt`等），全新技术挑战，
+   单独分配时间
+4. 阶段1收尾后按`REBUILD_PLAN.md`进入阶段2（radarEntity/radar/CD核心）

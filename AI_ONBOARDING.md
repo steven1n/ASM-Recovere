@@ -16,7 +16,9 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 
 **当前所处阶段**：逆向工程精读部分已基本完成（除个别已知缺口外），重写
 代码进度在`vector`/`matrix`/`enums`/`cable`/`toolStruct`这几个基础模块，
-`toolStruct`刚完成一次包结构拆分，尚未验证编译。
+`toolStruct`包结构拆分（9个子包）已完成并通过编译验证（2026-07-25
+`./gradlew compileKotlin` BUILD SUCCESSFUL）。阶段1剩余：`network`/`coreMod`/
+`observer`/`exception`。
 
 ---
 

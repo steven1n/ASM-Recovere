@@ -38,8 +38,9 @@
 | `cable`（端口协议核心） | ✅ 完成，17项逻辑验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
 | `cable.serializer`（压缩分片） | ✅ 完成，21项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
-| `toolStruct` | ⚠️ **待验证** | 已完成全部子部分编写+包结构拆分（6个子包），
-  **拆分后尚未重新编译验证**，下一步优先做这个 |
+| `toolStruct` | ✅ 完成，已编译验证 | 全部子部分编写完成+包结构拆分（9个子包：
+  math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
+  拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
 | `network` | ⬜ 未开始 | `PacketHandlerASM`+66种Packet+`IMessage`基础设施，`cable.serializer`真正发包依赖它 |
 | `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
 | `observer` | ⬜ 未开始（精读已完成） | `Subject`/`Observable`，体量小，建议提前到本阶段一起做，
@@ -47,10 +48,10 @@
 | `exception` | ⬜ 未开始（精读已完成） | 仅`PowerCantChangeException`一个类，体量小，可随手补上 |
 
 **阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
-- [ ] `toolStruct`拆分后重新编译通过
+- [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）
 - [ ] `toolStruct`各子包的逻辑验证脚本（若有）重新跑通
 - [ ] `network`模块完整编写（66种Packet的重写范围需要重新对照
-  `docs/08_network/Network模块_核心.md`确认）
+  `docs/08_network/network-modules-core.md`确认）
 - [ ] `coreMod`完整编写（ASM注入部分需要研究Kotlin/Java环境下怎么复现
   字节码注入，这是全新技术挑战，原mod用的是自定义`FMLPlugin`+
   `ClassVisitor`机制）
