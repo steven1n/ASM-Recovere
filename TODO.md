@@ -58,6 +58,20 @@
     - [ ] HarpoonMissile（⚠️代码层面显示"完整实现"，但用户实测不可用——需要
       排查是否是下游EntityHarpoonMissile缺失，参照验证SM-3的方法确认）
 
+## P3.5 — 反编译可信度缺口（写对应模块前必须先解决）
+
+- [ ] **`LaunchableMissileType` 的 5/7 个 object 用了 Kotlin 默认参数位掩码**
+      （2026-07-25 `enum-arg-extractor` 发现）——**反编译源码里那些物理参数字面值
+      不保证是实际生效值**。走合成构造器时，被掩码标记的参数会在构造器内部被
+      默认值覆盖，而 Vineflower 照抄的是形参默认值表，不是实际传入值。
+      **阶段4 写 `missile` 之前必须逐个 javap 核实**——这些是射程/升限/速度这类
+      直接影响弹道的数，抄错了拦截解算全盘失真。
+      参照 `docs/04_enums/enum-wire-values.md` 里 `GunLaunchItemPhase` 的判别方法：
+      看 `invokespecial` 走的是真构造器还是带 `DefaultConstructorMarker` 的合成版
+
+- [ ] 用 `resugar-sweeper` 跑一次全语料循环边界扫描，产出对照表
+      （`enum-arg-extractor` 已验证 agent 产出可信，这个可以放心跑）
+
 ## P4 — 架构级优化（重写时的设计改进机会，非bug）
 
 - [ ] `TileVLS.init()`里可以移除对`cellMissileStatus`的多余覆盖（如果P0

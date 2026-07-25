@@ -241,6 +241,24 @@
 - `TickRunnerSmokeTest.kt` 被当作既有范例引用，该文件**从未存在**
 - 55 处失效的文档交叉引用（`cc01868` 改 kebab-case 时遗留）
 
+### 本日 agent 首次试跑（B 组）
+
+`enum-arg-extractor` 跑完 `decompile_clean/asm/enums/`，产出
+`docs/04_enums/enum-wire-values.md`（308行）：10 个真枚举用 javap 复原实参、
+13 个 sealed-object 单例字节码交叉验证、10 个非枚举正确跳过。
+
+**主会话独立抽验三条通过**（`ActsMode` 偏移 / `LauncherType` 负面断言 /
+`GunLaunchItemPhase` 默认参数掩码），确认 agent 读懂了 Kotlin 默认参数的字节码
+形态而非照抄源码。**B 组模式验证成功，可以铺开。**
+
+新发现的坑（已进 `TODO.md` P3.5）：`LaunchableMissileType` 的 5/7 个 object
+用了默认参数位掩码，**反编译源码里的物理参数字面值不保证是生效值**——
+阶段4 写 `missile` 前必须逐个核实，这些是直接影响弹道的数。
+
+流程上收紧了两点：产出路径统一到 `docs/04_enums/enum-wire-values.md`（agent
+原本写去了 99_rebuild）；agent 定义里把"自检"从"声明方法相同"改为"必须重新
+跑出结果并贴证据"——这次它是声明等价而非演示等价，自检形同虚设。
+
 ### 下一步
 
 继续 **`radarEntity` + `radar` 合并块**，按依赖顺序：
