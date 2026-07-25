@@ -5,6 +5,20 @@
 
 ---
 
+## 零、两个工程的关系（新接手必读）
+
+本项目跨两个目录，职责不同：
+
+| 目录 | 角色 | 内容 |
+|---|---|---|
+| `ASM-Recovere`（**本目录**） | 逆向资料库 + 进度中枢 | `decompile_clean/asm/` 反编译源码、`docs/` 精读成果、`progress.md`/`REBUILD_PLAN.md`/`TODO.md`/`AI_ONBOARDING.md` 全部规划文档。**无 gradle 工程，不编译。** |
+| `Aegis-System-Mod`（`~/IdeaProjects/Aegis-System-Mod`） | 真正的重写 gradle 工程 | 重写后的 Kotlin 代码全部落在这里（`src/main/kotlin/mil/usn/asm/`）。vector/matrix/enums/cable/toolStruct/observer/exception 等成果均在此。编译验证用 `./gradlew compileKotlin`。 |
+
+**约定**：所有"精读/规划/进度记录"写在本目录；所有"重写代码"写进 `Aegis-System-Mod`。
+提交重写代码时在 `Aegis-System-Mod` 里 commit，本目录只提交文档变更。
+
+---
+
 ## 一、逆向工程精读进度
 
 ### 已100%完成精读的模块
@@ -77,8 +91,10 @@
 - [ ] `network` — 未开始
 - [ ] `coreMod` — 未开始
 - [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
-  subscribes{}工具函数（4文件），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**
-- [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25）
+  subscribes{}工具函数（4文件+烟雾测试），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**，
+  **已提交（Aegis-System-Mod commit 2e959ec，2026-07-25）**
+- [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25），
+  **已提交（同 commit 2e959ec）**
 
 ### 阶段2-5：未开始
 
@@ -99,12 +115,15 @@
 
 ## 四、下一步立即要做的事（优先级最高）
 
-`toolStruct`拆分后的编译验证已完成（BUILD SUCCESSFUL），阶段1剩余模块：
+`observer`+`exception`已完成并提交（commit 2e959ec）。阶段1现在**只剩
+network + coreMod**两块：
 
-1. **`observer` + `exception`**——体量最小，先做（`exception`仅`PowerCantChangeException`
-   一个类；`observer`是`Subject`/`Observable`属性委托）
-2. **`network`**——`PacketHandlerASM`+66种Packet+`IMessage`基础设施，写完可
-   一次性回补`CableWireFormat`真实发包 + `sendToLoadingPlayers`两项欠账
-3. **`coreMod`**——ASM字节码注入（`getLoadingPlayersAt`等），全新技术挑战，
-   单独分配时间
-4. 阶段1收尾后按`REBUILD_PLAN.md`进入阶段2（radarEntity/radar/CD核心）
+1. **`network`**（下一步就做这个）——`PacketHandlerASM`+约66个Packet消息类
+   +`IMessage`基础设施。反编译源码在`ASM-Recovere/decompile_clean/asm/network/`
+   （7个子包：missile/gunLi/other/link11/tileSync/li/radar + 顶层
+   `PacketHandlerASM`/`ByteBufOutputStream`/`TileEntityMessage`/`KotlinUtilKt`）。
+   精读文档`docs/08_network/network-modules-core.md`。写完可一次性回补
+   `CableWireFormat`真实发包 + `sendToLoadingPlayers`两项欠账。
+2. **`coreMod`**——ASM字节码注入（`getLoadingPlayersAt`等），全新技术挑战，
+   原mod用自定义`FMLPlugin`+`ClassVisitor`机制，单独分配时间。
+3. 阶段1收尾后按`REBUILD_PLAN.md`进入阶段2（radarEntity/radar/CD核心）。

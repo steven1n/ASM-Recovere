@@ -43,8 +43,8 @@
   拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
 | `network` | ⬜ 未开始 | `PacketHandlerASM`+66种Packet+`IMessage`基础设施，`cable.serializer`真正发包依赖它 |
 | `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
-| `observer` | ✅ 完成，8项逻辑验证通过 | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件），编译验证通过（2026-07-25） |
-| `exception` | ✅ 完成，已编译验证 | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25） |
+| `observer` | ✅ 完成，8项逻辑验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
+| `exception` | ✅ 完成，已编译验证，**已提交** | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25，同 commit 2e959ec） |
 
 **阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
 - [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）
@@ -54,7 +54,7 @@
 - [ ] `coreMod`完整编写（ASM注入部分需要研究Kotlin/Java环境下怎么复现
   字节码注入，这是全新技术挑战，原mod用的是自定义`FMLPlugin`+
   `ClassVisitor`机制）
-- [ ] `observer`/`exception`补上
+- [x] `observer`/`exception`补上（2026-07-25，已提交 commit 2e959ec）
 - [ ] 回头补上阶段0/1里所有标记"待`network`/`coreMod`补上"的占位代码
   （对照`完成度总清单.md`的欠账清单逐项核对）
 
