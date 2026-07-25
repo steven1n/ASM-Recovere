@@ -385,6 +385,21 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 > | `docs/99_rebuild/装备参照表.md` | `docs/99_rebuild/99_all-needed.md` |
 > | `docs/99_rebuild/系统结构图.txt` | **从未创建过**，git 全历史无此文件 |
 
+### 7.1b Agent 分工体系（2026-07-25 起）
+
+本项目配了若干 subagent 分担机械性工作。**接手前先读
+`.claude/agents/README.md`**（名册 + 所有 agent 共同的硬规矩）。
+
+- **它们的产出是权威查表，不要重新验**：
+  `docs/04_enums/enum-wire-values.md`（枚举线格式值）、
+  `docs/00_project/05_resugar-table.md`（循环真实边界）
+- **它们跑过什么、发现了什么**：`docs/00_project/06_agent-ledger.md`（登记簿）
+- agent **不能实时互相通信**，只能通过上述文件异步交接；也**不能互相派活**，
+  越界发现写进登记簿的"移交"栏，由主控决定派谁
+- **agent 产出必须抽验后才采纳**。首次跑 `enum-arg-extractor` 时它把自检做成了
+  "声明方法相同"而非真的重跑，是主控事后补验才确认可信的。定义已收紧，
+  但**抽验这一步不能省**——挑正面断言、负面断言、最微妙的那条各验一条
+
 ### 7.2 必须提供的项目现状信息
 1. **当前`git log`/`git status`**——确认代码实际进度，不要轻信对话记忆
 2. **当前`docs/`目录的真实文件列表**（`find docs -name "*.md"`）——
