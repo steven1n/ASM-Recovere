@@ -1,85 +1,104 @@
-# 精读进度清单
+# PROGRESS.md
 
-> 用于追踪 docs/ 目录下各模块的精读完成状态。✅=完成 ⚠️=部分完成 ⬜=未开始。
-> 完成一个模块后请在此打勾，并同步更新 `docs/00_总览.md` 的对应章节。
-
----
-
-## 已完成
-
-- [x] `docs/00_总览.md` — 全局导航索引
-- [x] `docs/00_Project/01_ModuleMap.md` — 91个包依赖图分析
-- [x] `docs/00_Project/02_AnchorReadingList.md` — 精读优先级清单
-- [x] `docs/00_Project/03_ModEntry.md` — Mod入口分析+内容清单
-- [x] `docs/00_Project/04_Deobfuscation.md` — 反混淆记录+方块注册核对表
-- [x] `docs/01_vector/Vector模块.md`
-- [x] `docs/02_matrix/Matrix模块.md`
-- [x] `docs/03_coreMod/CoreMod模块.md`
-- [x] `docs/04_enums/`（Enums模块_第一批, LaunchableMissileType, MissileType_ParameterTable）
-- [x] `docs/05_cable/Cable模块.md`
-- [x] `docs/08_network/Network模块_核心.md`（8个子包全部）
-- [x] `docs/09_acts/Acts模块_骨架.md`（9/9文件）
-- [x] `docs/11_datalink/Datalink模块.md`（5/5文件）
-- [x] `docs/99_Rebuild/装备参照表.md`
-
-## 部分完成（需要补齐才算数）
-
-- [x] `docs/06_radarEntity/` — 核心+server已完成，**缺**：recording子包、debugPoint子包
-- [x] `docs/07_toolStruct/` — 核心机制（Coefficients/NanBlocker/LateInitArray/
-  TickRunner/发射管理三层数据结构）已完成，**缺**：剩余约55个文件
-  （NormalNetworkData, KotlinUtil, MissileLaunchingItemViewOfGunLI 等）
-- [ ] `docs/10_machineI_uyk43/` — 仅TileUYK43_CD一个类完成，**缺**：
-  TileUYK43(抽象基类), TileUYK43_SPY1D, TileUYK43_WCS, TileUYK43_GunFCS,
-  TileUYK43_BMD, TileUYK43_ACTS, TileUYK43_LINK, TileUYK43_ADS, UYK43Type
-
-## 未开始
-
-- [ ] `docs/12_machineI_uyk44/` — TileUYK44系列(9个职能变体)：
-  TileSimpleUYK44, TileUYK44CIWS, DataLINK11, GunFCS, HarpoonMissile,
-  MissileFCS, MissileVLS, SatelliteTR, SurfaceRadar
-- [ ] `docs/13_machineI_other/` — uyq21, anuyh3, cicClearBoard, electric
-- [ ] `docs/14_machineO/` — 14个子包(spg62/usc42/nora1/norq1/orq1/strAntena/
-  tacan/fcS2/fcS2_31/nolQ2/spq_9/bmdL/bmdRUHF等)
-- [ ] `docs/15_radar/` — radar核心 + lsd(13文件) + spy1d_V5/V6 + sps49/ops28/ops24b/ops20
-- [ ] `docs/16_weapon/` — weapon核心+base + vls(mk158/159/41) + ciwsBlock1B
-  (bulletCIWS) + mk137CHLauncher + mk141HMLauncher + mk455inchGun(mod2/4)
-  + otoM127mm(bullet127/cartridge127)
-- [ ] `docs/17_missile/` — missile核心 + entity(580KB全项目最大) + item(15文件)
-  + client.renderer
-- [ ] `docs/18_gui/` — gui主体(128文件) + newGui(+buttons) + toastAlert + radarGui
-- [ ] `docs/19_block/` — block核心 + cable + hitBox + seat
-- [ ] `docs/20_recipe/` — recipe(1文件)
-- [ ] `docs/21_particle/` — particle(13文件)
-- [ ] `docs/22_modelLoader/` — modelLoader(11文件)
-- [ ] `docs/23_debug/` — debug(4文件)
-- [ ] `docs/24_hooks/` — hooks(7文件，CoreMod事件处理的"消费端")
+> 精读进度 + 重写进度的打勾清单。本文件在本轮长期对话结尾处基于完整对话
+> 记录重新生成，反映截至目前的真实状态。请用这份覆盖本地旧版本。
 
 ---
 
-## 已知的疑似bug/崩溃缺口汇总（跨模块，持续更新）
+## 一、逆向工程精读进度
 
-| # | 类型 | 位置 | 状态 |
-|---|---|---|---|
-| 1 | 真实bug | `vector/Vec3IRange.contains` 逻辑反转 | 已用javap确认，待重写时修复 |
-| 2 | 假警报 | `matrix/Mat3x3D.pow()` | 已用javap确认非bug |
-| 3 | 假警报 | `radarEntity/ServerRadarEntityData.getXSpeedAverage/getZSpeedAverage` | 已用javap确认非bug |
-| 4 | 非bug | `acts/ActsManager.stopActs`判断条件 | 已用javap确认是合理设计 |
-| 5 | 运行时崩溃缺口 | `network.other/AddRequestTargetResultMessage` 两个CDResult分支 NotImplementedError | 待重写时修复 |
-| 6 | 运行时崩溃缺口 | `acts/ActsManager.setNetwork` 某火炮类型克隆 NotImplementedError | 待重写时修复 |
+### 已100%完成精读的模块
 
-## 已知的占位/未完成型号（enums模块，装备考据方向）
+- [x] `00_Project`（4份元信息：ModuleMap/AnchorReadingList/ModEntry/Deobfuscation）
+- [x] `vector`（8个源文件，Vec2D/Vec3D/Vec3I/Vec3IRange/CastKt/RangeKt/UtilKt）
+- [x] `matrix`（Mat3x3D）
+- [x] `enums`（33个源文件全部核实，此前"少读3个"的判断已核对反编译目录后
+  证实为误判——差异是Kotlin编译器生成的合成类）
+- [x] `cable`（24个文件，端口协议+网络同步协议）
+- [x] `coreMod`（ASM字节码注入）
+- [x] `radarEntity`（核心+server+recording+debugPoint，8个文件）
+- [x] `toolStruct`（61个源文件，接口契约+基础工具+适配器模式全覆盖）
+- [x] `network`（8个子包全部精读）
+- [x] `acts`（9/9文件，训练沙盒系统）
+- [x] `datalink`（5/5文件，Link11协议）
+- [x] `machineI.uyk43`（45个源文件，18个主要类精读，CD核心枢纽）
+- [x] `machineI.uyk44`（27个源文件，16个真实类，含用户实测确认的6项未完成）
+- [x] `machineI_other`（uyq21/anuyh3/cicClearBoard/electric，16/16类）
+- [x] `machineO`（52/52类，14个子包，含完成度全景图：7空壳+5完整）
+- [x] `radar`（35/35类，8个子包，EntityRadar主引擎+LSD+6个雷达型号）
+- [x] `weapon`（35/35类，含TileVLS的CFR技术债修复+深度精读）
+- [x] `missile`（entity 8/8 + 核心6类 + item 15类，含motion()跨音速仿真发现）
+- [x] `hooks`（7/7文件）
+- [x] `debug`（4/4文件，含日文文本确凿证据）
+- [x] `recipe`（1/1文件）
+- [x] `particle`（12/12类）
+- [x] `modelLoader`（11/11类，含Display List渲染修正）
+- [x] `block`（13/13类，含cable洪水填充+HitBox透明代理两大补充发现）
+- [x] `gui.newGui`（19/19类，9-Slice+模板缓冲区裁剪+DSL发现）
+- [x] `gui.toastAlert`（21/21类）
+- [x] `gui.radarGui`（6/6类）
+- [x] `gui`本体（89个真实顶层类，含UYK43GUI/UYK44GUI/UYQ21*系列）
+- [x] `observer`（4/4文件，Subject属性委托发现）
+- [x] `exception`（1/1文件）
 
-| 型号 | 状态 |
-|---|---|
-| SM-2 | ✅ 完整实现（唯一） |
-| TcTM | ⚠️ 训练靶弹，简化但可用 |
-| SM-3 / ESSM / SM2Block4 / SRBOC | ❌ 原mod占位；重写时已用装备参照表数据做SIMPLIFIED级别实现 |
-| VLA | ⚠️ 部分实现 |
+### 精读阶段遗留的未解问题（非"未读"，是"读了但有矛盾"）
 
-## 重写代码进度（与精读并行的另一条线）
+- [ ] `TileMk158VLS`为何在游戏里是64格——四条排查路径已证伪，诚实记录为
+  未解矛盾（详见`docs/99_Rebuild/完成度总清单.md`附录）
+- [ ] `HarpoonMissile`为何用户实测不可用——代码层面看是完整实现，矛盾未解
 
-- [x] `vector` — Vec2D/Vec3D/Vec3I/Vec3IRange + 序列化扩展（含bug修复），已提交并可编译
-- [x] `matrix` — Mat3x3D，已提交并可编译
-- [x] `enums` — 状态机去反射化 + SM-2完整模型 + 其余型号SIMPLIFIED实现，已提交并可编译
-- [ ] `cable` — 待写（端口协议/BFS遍历，设计已讨论但代码未开始）
-- [ ] 其余模块 — 待精读完成后陆续开始
+**逆向工程精读阶段：实质性完成。** 剩余的是"已读但有解释不了的矛盾"，
+不是"还没读到的内容"。
+
+---
+
+## 二、重写代码进度
+
+### 阶段0：地基（已完成）
+
+- [x] `vector` — 生成器(Vec2D/Vec3D/Vec3I/Vec3IRange) + 序列化扩展 +
+  `rotateFromSouthAroundBlockCenter`，已编译验证
+- [x] `matrix` — Mat3x3D，已编译验证
+- [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实
+  类型 + CanisterType家族 + LauncherType/VLSType/RadarType修正，已编译验证
+
+### 阶段1：横切基础设施（进行中）
+
+- [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
+  ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
+  Connection，InfinitySlavePorts，PortsContainer+Walker
+  —— **17项逻辑验证通过**
+- [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
+- [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
+  —— **21项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
+- [x] `toolStruct` — 全部子部分编写完成，**刚完成包结构拆分**（6个子包：
+  math/diagnostics/container/tick/launchingitem/power+aiming+radar+capability），
+  **⚠️拆分后尚未重新编译验证，这是下一步的第一优先级**
+- [ ] `network` — 未开始
+- [ ] `coreMod` — 未开始
+- [ ] `observer` — 未开始（精读已完成，体量小）
+- [ ] `exception` — 未开始（精读已完成，体量小）
+
+### 阶段2-5：未开始
+
+详见`REBUILD_PLAN.md`的完整阶段划分。
+
+---
+
+## 三、已知技术债/欠账（详见`docs/99_Rebuild/完成度总清单.md`）
+
+- `toolStruct/launchingitem/MissileTarget.kt`的`MissileTargetEntityServer`/
+  `MissileTargetEntityClient`占位，待`radarEntity`模块重写后补
+- `CustomTileEntity.sendToLoadingPlayers`空函数体，待`network`+`coreMod`
+  模块重写后补
+- `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`未接入真实
+  网络层，待`network`模块重写后补
+
+---
+
+## 四、下一步立即要做的事（优先级最高）
+
+1. **`toolStruct`包拆分后的编译验证**——已给出完整的文件迁移对照表，
+   需要用户执行文件移动+`./gradlew build`验证，尚未收到结果
+2. 验证通过后，按`REBUILD_PLAN.md`阶段1收尾检查清单，继续`network`/
+   `coreMod`/`observer`/`exception`

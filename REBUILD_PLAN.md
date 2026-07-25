@@ -1,0 +1,179 @@
+# REBUILD_PLAN.md
+
+> 重写工作的阶段/模块/优先级规划。与`docs/99_Rebuild/完成度总清单.md`
+> （"mod内容缺什么"）配套使用——那份文档回答"原mod缺什么"，本文档回答
+> "重写工作该按什么顺序推进"。
+
+---
+
+## 总体原则
+
+1. **一个模块彻底写完（含编译验证+逻辑验证），才能进入下一个模块**——
+   这是贯穿整个重写阶段的硬性规则，不因为"依赖的模块还没写"而跳过任何
+   属于当前模块范围内的部分；真正被外部依赖阻塞的部分，用清晰标注的
+   占位处理，并记入"欠账清单"
+2. **每个模块写完后，先编译验证，再跑最小化逻辑验证脚本**（`fun main()`
+    + `[PASS]/[FAIL]`断言的模式），不因为"能编译"就跳过逻辑正确性检查
+3. **按依赖顺序推进**：数学/工具类地基 → 横切基础设施(cable/network) →
+   核心枢纽(radarEntity/toolStruct剩余部分) → 具体业务模块(machineI/
+   weapon/missile) → 表现层(gui/particle/modelLoader)
+
+---
+
+## 阶段划分
+
+### 阶段0：地基（已完成）
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `vector` | ✅ 完成，已编译+核实 | 含`rotateFromSouthAroundBlockCenter`补充 |
+| `matrix` | ✅ 完成，已编译 | `Mat3x3D`全部运算 |
+| `enums` | ✅ 完成，已编译 | 含`CanisterType`家族/`LauncherType`/`VLSType`
+  等本轮修正 |
+
+### 阶段1：横切基础设施（进行中）
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `cable`（端口协议核心） | ✅ 完成，17项逻辑验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker |
+| `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
+| `cable.serializer`（压缩分片） | ✅ 完成，21项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
+| `toolStruct` | ⚠️ **待验证** | 已完成全部子部分编写+包结构拆分（6个子包），
+  **拆分后尚未重新编译验证**，下一步优先做这个 |
+| `network` | ⬜ 未开始 | `PacketHandlerASM`+66种Packet+`IMessage`基础设施，`cable.serializer`真正发包依赖它 |
+| `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
+| `observer` | ⬜ 未开始（精读已完成） | `Subject`/`Observable`，体量小，建议提前到本阶段一起做，
+  toolStruct的某些部分（如未来的雷达追踪）会用到 |
+| `exception` | ⬜ 未开始（精读已完成） | 仅`PowerCantChangeException`一个类，体量小，可随手补上 |
+
+**阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
+- [ ] `toolStruct`拆分后重新编译通过
+- [ ] `toolStruct`各子包的逻辑验证脚本（若有）重新跑通
+- [ ] `network`模块完整编写（66种Packet的重写范围需要重新对照
+  `docs/08_network/Network模块_核心.md`确认）
+- [ ] `coreMod`完整编写（ASM注入部分需要研究Kotlin/Java环境下怎么复现
+  字节码注入，这是全新技术挑战，原mod用的是自定义`FMLPlugin`+
+  `ClassVisitor`机制）
+- [ ] `observer`/`exception`补上
+- [ ] 回头补上阶段0/1里所有标记"待`network`/`coreMod`补上"的占位代码
+  （对照`完成度总清单.md`的欠账清单逐项核对）
+
+### 阶段2：雷达与核心枢纽
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `radarEntity` | ⬜ 未开始（精读已完成，8个文件全部精读） | 含`ServerRadarEntityData`/
+`ClientRadarEntityData`/`ComplexServerRadarEntityData`（编队聚类图论
+算法）/录制回放/调试点 |
+| `radar` | ⬜ 未开始（精读已完成，35个类全部精读） | `EntityRadar.updateRadar`
+主引擎(830行)/LSD显控台/6个具体雷达型号 |
+| `machineI.uyk43` | ⬜ 未开始（精读已完成，45个文件全部精读） | CD核心枢纽
++8种职能变体，是全项目最复杂的单一模块 |
+
+**阶段2收尾检查清单**：
+- [ ] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
+  `MissileTargetEntityServer`/`MissileTargetEntityClient`的真实实现
+  （依赖本阶段的`ServerRadarEntityData`/`ClientRadarEntityData`）
+- [ ] CD的拦截解算核心算法（`calcTimeToCollision`等）需要参照
+  `docs/10_machineI_uyk43/TileUYK43_CD.md`逐一还原，这是全项目最
+  关键的核心算法，建议单独分配充分时间+额外的数值验证测试（比如
+  构造已知输入输出的拦截场景，验证解算结果是否合理）
+
+### 阶段3：其余machineI + machineO
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `machineI.uyk44` | ⬜ 未开始（精读已完成） | 8个完整实现+6个用户确认未完成
+  的"纯枚举占位"（含`TomahawkMissile`——若要开发战斧巡航导弹系统，这是起点） |
+| `machineI_other`(uyq21/anuyh3/cicClearBoard/electric) | ⬜ 未开始（精读已完成） |
+  两段式坐席交互设计需要保留 |
+| `machineO`(14个子包) | ⬜ 未开始（精读已完成，含完成度全景图） | 7个空壳+5个完整，
+  建议先写5个完整的，7个空壳按P3优先级后续补 |
+
+### 阶段4：武器与导弹
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `weapon`(35个类) | ⬜ 未开始（精读已完成） | 5种武器架构分类需要保留（见
+  `AI_ONBOARDING.md`1.6节）；`TileVLS`(1134行)是最大最复杂的单文件 |
+| `missile`(entity+核心+item) | ⬜ 未开始（精读已完成） | `motion()`跨音速
+空气动力学仿真是重写时技术难度最高的部分；`MissileQueItem`的80tick
+机制需要精确复现 |
+
+**阶段4关键待办**：
+- [ ] SM-3/ESSM/SM2Block4/SRBOC/VLA的`EntityXXX`类需要**全新设计**（原mod
+  没有，不是"重写"是"新建"），参照`EntitySM2`/`EntityTcTM`的`motion()`
+  参数模式（m质量/Th推力/CD0阻力系数三元组）
+- [ ] `TileVLS.init()`的`cellMissileStatus`覆盖问题，写到这里时应同步验证
+- [ ] `TileMk158VLS`的64格之谜，若走到这里仍未解决，至少要在重写代码里
+  明确决定"64格"还是"32格"是正确的目标行为（建议按用户实测的64格为准，
+  除非有新证据）
+
+### 阶段5：表现层
+
+| 模块 | 状态 | 备注 |
+|---|---|---|
+| `particle`(12个类) | ⬜ 未开始（精读已完成） | 三层性能过滤(ACTS跳过/图形
+  设置/视距剔除)需要保留 |
+| `modelLoader`(11个类) | ⬜ 未开始（精读已完成） | Display List缓存机制
+需要保留（已确认渲染层性能足够，不需要额外优化）；mqo解析层的预烘焙
+优化是可选的性能改进项 |
+| `block`(13个类) | ⬜ 未开始（精读已完成） | 洪水填充网络+HitBox透明代理
+两大机制 |
+| `gui.newGui` | ⬜ 未开始（精读已完成，19个类） | 全项目UI框架地基，
+9-Slice+模板缓冲区裁剪技术需要移植 |
+| `gui.toastAlert` | ⬜ 未开始（精读已完成，21个类） | 复用newGui的9-切片 |
+| `gui.radarGui` | ⬜ 未开始（精读已完成，6个类） | PPI雷达显示，NATO配色 |
+| `gui`本体 | ⬜ 未开始（精读已完成，89个真实顶层类） | `UYK43GUI`/`UYK44GUI`/
+`UYQ21*`系列实际操作界面 |
+| `hooks`/`debug`/`recipe` | ⬜ 未开始（精读已完成，体量都很小） | 可以
+穿插在其他阶段空隙时间完成 |
+
+---
+
+## 关于"依赖倒置"的处理策略（重要）
+
+由于原mod是一个高度耦合的单体项目，严格按"一个模块写完才下一个"会遇到
+大量循环依赖（比如`toolStruct`的发射管理结构依赖`radarEntity`，
+`radarEntity`可能也需要引用`toolStruct`的某些工具类）。**处理原则**：
+
+1. 数学/工具类（`vector`/`matrix`/`enums`/`toolStruct.math`等）永远排最前，
+   它们不应该反向依赖任何业务模块
+2. 遇到业务模块之间的循环依赖，**先写不依赖对方具体类型的部分**（用泛型/
+   接口占位），把"具体类型注入"这一步作为跨模块的"欠账"记录，等两边都写
+   完后再回来打通
+3. **不要为了解决循环依赖而破坏"一个模块写完再下一个"的规则**——正确
+   做法是重新审视模块划分本身（比如`toolStruct`发射管理三层结构，是否
+   应该等`radarEntity`写完后再动手，而不是现在先搭骨架留占位）。**这一点
+   与当前实际做法（先搭骨架+占位）存在张力，新接手的开发者需要自行判断
+   是否要调整策略**（比如：以后所有跨模块依赖，一律先完整写完两边都不
+   缺的模块，再动手写涉及循环依赖的部分，而不是用占位强行推进）
+
+---
+
+## 验证基础设施现状
+
+- **无正式测试框架**（`test` source set当前是`NO-SOURCE`）
+- 已建立的临时验证模式：在对应包内直接写`fun main()` + 手写`[PASS]/[FAIL]`
+  断言的"烟雾测试"文件（`CableSmokeTest.kt`/`TickRunnerSmokeTest.kt`/
+  `CableWireFormatSmokeTest.kt`），用`java -cp build/classes/kotlin/main:
+  <kotlin-stdlib路径> <类名Kt>`的方式手动运行
+- **建议**：进入阶段2之前，考虑配置一个正式的`src/test/kotlin`源码集
+  （JUnit5或kotlin.test），把现有的烟雾测试迁移过去，避免以后测试文件
+  越堆越多、难以统一管理
+
+---
+
+## 文档索引（重写阶段专用）
+
+```
+REBUILD_PLAN.md              本文档
+AI_ONBOARDING.md             新AI/新开发者入职文档
+docs/00_总览.md               逆向工程全局导航
+docs/99_Rebuild/
+  完成度总清单.md              mod内容缺什么 + 重写欠账清单
+  系统结构图.txt               纯文本符号版整体架构图
+  装备参照表.md                真实装备参数考据数据
+docs/PROGRESS.md              精读进度打勾清单（精读阶段用，重写阶段
+                               可在本文档基础上另建重写进度追踪）
+```

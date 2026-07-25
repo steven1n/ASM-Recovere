@@ -1,0 +1,339 @@
+# AI_ONBOARDING.md
+
+> 本文档是给**任何接手本项目的新AI/新开发者**看的入职文档。
+> 项目：AegisSystemMod（Minecraft Forge 1.7.10 Kotlin mod）逆向工程 + 从零重写。
+> 阅读顺序建议：本文档 → `docs/00_总览.md` → `docs/99_Rebuild/完成度总清单.md`
+> → `REBUILD_PLAN.md` → 具体要动手的模块对应的精读文档。
+
+---
+
+## 0. 项目一句话总结
+
+这是一个还原真实USN(美国海军)/JMSDF(日本海上自卫队)宙斯盾战斗系统的
+Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者）已被
+完整逆向工程（反混淆+精读），现在正在从零重写为一个新项目
+（包名`mil.usn.asm`，仓库路径本地为`~/IdeaProjects/Aegis-System-Mod`）。
+
+**当前所处阶段**：逆向工程精读部分已基本完成（除个别已知缺口外），重写
+代码进度在`vector`/`matrix`/`enums`/`cable`/`toolStruct`这几个基础模块，
+`toolStruct`刚完成一次包结构拆分，尚未验证编译。
+
+---
+
+## 1. 已确认（Confirmed）的结论
+
+### 1.1 技术栈与环境
+- Minecraft 1.7.10 + Forge，Kotlin **1.7.10**（语言版本，非最初误判的1.1.x）
+- 构建工具：Gradle 7.6.6 + Kotlin DSL(`build.gradle.kts`)
+- **Forge插件**：官方1.7.10版ForgeGradle已失效，必须用
+  `com.anatawa12.forge:ForgeGradle:1.2-1.0.+`这个fork
+- **关键坑（已解决）**：这个老式ForgeGradle插件必须用`buildscript{}`+
+  `apply(plugin="forge")`的**传统方式**应用，不能用现代`plugins{ id("forge") }`
+  DSL语法；而且它添加的`minecraft{}`扩展、`reobf`/`sourceMainJava`等任务，
+  在Kotlin DSL脚本编译期没有类型安全访问器，必须用
+  `project.extensions.getByName("minecraft") as groovy.lang.GroovyObject`
+  动态访问，`tasks.named("reobf")`按名字查找，不能用`project.minecraft.xxx`
+  这种静态语法（会导致`Unresolved reference`编译错误）。当前
+  `build.gradle.kts`已经改对，验证过`BUILD SUCCESSFUL`。
+- JDK：Zulu 8（`azul-1.8.0_492-1`），已在`gradle.properties`
+  （`org.gradle.java.home`）+ IDE的Project SDK/Gradle JVM三处对齐
+
+### 1.2 反混淆与逆向工程方法论
+- 全项目17000+处`invokedynamic`调用点混淆已100%还原（`deobf_callsite.py`）
+- Vineflower反编译器对`for`循环边界的"解糖"(resugar)存在**系统性缺陷**，
+  会把正常递增循环错误渲染成看似"反向死区间"的语法（如`times..0`）。
+  **已用javap字节码验证过4次这种"循环控制流异常"，3次是假警报（反编译
+  artifact），1次是真实bug**（见下方bug清单）——**结论：凡是涉及循环
+  resugar的"诡异控制流"，必须用javap验证才能下结论；但简单的if-else/
+  instanceof条件跳转链，反编译是可靠的**（见下方`stopActs`案例）
+- 13个类曾因Vineflower Kotlin插件崩溃导致反编译完全失败，已用
+  `cfr_rescue.py`批量补救；后来发现`TileVLS.kt`（weapon模块）也有同样
+  问题但当时漏扫，已单独用CFR补救（262处CallSite全部还原，0残留）
+
+### 1.3 关于原作者与项目定位
+- **确认原作者大概率是日本开发者**（或至少面向日语用户开发）：
+  `/ASMDebug`指令的帮助文本直接是日文（"フラグのenable/disableを表示"），
+  加上`UnicodeFontRenderer`（支持非拉丁字符渲染）、mod整体对JMSDF装备
+  （OPS雷达系列等）的详尽建模，三条证据线汇聚到同一结论
+- **mod本身完成度评价**：核心架构（拦截算法、雷达追踪、设备互联协议、
+  引擎级定制）技术水准很高，但内容广度（具体型号数量）明显没跟上架构
+  深度——是"骨架扎实、肉没长满"的项目
+
+### 1.4 十三处以上体现原作者工程能力扎实的技术亮点（精选，完整列表见
+`docs/00_总览.md`第4.1节）
+1. **CD拦截解算**：数值积分+最小二乘拟合+前置点计算+近炸引信解析几何
+2. **ActsWorld引擎级定制**：自定义160格空间分区索引（16×10）+
+   `FloorHeight`数学平面替代真实地形（不是标准Minecraft维度）
+3. **`EntitySM2.motion()`跨音速空气动力学仿真**（技术含量最高）：真实
+   BUST/SUSTAIN/INERTIA推力曲线 + **US Standard Atmosphere美国标准大气
+   模型** + `Cd(马赫数)`阻力系数曲线精确复现真实跨音速阻力发散现象
+4. **`gui.newGui`自研UI框架**：9-Slice纹理拉伸 + OpenGL模板缓冲区滚动
+   裁剪 + DSL声明式语法（`unaryPlus`运算符），媲美轻量级现代UI工具包
+5. `TileUYK43_SPY1D.canSeeEntityAt`用了真实**雷达地平线物理公式**
+   `(√h雷达+√h目标)×常数`
+6. `CMath`自建查表法三角函数库（3600项正弦表，性能优化）
+7. Cable端口协议（图搜索连接）+ 电缆自身的洪水填充连通分量网络（两套
+   独立的图算法配合工作）
+8. `Coefficients`手写高斯消元最小二乘拟合，含自动降阶容错
+9. `NanBlocker`的"先记录后决定"诊断闭环
+10. CoreMod的ASM字节码注入 + `fireLivingAttackEvent`的WeakHashMap去重
+11. 雷达聚类算法（`checkIsSpited`，编队分裂检测，图论BFS）
+12. "大方块"HitBox透明代理机制（突破Minecraft 1×1×1限制）
+13. 罗德里格旋转公式的3处实际应用（SPY-1D定位/炮口焰方向/HitBox坐标转换）
+
+### 1.5 三个"统一双重表示"的适配器模式（贯穿全项目的核心架构手法）
+1. `LaunchingItemWeaponType`：统一导弹武器标签 vs 火炮武器标签
+2. `MissileLaunchingItemViewOfGunLI`：统一导弹发射项 vs 火炮发射项（真正
+   的Adapter Pattern，让GunLaunchingItem能"伪装"成MissileLaunchingItem）
+3. `WeaponEntityData`：统一真实游戏实体 vs 雷达追踪航迹
+
+**这个设计意图一路贯穿到了UI层**：`UYQ21LaunchSetGuiBase<LaunchingItem,
+LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一份代码。
+
+### 1.6 武器架构的5种类型（完整分类，重写时需要保留这个区分）
+| 类型 | 基类 | 目标获取方式 | 指挥链接入 |
+|---|---|---|---|
+| CIWS | TileAutoWeapon | `EntityRadar.autoWeaponRadar`直接调用 | 完全自主，不经CD |
+| 干扰弹(mk137) | TileLauncherNormal | 玩家右键 | 简化/临时CD实例 |
+| 反舰导弹(mk141) | TileLauncherNormal | `mqiLaunchSer`队列 | 完整UYK44→WCS→CD |
+| 舰炮(mk455/oto127) | TileNavalGun | GunLIController分配+手动瞄准 | 完整FCS→WCS/GunFCS→CD |
+| VLS(区域防空导弹) | TileLauncherBase | `mqiLaunchSer`队列 | 完整UYK43_CD直接管理 |
+
+### 1.7 `MissileQueItem`的80tick闭环（本次逆向工程跨度最长的悬案闭环）
+`TileUYK43_CD`拦截解算里`missileAgeOffset=80tick`（"发射响应延迟补偿"）
+→ `MissileQueItem.wait=80` → CD决定发射后先排队等80tick才真正调用
+`launchSer`点火。从最早读CD核心算法到最后读missile模块，首尾闭环。
+
+### 1.8 STARE状态的确切含义（经多处交叉验证）
+`STARE`不是"末端寻的阶段"，是**广义的"稳态/无特别事情发生"标记**——
+装弹待命（`TileVLS.init()`预装弹药初始状态）和巡航飞行中（`FlightPhase.STARE`,
+`EntityMissile.postUpdate`飞离发射舰500格后触发）两种场景通用这个状态。
+
+### 1.9 machineO设备完成度（14个子模块，用户提醒后精读证实）
+7个纯空壳（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN，无cable端口
+无业务逻辑），5个功能完整（FCS2/SPQ9/SPG62/NORA/USC42）。
+
+### 1.10 machineI.uyk44的"纯枚举占位"（用户实测确认，比占位型号更早期）
+`LAMPS`/`VLA`(uyk44语境)/`DataLINK4A`/`TomahawkMissile`/`STR`/`HarpoonMissile`
+——用户明确表示这6项在实际游戏里未完成。已反编译确认前4项
+`UYK44Type.createTE()`均未override，实际生成`TileSimpleUYK44`空壳。
+`HarpoonMissile`存在矛盾：代码层面看是"完整实现"（override了createTE），
+但用户实测不可用——推测问题出在更深一层（鱼叉导弹本身可能缺EntityXXX类，
+未验证）。
+
+### 1.11 Mk41/Mk158/Mk159的真实关系（曾经误判，已用反编译代码纠正）
+`TileMk41VLSBase`是抽象基类（不是"缺失的型号"），`TileMk158VLS`/
+`TileMk159VLS`是它的两个具体子类，真正对应`VLSType`/`LauncherType`枚举的
+`Mk158`/`Mk159`值。`Mk41`这个名字命名的是"标准/家族"概念，不该出现在
+`VLSType`/`LauncherType`枚举里——**曾经写过的"VLSType缺Mk41"TODO是错误的，
+已删除纠正**。
+
+---
+
+## 2. 尚未验证（Hypothesis）的结论
+
+1. **Mk158为何在游戏里是64格 —— 完全未解，四条排查路径均已证伪**：
+   构造函数覆盖（无）、方块放置动态大方块逻辑（无）、物品堆叠数量（无覆盖）、
+   独立次构造函数（javap确认只有1个）。用户100%确认是同一版本、单个方块、
+   右键确实看到64格。**这是一个诚实记录的未解矛盾**，详见
+   `docs/99_Rebuild/完成度总清单.md`附录。下一步建议：直接用`javap -c`
+   看完整指令级字节码（不经过Vineflower反编译），或检查资源文件里有无
+   动态配置格子数的可能性（本轮分析范围仅限.kt/.java源码）。
+2. **HarpoonMissile为何用户实测不可用**：代码层面`TileUYK44HarpoonMissile`
+   有正确override，但可能鱼叉导弹本身缺少`EntityHarpoonMissile`类（未验证，
+   参照验证SM-3的方法：检查`mqiLaunchSer`的`when`分支）。
+3. **`TileVLS.init()`里`cellMissileStatus`被覆盖两次的疑似bug**：预装
+   弹药的STARE初始状态设计可能从未生效，已用逻辑分析发现但未经javap
+   字节码验证（这是简单顺序赋值语句，非循环resugar，可信度较高但仍未
+   100%确认）。
+
+---
+
+## 3. 已知Bug和技术债
+
+### 3.1 原mod本身的真实bug/未完成内容
+| # | 位置 | 状态 |
+|---|---|---|
+| 1 | `vector/Vec3IRange.contains`逻辑反转 | **✅确认真实bug**（javap验证），重写代码已修复 |
+| 2 | `weapon.vls/TileVLS.init()`的`cellMissileStatus`被覆盖两次 | 疑似bug，未经javap验证 |
+| 3 | `TileMk158VLS`未覆盖构造函数，显示名称错误地继承自`Mk159` | **✅确认真实bug**（源码+javap双重验证，`TileMk158VLS`只有1个无参构造函数） |
+| 4 | `network.other/AddRequestTargetResultMessage`两个CDResult分支`NotImplementedError` | 运行时崩溃缺口，玩家可能实际触发 |
+| 5 | `acts/ActsManager.setNetwork`某火炮类型克隆`NotImplementedError` | 运行时崩溃缺口 |
+| 6 | `gui`本体`UYQ21MissileLaunchSetGui.selectableWeaponTypes`包含ESSM | **✅确认**，ESSM无EntityXXX类，玩家选择后发射会静默失败 |
+| 7 | SM-3/ESSM/SM2Block4/SRBOC/VLA无`EntityXXX`导弹实体类 | 已用`mqiLaunchSer`代码确认，比"占位型号"更严重的发射管线缺失 |
+| 8 | machineO 7个空壳设备 | 见1.9节 |
+| 9 | machineI.uyk44 6项未完成（用户实测确认） | 见1.10节 |
+
+### 3.2 重写代码的"欠账清单"（依赖顺序导致的暂时占位，必须按顺序补上）
+1. `toolStruct/launchingitem/MissileTarget.kt`——`MissileTargetEntityServer`/
+   `MissileTargetEntityClient`是`@Deprecated`占位类，等`radarEntity`模块
+   写完后要补上真实的`ServerRadarEntityData`/`ClientRadarEntityData`引用
+2. `tileentity/CustomTileEntity.kt` + `cable/WorldAccess.kt`——
+   `sendToLoadingPlayers`是空函数体，等`network`+`coreMod`模块写完后补上
+3. `cable/serializer/CableWireFormat.kt`——`ChunkedPacketSink`只有接口，
+   等`network`模块写完后接上真实的Packet发送/接收
+
+### 3.3 需要你（AI）主动核实的风险点
+- `mil.usn.asm.tileentity.CustomTileEntity`真实继承了Forge的`TileEntity`
+  并覆盖了`updateEntity()`——**这个方法名已经过编译验证是对的**（这套
+  MCP映射下`func_145845_h`确实对应`updateEntity`这个名字）
+- `mil.usn.asm.cable.WorldAccess.kt`里`getTileEntityAt`/`isRemovedFromWorld`
+  这两个方法名**尚未被单独验证过**（只是编译通过，不代表运行时行为正确，
+  因为目前没有真正调用过这条路径），后续接入`network`模块真正跑起来时
+  要留意
+
+---
+
+## 4. 当前项目的架构理解
+
+### 4.1 指挥链层级（感知侧 + 打击侧）
+```
+TileUYK43_CD（核心指挥：拦截解算+雷达融合+目标分配）
+├─ SPY1D阵列(TileUYK43_SPY1D聚合器) ─ TileSPY1D×4面（罗德里格定位）
+├─ ADS(TileUYK43_ADS) ─ LSD雷达显控台 + UYQ21显控台×N
+├─ BMD(TileUYK43_BMD)（薄壳端口，逻辑在CD里）
+├─ LINK(TileUYK43_LINK) ─ USC42卫星终端 ─ Link11数据链
+│      (非单机模式需USC-42硬件支撑；BMD扩展共享弹道预测数据，对应真实CEC)
+├─ ACTS(TileUYK43_ACTS) ─ ActsWorld训练沙盒（需CD+WCS都连接才启用）
+│      (自定义160格空间分区+FloorHeight数学地板+NBT深拷贝设备克隆)
+├─ 表面雷达(独立)：SPS49/OPS28/OPS24B/OPS20（简化探测公式，非SPY-1D的完整地平线公式）
+└─ WCS(TileUYK43_WCS，第二繁忙节点)
+       ├─ CIWS(全自主) / 反舰导弹 / 防空导弹FCS×4 / VLS×2
+       ├─ GunFCS(互斥：直连UYK44GunFCS 或 经TileUYK43_GunFCS中转)
+       │      └─ 舰炮(TileNavalGun) [FCS2或SPQ9二选一火控雷达]
+       ├─ 干扰弹(简化触发) / UYQ21显控台×N(炮控模式)
+       └─ ACTS(Master角色)
+```
+
+### 4.2 三层指挥链（machineI.uyk43 → uyk44 → 真实硬件）
+CD/WCS(第二层) → UYK44薄壳中转(第三层) → 真实武器/传感器硬件。
+**CD管感知（雷达/卫星/数据链直连CD），WCS管打击（武器类设备走WCS）**，
+职责分工清晰。
+
+### 4.3 横切基础设施
+- **Cable电缆网络**：Master/Slave端口图搜索 + 电缆自身的洪水填充连通
+  分量网络（两套独立算法配合，前者管设备互联，后者管物理电缆分组）
+- **Network协议**：66种Packet，服务端权威架构，按需/全服广播区分，
+  GZIP压缩是集合类数据的默认编码规范
+- **PowerCategory电力系统**：`try+验证+失败反馈+兜底广播`容错范式
+  （`PowerMessage`），正式玩家界面按分类分组展示（`UYQ21PowerGui`）
+- **导弹物理引擎**：`predictedSpeed`（CD用的简化多项式近似，用于快速
+  拦截估算）vs `motion()`（导弹本体飞行用的完整物理仿真，含真实推力曲线+
+  大气密度+阻力系数）——**两套不同精度模型服务两个不同目的**，是重写时
+  必须理解和保留的关键分层设计
+- **CoreMod字节码注入**：给原版`PlayerManager`/`PlayerInstance`注入
+  "查询区块观察玩家列表"能力（`getLoadingPlayersAt`），驱动`sendToLoadingPlayers`
+  这套按需网络同步机制；给原版`EntityLivingBase`注入受击事件钩子（配合
+  `WeakHashMap`去重，防止同一次攻击被重复处理）
+- **Observer模式**：`Subject<T>`巧妙复用Kotlin属性委托协议（`by Subject()`
+  语法），实现"内部广播+外部只读订阅"的权限分离
+- **GUI框架**：`gui.newGui`（9-Slice+模板缓冲区裁剪+DSL语法的自研框架）
+  是所有具体界面的地基；`toastAlert`（提示系统）+`radarGui`（PPI雷达
+  显示，含真实NATO敌我配色）复用`newGui`的渲染基础设施
+
+### 4.4 数据结构分层（发射管理）
+```
+MissileLaunchingItem  — 交战意图（全生命周期，玩家/GUI层）
+MissileUpdateItem     — 飞行物理状态（仅Flying阶段，Comparable按碰撞时间排序）
+MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分批处理）
+```
+三层职责完全独立，火炮有镜像对称的`GunLaunchingItem`。
+
+---
+
+## 5. 后续开发建议（优先级，详见`REBUILD_PLAN.md`）
+
+1. **P0**：修复已确认的bug（`Vec3IRange.contains`已修，`TileMk158VLS`
+   显示名称、`cellMissileStatus`覆盖问题）
+2. **P1**：处理玩家可实际触发的功能缺陷（ESSM可选但不可用等）
+3. **P2**：补全核心导弹型号（SM-3/ESSM/SM2Block4，需要全新EntityXXX类+
+   `motion()`推进参数）
+4. **P3**：machineO/uyk44空壳设备的功能补全（内容广度，非阻塞项）
+5. **P4-P5**：架构优化 + 新功能设计（IR导引头、摩擦热模型、能量账本，
+   这些是用户提出的新想法，尚未开始设计细节）
+6. **持续**：按"一个模块彻底写完+验证，才能进入下一个模块"的规则推进
+   重写代码
+
+---
+
+## 6. AI继续参与本项目时必须知道的原则
+
+### 6.1 精读/验证纪律
+1. **凡是涉及循环控制流的"诡异反编译代码"，必须用javap验证再下bug结论**，
+   不能仅凭反编译源码的"控制流古怪"就判定是bug（已有3次假警报的教训）。
+   简单的if-else/instanceof条件跳转链，反编译可靠，不需要额外验证。
+2. **精读一个模块，必须核对反编译源码目录的真实文件数量**（排除Kotlin
+   编译器生成的`$WhenMappings`/内联lambda等合成类），不能仅凭"提取材料
+   数量少于统计数字"就断定有缺口，也不能不核对就宣称"100%完成"
+   （`vector`/`enums`曾被误判有缺口，`machineI.uyk44`则是真实有缺口，
+   两种情况都要靠实际核对区分，不能靠印象）
+3. **实际游戏截图/用户实测反馈，是比纯读反编译代码更高优先级的证据来源**——
+   遇到矛盾时，先假设自己的静态分析可能有遗漏，深挖到字节码级别
+   （`javap -p`看真实存在的方法/构造函数），而不是轻易怀疑用户的观察
+4. **如果多轮排查后依然无法解释一个矛盾，诚实记录为"未解决"，不要为了
+   给出答案而编造缺乏证据的解释**（Mk158的64格之谜是这个原则的实践案例）
+
+### 6.2 重写代码纪律
+1. **一个模块必须彻底写完（含所有子部分）并且编译验证通过，才能开始
+   下一个模块**——包括写完之后要主动核对"这个模块原本的完整范围是否
+   真的都覆盖了"，不能因为"写了几个有意思的类"就当作模块完成（`enums`
+   模块曾因此漏掉`CanisterType`家族等一整批标签类）
+2. **每一批新代码写完，必须先编译验证，再考虑写"逻辑正确性"的最小化
+   验证脚本**（`CableSmokeTest.kt`/`TickRunnerSmokeTest.kt`/
+   `CableWireFormatSmokeTest.kt`是已建立的模式：用`fun main()`跑一串
+   `[PASS]/[FAIL]`断言，不依赖正式测试框架，因为项目还没配置test source set）
+3. **测试断言本身也要经得起推敲**——曾经写过两处有问题的测试
+   （一处逻辑时序错误的断言、一处用高度重复字符串导致GZIP过度压缩使
+   测试失去意义），发现后应立即重写而不是留着凑数
+4. **遇到依赖尚未编写的模块时，用清晰标注的占位/TODO处理**，不要为了
+   "看起来完整"而写一段自欺欺人的空转代码（`setSTARE()`的教训——发现
+   STARE根本不属于当前枚举后，直接删除该方法并注释说明，而不是写一个
+   什么都不做的假实现）
+5. **依赖顺序导致的占位，必须同步记入`docs/99_Rebuild/完成度总清单.md`
+   的"欠账清单"**，防止遗忘
+
+### 6.3 与用户的沟通/工具使用纪律
+1. **长文本粘贴进对话框在此环境里经常丢失内容**（已反复发生）——凡是
+   命令行输出、文件内容超过几十行，一律要求用户**先生成文件再用文件
+   上传方式发送**（`cat xxx > ~/Desktop/xxx.txt`然后拖拽上传），不要
+   依赖复制粘贴
+2. **批量精读材料，用`cat 目录/*.md > 合并文件`的方式一次性打包上传**，
+   比一个个贴文本高效得多，本项目全程验证有效
+3. **多个候选文件用`ls`确认真实存在再要求上传**，避免命令路径写错
+   （比如`settings.gradle.kts`是相对当前目录的文件，不是沙箱路径）
+4. **给用户的每份新文档，都要明确告知放进项目的哪个具体目录**，因为
+   用户手动管理本地文件，不明确路径容易导致文件放错位置（`ToolStructInterfaces.kt`
+   内容被误存成`CustomTileEntity`内容的教训）
+
+---
+
+## 7. 如果开启全新对话，需要哪些文档/信息才能无缝继续
+
+### 7.1 必须提供给新AI的文档（按阅读优先级）
+1. **本文档**（`AI_ONBOARDING.md`）
+2. `docs/00_总览.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
+3. `docs/99_Rebuild/完成度总清单.md`——mod内容缺什么的权威清单+欠账清单
+4. `REBUILD_PLAN.md`（本次同步生成）——重写阶段/模块/优先级规划
+5. `docs/PROGRESS.md`——精读进度打勾清单
+6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
+   `docs/06_radarEntity/`下的全部文件）
+
+### 7.2 必须提供的项目现状信息
+1. **当前`git log`/`git status`**——确认代码实际进度，不要轻信对话记忆
+2. **当前`docs/`目录的真实文件列表**（`find docs -name "*.md"`）——
+   本项目发生过好几次"文档没有真正保存到本地"的情况，必须用真实文件
+   列表核对，不能只听对话历史
+3. **当前`build.gradle.kts`/`settings.gradle.kts`的真实内容**——上面
+   记录的Forge插件应用方式等坑，需要确认没有被意外改回错误状态
+4. **最近一次`./gradlew build`的结果**——确认项目当前处于"能编译"的
+   基线状态，再决定从哪里继续
+
+### 7.3 建议的第一步操作（新对话开场白模板）
+```
+继续 AegisSystemMod 逆向工程+重写项目。
+已读 AI_ONBOARDING.md / 00_总览.md / 完成度总清单.md / REBUILD_PLAN.md。
+当前 git 状态：[粘贴 git log --oneline -5 的结果]
+当前 docs/ 目录：[粘贴 find docs -name "*.md" 的结果]
+接下来想做：[具体任务，比如"继续写 radarEntity 模块" 或
+            "调查 TileMk158VLS 64格之谜" 或 "补全 SM-3 导弹实体类"]
+```
