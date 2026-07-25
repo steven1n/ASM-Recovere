@@ -39,12 +39,22 @@
 
 ### C 组 · 阶段内广度写手（仅在基类已由主控写完、模式已确立后启用）
 
-| Agent | 职责 |
-|---|---|
-| `batch-implementer` | 按规格铺同构类（machineO 空壳、6个雷达型号、missile.item 委托类等） |
-| `batch-test-writer` | 给广度类补 JUnit 测试 |
+| Agent | 职责 | 边界 |
+|---|---|---|
+| `batch-implementer` | 按已确立的模式铺同构类（machineO 的9个空壳、6个雷达型号的 Block/Tile、missile.item 的15个委托类、gui 同构界面） | 只写分配给它的文件；不做设计决策；不自作主张修 bug |
+| `batch-test-writer` | 给广度类补 JUnit 5 测试 | 只写 `src/test/`；不许改 `src/main` 让测试变绿；不许删改已有测试 |
 
-> C 组尚未创建。启用时**必须用 worktree 隔离**，由主控负责合并与统一编译。
+**C 组启用的前提**（缺一不可）：
+1. 基类已由主控写完，**模式已确立**
+2. 主控给出参照实现路径（**重写工程里的成品**，不是反编译源码）
+3. 待铺清单明确
+4. **用 worktree 隔离**，由主控负责合并与统一编译
+
+**深度活不归 C 组**：拦截解算、`EntityRadar.updateRadar`、`TileVLS`、
+`ComplexServerRadarEntityData` 的编队聚类——这些要的是判断力不是铺量，主控自己写。
+
+**并发上限建议 4 个**。再多的话合并成本会超过省下的时间（一个 gradle 构建、
+sealed 类层次、git 都是串行点）。
 
 ---
 
