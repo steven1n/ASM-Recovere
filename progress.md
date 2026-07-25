@@ -86,25 +86,29 @@
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
   —— **23项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
 - [~] `toolStruct` — **⚠️ 此前误标为"全部子部分编写完成"，2026-07-25 写 `radarEntity`
-  时发现有真实缺口**。已完成部分：9 个子包
-  （math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
-  编译验证通过。**但原 56 个真实顶层文件里，以下 10 个类从未被重写**
-  （已逐个 grep 全 `src/main` 确认不是改名、不是跨包移动）：
+  时发现缺 10 个类**（原 56 个真实顶层文件里）。**已逐个核对依赖后重新分类**——
+  其中多数不是"忘了写"，而是**真的被后续阶段的模块阻塞**，只是这个阻塞从未
+  被记入欠账：
 
-  | 缺失类 | 原体量 | 为何重要 |
+  | 缺失类 | 行数 | 状态 |
   |---|---|---|
-  | `MissileLaunchingItemViewOfGunLI` | 355 行 | **三大适配器模式之二**（让 GunLaunchingItem 伪装成 MissileLaunchingItem，见 AI_ONBOARDING 1.5） |
-  | `GunLaunchingItem` | 383 行 | 火炮版发射项，与 MissileLaunchingItem 镜像对称 |
-  | `WeaponEntityData` / `WeaponEntity` / `WeaponRadarEntityData` | 42+97+98 行 | **三大适配器模式之三**（统一真实实体 vs 雷达航迹） |
-  | `Tool` | 247 行 | 通用工具类 |
-  | `EntityBasicInfo` | 67 行 | **`radarEntity` 直接依赖，当前阻塞项** |
-  | `ASMRandom` | 42 行 | |
-  | `Link11Mode` | 37 行 | |
-  | `VlsModuleCell` | 20 行 | |
+  | `EntityBasicInfo` | 67 | ✅ 已补（commit da7fc0a） |
+  | `WeaponEntityData`+`WeaponEntity` | 139 | ✅ 已补（适配器模式之三的基类+真实实体侧） |
+  | `Link11Mode` | 37 | ✅ 已补 |
+  | `ASMRandom` | 42 | ✅ 已补 |
+  | `WeaponRadarEntityData` | 98 | ⬜ 阻塞于 `radarEntity.server`（适配器模式之三的雷达航迹侧） |
+  | `Tool` | 247 | ⬜ 阻塞于 `weapon.vls.CellMissileStatus`（阶段4） |
+  | `VlsModuleCell` | 20 | ⬜ 阻塞于 `weapon.vls.Module/TileVLS`（阶段4） |
+  | `GunLaunchingItem` | 383 | ⬜ 阻塞于 `machineI.uyk43` + `missile` + `gui` |
+  | `MissileLaunchingItemViewOfGunLI` | 355 | ⬜ 阻塞于同上（适配器模式之二） |
 
-  合计约 1388 行。**这正是 `AI_ONBOARDING.md` 6.2.1 警告过的失败模式**
-  （"enums 模块曾因此漏掉 CanisterType 家族"）——写了几个有意思的类就当模块完成。
-  离开阶段1 之前必须补完。
+  **结论修正**：真正"能写却漏写"的是前 4 项 285 行，已补完并通过 12 项测试。
+  余下 5 项 1103 行是跨阶段依赖，性质与 network B 层相同，**已转记为跨阶段欠账**
+  （见下方第三节），不再算作"阶段1 未收尾"。
+
+  **但教训不变**：模块被标为完成时，这些阻塞项一条都没被记下来。
+  `AI_ONBOARDING.md` 6.2.1 已补上机械的文件级 diff 复核方法——
+  **光靠"编译通过"测不出漏写**，没人引用的类缺了也照样 BUILD SUCCESSFUL。
 - [~] `network` — **A 层基础设施已完成**（2026-07-25，编译+逻辑验证通过）：
   `ByteBufOutputStream`、`NetworkSerialization`（gzip/gunzip/forData/toData/
   readList/writeList/readCollectionTo/writeCollection/UTF8/outputStream，
@@ -160,19 +164,27 @@
   `CableConnectionDataPacketMessage`（PacketId=96），随相关业务模块补
 - `network/TileEntityMessage.kt`的`ActsWorldResolver`接口 seam，待`acts`+
   `machineI.uyk43`写完后安装真实 resolver
+- **`toolStruct` 的 5 个跨阶段阻塞类**（2026-07-25 补缺口时确认）：
+  - `WeaponRadarEntityData`(98行) → 待 `radarEntity.server`，与已写好的
+    `WeaponEntity` 合起来才构成完整的**适配器模式之三**
+  - `Tool`(247行) / `VlsModuleCell`(20行) → 待阶段4 `weapon.vls`
+  - `GunLaunchingItem`(383行) / `MissileLaunchingItemViewOfGunLI`(355行,
+    **适配器模式之二**) → 待 `machineI.uyk43` + `missile` + `gui`
 
 ---
 
 ## 四、下一步立即要做的事（优先级最高）
 
-**🔴 阶段1 尚未真正收尾**：2026-07-25 动手写 `radarEntity` 时发现
-`toolStruct` 有 10 个类从未重写（约1388行，详见上文阶段1条目）。
-`cable`/`observer`/`exception`/`network` A层/`coreMod`+`hooks` 均已完成并提交，
-**但 `toolStruct` 必须先补完**——`radarEntity` 已被其中的 `EntityBasicInfo` 卡住。
+**阶段1 已收尾**（2026-07-25）：`cable`/`toolStruct`/`observer`/`exception`/
+`network` A层/`coreMod`+`hooks` 全部完成并提交。
+
+`toolStruct` 曾发现缺 10 个类，核对依赖后确认：**能写的 4 项 285 行已补完**
+（commit da7fc0a，12 项测试），**余下 5 项 1103 行是真实的跨阶段依赖阻塞**，
+已转记为跨阶段欠账，不阻塞进入阶段2。
 
 **测试基础设施已正规化**（2026-07-25）：配好 `src/test/kotlin` + JUnit 5 +
 `kotlin.test`，原先 5 个 `fun main()` 式烟雾测试全部迁移为 **40 个独立
-`@Test`，`./gradlew test` 一条命令全绿**。顺带修掉一个实际问题——这些测试
+`@Test`（现共52个用例），`./gradlew test` 一条命令全绿**。顺带修掉一个实际问题——这些测试
 原本躺在 `src/main` 里，会被编译进发布 jar 分发给玩家。
 **新模块的验证一律写进 `src/test/kotlin/mil/usn/asm/<模块>/`，
 不要再往 `src/main` 塞验证脚本。**

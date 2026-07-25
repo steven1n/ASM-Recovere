@@ -81,14 +81,14 @@
 
 ## P6 — 重写代码进度（权威版见根目录 `progress.md`，此处只留粗粒度索引）
 
-**阶段0 地基 ✅ / 阶段1 横切基础设施 🟡（toolStruct 有缺口待补，其余已提交）**
+**阶段0 地基 ✅ / 阶段1 横切基础设施 ✅（均已收尾并提交）**
 
 - [x] `vector` — Vec2D/Vec3D/Vec3I/Vec3IRange + 序列化扩展（含bug修复）
 - [x] `matrix` — Mat3x3D
 - [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实类型
       + CanisterType家族 + LauncherType/VLSType/RadarType修正
 - [x] `cable` — 端口协议 + BFS遍历 + 物理电缆洪水填充 + GZIP分片序列化
-- [~] `toolStruct` — 9个子包已写，**但有10个类从未重写（见下方🔴）**
+- [x] `toolStruct` — 9个子包 + 补齐的4个类；5类因跨阶段依赖转欠账
       （math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability）
 - [x] `observer` / `exception`（commit 2e959ec）
 - [x] `network` **A层基础设施**（commit 623046d）——B层64个消息类按约定
@@ -96,20 +96,15 @@
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      5套烟雾测试迁移为40个独立`@Test`，`./gradlew test` 全绿
+      5套烟雾测试迁移为独立`@Test`，现共52个用例，`./gradlew test` 全绿
 
-**🔴 当前最高优先级：补完 `toolStruct` 缺口**（2026-07-25 发现）
+**`toolStruct` 缺口处理结果**（2026-07-25）
 
-`toolStruct` 曾被误标为完成，实际有 10 个类从未重写（约1388行）。
-`radarEntity` 已因 `EntityBasicInfo` 缺失而卡住。建议顺序：
+曾发现 10 个类从未重写。核对依赖后：**能写的 4 项 285 行已补完**
+（commit da7fc0a，12 项测试）；余下 5 项 1103 行是真实的跨阶段阻塞，
+已并入下方"跨阶段约定/欠账"。
 
-- [ ] `EntityBasicInfo`(67行) —— 解 `radarEntity` 的阻塞，先做这个
-- [ ] `WeaponEntity`/`WeaponEntityData`/`WeaponRadarEntityData`(237行) ——
-      **适配器模式之三**：统一真实游戏实体 vs 雷达追踪航迹
-- [ ] `GunLaunchingItem`(383行) —— 火炮版发射项
-- [ ] `MissileLaunchingItemViewOfGunLI`(355行) —— **适配器模式之二**
-- [ ] `Tool`(247行) / `ASMRandom`(42) / `Link11Mode`(37) / `VlsModuleCell`(20)
-- [ ] 补完后做一次文件级 diff 复核（方法见 `AI_ONBOARDING.md` 6.2.1）
+- [x] `EntityBasicInfo` / `WeaponEntityData`+`WeaponEntity` / `Link11Mode` / `ASMRandom`
 
 **阶段2（下一步）**
 
@@ -127,6 +122,11 @@
       消息类 `CableConnectionDataPacketMessage`（PacketId=96），发送基础设施已就绪
 - [ ] `network/TileEntityMessage.kt` 的 `ActsWorldResolver` seam →
       待 `acts` + `machineI.uyk43` 写完后安装真实 resolver
+- [ ] **`toolStruct` 的 5 个跨阶段阻塞类**（1103行）：
+      `WeaponRadarEntityData`(98) → 待 `radarEntity.server`（补齐后适配器模式之三才完整）；
+      `Tool`(247)/`VlsModuleCell`(20) → 待阶段4 `weapon.vls`；
+      `GunLaunchingItem`(383)/`MissileLaunchingItemViewOfGunLI`(355，适配器模式之二)
+      → 待 `machineI.uyk43`+`missile`+`gui`
 
 ## P7 — 低优先级 / 锦上添花
 
