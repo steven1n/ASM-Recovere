@@ -30,8 +30,10 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   `exception`（commit 2e959ec）；`network` **A层基础设施**（`ByteBufOutputStream`/
   `NetworkSerialization`/`PacketHandlerASM`+`PacketId`表/`TileEntityMessage`
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
-  7文件，commit d8f356b）。**累计烟雾测试 76 项全通过**
-  （cable 17 + cable.serializer 23 + observer 8 + network 6 + coreMod 22）。
+  7文件，commit d8f356b）。
+- **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
+  **`./gradlew test` 跑全部 40 个用例，全绿**（原先 5 个 `fun main()` 式烟雾
+  测试已全部迁移；它们此前躺在 `src/main` 里会被打进发布 jar）。
 - `network` **B层的64个具体消息类未写**——已决定按约定随各自业务模块
   （li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时在
   `PacketHandlerASM.init()` 逐条取消注释注册。这是对"一个模块一次写完"
@@ -182,7 +184,7 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
 | 5 | `acts/ActsManager.setNetwork`某火炮类型克隆`NotImplementedError` | 运行时崩溃缺口 |
 | 6 | `gui`本体`UYQ21MissileLaunchSetGui.selectableWeaponTypes`包含ESSM | **✅确认**，ESSM无EntityXXX类，玩家选择后发射会静默失败 |
 | 7 | SM-3/ESSM/SM2Block4/SRBOC/VLA无`EntityXXX`导弹实体类 | 已用`mqiLaunchSer`代码确认，比"占位型号"更严重的发射管线缺失 |
-| 8 | machineO 7个空壳设备 | 见1.9节 |
+| 8 | machineO 9个空壳设备 | 见1.9节 |
 | 9 | machineI.uyk44 6项未完成（用户实测确认） | 见1.10节 |
 | 10 | `hooks/EntityAttackEventKt.fireLivingAttackEvent`去重集合从不清空，第二次同参攻击去重失效 | **✅javap确认反编译准确**，重写照实复现+KDoc标注，未擅自改行为 |
 | 11 | `coreMod`三个注入型`MethodVisitor`未覆写`visitMaxs`，注入正确性依赖宿主方法栈深 | **重写已修正**（烟雾测试复现了原始`VerifyError`），详见`need-to-be-done.md`第4.2节 |
@@ -313,10 +315,16 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
    下一个模块**——包括写完之后要主动核对"这个模块原本的完整范围是否
    真的都覆盖了"，不能因为"写了几个有意思的类"就当作模块完成（`enums`
    模块曾因此漏掉`CanisterType`家族等一整批标签类）
-2. **每一批新代码写完，必须先编译验证，再考虑写"逻辑正确性"的最小化
-   验证脚本**（`CableSmokeTest.kt`/`ObserverSmokeTest.kt`/`CoreModSmokeTest.kt`/
-   `CableWireFormatSmokeTest.kt`是已建立的模式：用`fun main()`跑一串
-   `[PASS]/[FAIL]`断言，不依赖正式测试框架，因为项目还没配置test source set）
+2. **每一批新代码写完，必须先编译验证（`./gradlew compileKotlin`），再写
+   "逻辑正确性"测试（`./gradlew test`）**。测试放
+   `src/test/kotlin/mil/usn/asm/<模块>/<模块>Test.kt`，用 JUnit 5 +
+   `kotlin.test`，方法名用中文反引号写清验证意图。
+   已有 `CableTest`/`CableWireFormatTest`/`CoreModTest`/
+   `NetworkSerializationTest`/`ObserverTest` 五套可参照（共40用例）。
+   **不要再往 `src/main` 里写 `fun main()` 式的验证脚本**——2026-07-25 之前
+   是那个模式，但那样写的测试会被编译进发布 jar 分发出去，已全部迁走。
+   `CoreModTest` 值得特别参照：字节码这类"编译期查不出、运行期才炸"的东西，
+   要想办法让 JVM 自己去验（它合成桩类后 `Class.forName` 触发字节码校验器）
 3. **测试断言本身也要经得起推敲**——曾经写过两处有问题的测试
    （一处逻辑时序错误的断言、一处用高度重复字符串导致GZIP过度压缩使
    测试失去意义），发现后应立即重写而不是留着凑数

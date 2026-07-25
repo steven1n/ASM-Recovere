@@ -63,7 +63,7 @@ class TileSPG62 : RotateModelTile2, ICableUpdateTile {
 比真实装备(通常单目标照射)更宽松，是游戏性的简化/强化，非bug。未复用
 TileGunFCSBase而是独立实现"多目标平均瞄准"逻辑，是machineO里逻辑最丰富的设备。
 
-## 4.【确认】7个空壳设备的共同特征
+## 4.【确认】9个空壳设备的共同特征
 
 ```kotlin
 class TileTACAN/TileSTR/TileORQ1/TileNORQ1 : CustomTileEntity {
@@ -85,7 +85,7 @@ TileNORA: uykPort(Master→TileUYK44SatelliteTR)  // 卫星中继上行，功能
 TileUSC42: implements IPowerControlledByUser, uykPort(Master→TileUYK44DataLINK11)
            // 电源受控的卫星通信中继，与Link11的USC-42依赖关系吻合
 ```
-两者虽逻辑简单（主要是端口拓扑本身），但相比"7个空壳"确实是可用的功能节点，
+两者虽逻辑简单（主要是端口拓扑本身），但相比"9个空壳"确实是可用的功能节点，
 被Link11/CD正确引用（此前datalink/network精读已确认USC42Enabled等检查依赖它们）。
 
 ## 6. machineO 模块精读 100% 完成总结

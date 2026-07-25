@@ -38,7 +38,7 @@
 - [x] `machineI.uyk43`（45个源文件，18个主要类精读，CD核心枢纽）
 - [x] `machineI.uyk44`（27个源文件，16个真实类，含用户实测确认的6项未完成）
 - [x] `machineI_other`（uyq21/anuyh3/cicClearBoard/electric，16/16类）
-- [x] `machineO`（52/52类，14个子包，含完成度全景图：7空壳+5完整）
+- [x] `machineO`（52/52类，14个子包，含完成度全景图：9空壳+5完整）
 - [x] `radar`（35/35类，8个子包，EntityRadar主引擎+LSD+6个雷达型号）
 - [x] `weapon`（35/35类，含TileVLS的CFR技术债修复+深度精读）
 - [x] `missile`（entity 8/8 + 核心6类 + item 15类，含motion()跨音速仿真发现）
@@ -149,9 +149,14 @@
 ## 四、下一步立即要做的事（优先级最高）
 
 **阶段1（横切基础设施）已收尾**（2026-07-25）：`cable`/`toolStruct`/`observer`/
-`exception`/`network` A层/`coreMod`+`hooks` 全部完成并提交。累计烟雾测试
-**76 项全通过**（cable 17 + cable.serializer 23 + observer 8 + network 6 +
-coreMod 22）。
+`exception`/`network` A层/`coreMod`+`hooks` 全部完成并提交。
+
+**测试基础设施已正规化**（2026-07-25）：配好 `src/test/kotlin` + JUnit 5 +
+`kotlin.test`，原先 5 个 `fun main()` 式烟雾测试全部迁移为 **40 个独立
+`@Test`，`./gradlew test` 一条命令全绿**。顺带修掉一个实际问题——这些测试
+原本躺在 `src/main` 里，会被编译进发布 jar 分发给玩家。
+**新模块的验证一律写进 `src/test/kotlin/mil/usn/asm/<模块>/`，
+不要再往 `src/main` 塞验证脚本。**
 
 **下一步进入阶段2**，按依赖顺序：
 

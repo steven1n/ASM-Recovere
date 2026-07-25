@@ -21,7 +21,7 @@
 TcTM，其余型号走`else -> Logger.error(...)`，证实这些型号连专属导弹实体类
 本身都不存在。
 
-## 2. machineO 传感器/执行器设备（7/14子模块确认为空壳）
+## 2. machineO 传感器/执行器设备（9/14子模块确认为空壳）
 
 | 设备 | 缺失内容 |
 |---|---|
@@ -30,7 +30,7 @@ TcTM，其余型号走`else -> Logger.error(...)`，证实这些型号连专属�
 | NOLQ2(电子对抗干扰) | `enabled`字段硬编码true且从未使用，无干扰逻辑 |
 | NORQ1 / ORQ1 / STR(天线) / TACAN | 只有`netChannelNum`字段，无cable端口、无任何业务逻辑 |
 
-## 3. machineI.uyk44 相关 —— 用户实际游戏测试确认的未完成清单（5项）
+## 3. machineI.uyk44 相关 —— 用户实际游戏测试确认的未完成清单（6项）
 
 > 用户在实际游戏中测试后确认：LAMPS / VLA / STR(表面天线相关) / DL4A(DataLINK4A)
 > / HM(HarpoonMissile) / TM(TomahawkMissile) 这几项均未真正完成可用。
@@ -136,7 +136,7 @@ ESSM等案例是同一类问题的不同层级体现。
 1. **先修复已知bug**（第4节，成本低、风险低）
 2. **优先补全SM-3(反导)/ESSM(点防御)**——因为它们是"防御能力"的关键缺口，
    直接影响拦截系统能不能应对不同类型的威胁
-3. TomahawkMissile/VLA/DataLINK4A/machineO的7个空壳设备——这些是"锦上添花"
+3. TomahawkMissile/VLA/DataLINK4A/machineO的9个空壳设备——这些是"锦上添花"
    性质的内容扩展，可以按开发精力灵活安排，不是核心可玩性的阻塞项
 
 ---

@@ -370,7 +370,7 @@ docs/10_machine-i-uyk43/
 docs/11_datalink/datalink-modules.md
 docs/12_machine-i-uyk44/tile-uyk44-modules.md
 docs/13_machine-i-other/machine-i-other-modules.md
-docs/14_machine-o/machine-o-modules.md      含完成度全景图(7/14空壳待开发)
+docs/14_machine-o/machine-o-modules.md      含完成度全景图(9/14空壳待开发)
 docs/15_radar/
   radar-modules-core.md     核心引擎
   radar-modules-lsd.md

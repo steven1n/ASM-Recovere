@@ -7,12 +7,18 @@
 
 ## P0 — 明确的bug修复（成本低，建议最先做）
 
-- [ ] 修复 `vector/Vec3IRange.contains` 逻辑反转（已用javap确认是真实bug，
-  越界返回true、范围内返回false）→ 重写代码里已修复，原mod代码若要
+- [x] 修复 `vector/Vec3IRange.contains` 逻辑反转（已用javap确认是真实bug，
+  越界返回true、范围内返回false）→ **重写代码里已修复**，原mod代码若要
   参考需注意这个坑
 - [ ] 验证 `weapon.vls/TileVLS.init()` 里 `cellMissileStatus` 被覆盖两次的
   疑似bug（预装弹药的STARE初始状态设计可能从未生效，待javap验证是否
-  是真实缺陷还是反编译artifact）
+  是真实缺陷还是反编译artifact）→ 走到阶段4写`weapon`时同步做
+- [ ] **决定 `fireLivingAttackEvent` 的去重缺陷怎么处理**（2026-07-25 javap
+  核实的原mod真实行为，非artifact）：去重集合从不清空，导致第二次发生
+  同样 `(entity, source, amount)` 的攻击时会在调用链第一层就触发事件。
+  重写已照实复现 + KDoc 标注，**未擅自修**——正确的修法（如按tick清空）
+  会改变可观察行为，需要先确认原作者意图。详见
+  `docs/99_rebuild/need-to-be-done.md` 第4.1节
 
 ## P1 — 已确认的功能缺陷（玩家可实际触发，优先级高）
 
@@ -40,14 +46,15 @@
 
 ## P3 — machineO/machineI 空壳设备补全
 
-- [ ] machineO的7个空壳设备（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN）
+- [ ] machineO的9个空壳设备（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN）
   —— 参照`TileGunFCSBase`或`TileSPG62`的模式补充真实探测/瞄准逻辑
-- [ ] machineI.uyk44的"纯枚举占位"5项（已用户实测确认）：
+- [ ] machineI.uyk44的"纯枚举占位"6项（已用户实测确认）：
     - [ ] LAMPS（反潜直升机数据链）
     - [ ] VLA（uyk44语境反潜控制单元）
     - [ ] DataLINK4A（Link 4A协议，需要新的datalink实现，参照Link11模式）
     - [ ] TomahawkMissile（**最大的缺口**，需要设计一整套战斧巡航导弹系统：
       专属UYK44 Tile类override createTE + 发射平台 + 导弹实体 + 制导逻辑）
+    - [ ] STR（表面天线，与machineO的`TileSTR`空壳是同一个东西，两处一起补）
     - [ ] HarpoonMissile（⚠️代码层面显示"完整实现"，但用户实测不可用——需要
       排查是否是下游EntityHarpoonMissile缺失，参照验证SM-3的方法确认）
 
@@ -72,24 +79,56 @@
   变化），目前只有运动学层面的`predictedSpeed`/`motion()`，没有真正的
   能量学账本
 
-## P6 — 重写代码进度（与精读并行的另一条线，持续推进）
+## P6 — 重写代码进度（权威版见根目录 `progress.md`，此处只留粗粒度索引）
 
-- [x] `vector` — Vec2D/Vec3D/Vec3I/Vec3IRange + 序列化扩展（含bug修复），已提交
-- [x] `matrix` — Mat3x3D，已提交
-- [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实类型，已提交
-- [ ] `cable` — 端口协议/BFS遍历，设计已讨论但代码未开始
-- [ ] `toolStruct` — 核心机制（Coefficients/NanBlocker/LateInitArray/TickRunner等）
-- [ ] `radarEntity` — 雷达追踪核心
-- [ ] `machineI.uyk43`（核心枢纽CD等）
-- [ ] 其余模块 — 待前面模块稳定后陆续推进
+**阶段0 地基 ✅ / 阶段1 横切基础设施 ✅（均已收尾并提交）**
+
+- [x] `vector` — Vec2D/Vec3D/Vec3I/Vec3IRange + 序列化扩展（含bug修复）
+- [x] `matrix` — Mat3x3D
+- [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实类型
+      + CanisterType家族 + LauncherType/VLSType/RadarType修正
+- [x] `cable` — 端口协议 + BFS遍历 + 物理电缆洪水填充 + GZIP分片序列化
+- [x] `toolStruct` — 全部子部分 + 拆成9个子包
+      （math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability）
+- [x] `observer` / `exception`（commit 2e959ec）
+- [x] `network` **A层基础设施**（commit 623046d）——B层64个消息类按约定
+      随各业务模块补，见下
+- [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
+      同时回补 `sendToLoadingPlayers` 欠账
+- [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
+      5套烟雾测试迁移为40个独立`@Test`，`./gradlew test` 全绿
+
+**阶段2（下一步）**
+
+- [ ] `radarEntity` — 雷达追踪核心（写完立刻回补 `MissileTarget.kt` 占位）
+- [ ] `radar` — `EntityRadar.updateRadar` 主引擎 + LSD + 6个型号
+- [ ] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
+- [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
+
+**跨阶段约定/欠账**（每条都绑定在某个未来模块上，别漏）
+
+- [ ] network **B层64个消息类**：每写一个业务模块，顺带把它名下的消息类
+      写掉并在 `PacketHandlerASM.init()` 取消注释注册
+- [ ] `toolStruct/launchingitem/MissileTarget.kt` 占位 → 待 `radarEntity`
+- [ ] `cable/serializer/CableWireFormat.kt` 的 `ChunkedPacketSink` → 只差 B层
+      消息类 `CableConnectionDataPacketMessage`（PacketId=96），发送基础设施已就绪
+- [ ] `network/TileEntityMessage.kt` 的 `ActsWorldResolver` seam →
+      待 `acts` + `machineI.uyk43` 写完后安装真实 resolver
 
 ## P7 — 低优先级 / 锦上添花
 
 - [ ] 统计模型/贴图/音效资产清单（数量、格式、命名规律）——为重写时的
   资产迁移做准备，非紧急，可以等真正要动手迁移资产时再做
 - [ ] 查证`LSD`的全称（代码里查不到，需要外部考据或原作者笔记）
-- [ ] 核对`Vec3IRange.contains`修复以外，是否有其他类似的反编译artifact
-  误判为bug或反过来的情况（虽然已验证过的几处都已经澄清）
+- [~] 核对`Vec3IRange.contains`修复以外，是否有其他类似的反编译artifact
+  误判为bug或反过来的情况。**进行中**：截至 2026-07-25 已用 javap 核实 5 处
+  （4处循环resugar：1真bug + 3假警报；1处 `fireLivingAttackEvent` 布尔
+  表达式：反编译准确）。方法论已固化进 `AI_ONBOARDING.md` 6.1 节，
+  后续每次遇到"诡异控制流"照做即可，不必再单列为待办
+- [ ] **核对各文档里的统计数字**——已发现两处错误并修正（machineO 空壳
+  设备数"7"实为 9，5+7=12≠14 是算术上的破绽；uyk44 未完成项"5项"实为 6项，
+  漏了 STR）。教训：**列表里的名字是可信的，标称的数量不可信**，
+  引用数字前先数一遍名字或核对真实文件列表
 
 ---
 

@@ -100,8 +100,8 @@
   的"纯枚举占位"（含`TomahawkMissile`——若要开发战斧巡航导弹系统，这是起点） |
 | `machineI_other`(uyq21/anuyh3/cicClearBoard/electric) | ⬜ 未开始（精读已完成） |
   两段式坐席交互设计需要保留 |
-| `machineO`(14个子包) | ⬜ 未开始（精读已完成，含完成度全景图） | 7个空壳+5个完整，
-  建议先写5个完整的，7个空壳按P3优先级后续补 |
+| `machineO`(14个子包) | ⬜ 未开始（精读已完成，含完成度全景图） | 9个空壳+5个完整，
+  建议先写5个完整的，9个空壳按P3优先级后续补 |
 
 ### 阶段4：武器与导弹
 
@@ -166,14 +166,32 @@
 
 ## 验证基础设施现状
 
-- **无正式测试框架**（`test` source set当前是`NO-SOURCE`）
-- 已建立的临时验证模式：在对应包内直接写`fun main()` + 手写`[PASS]/[FAIL]`
-  断言的"烟雾测试"文件（`CableSmokeTest.kt`/`ObserverSmokeTest.kt`/`CoreModSmokeTest.kt`/
-  `CableWireFormatSmokeTest.kt`），用`java -cp build/classes/kotlin/main:
-  <kotlin-stdlib路径> <类名Kt>`的方式手动运行
-- **建议**：进入阶段2之前，考虑配置一个正式的`src/test/kotlin`源码集
-  （JUnit5或kotlin.test），把现有的烟雾测试迁移过去，避免以后测试文件
-  越堆越多、难以统一管理
+**✅ 已配置正式测试框架**（2026-07-25，进入阶段2之前完成）：
+
+- `src/test/kotlin` 源码集 + JUnit 5（`junit-jupiter:5.9.3`）+ `kotlin.test`，
+  `tasks.test { useJUnitPlatform() }`。**一条命令跑全部**：`./gradlew test`
+- 原先 5 个 `fun main()` + 手写`[PASS]/[FAIL]`的烟雾测试**已全部迁移**，
+  断言逐条保留并拆成独立 `@Test`（失败时能精确定位到具体断言，
+  而不是只知道"某一项挂了"）：
+
+  | 测试类 | 用例数 |
+  |---|---|
+  | `CableTest` | 6 |
+  | `CableWireFormatTest` | 8 |
+  | `CoreModTest` | 13 |
+  | `NetworkSerializationTest` | 6 |
+  | `ObserverTest` | 7 |
+  | **合计** | **40，全绿** |
+
+- **迁移顺带修掉的实际问题**：这些测试原本在 `src/main` 里，
+  会被编译进发布 jar 一起分发给玩家。移到 `src/test` 后自然排除
+- 测试用中文反引号方法名（`` fun `退订后不再投递`() ``），报告可读性好
+- **约定**：新模块写完后在 `src/test/kotlin/mil/usn/asm/<模块>/` 建对应测试类，
+  不要再往 `src/main` 里塞 `fun main()` 式的验证脚本
+- `CoreModTest` 的特殊之处值得保留参考：它合成 `net.minecraft.*` 桩类并把
+  转换结果真正 `Class.forName` 加载，**借 JVM 字节码校验器**验证手写的
+  frame/maxs——纯结构断言查不出这类错误（当初正是它抓出了原 mod 的
+  `visitMaxs` 隐患）
 
 ---
 
