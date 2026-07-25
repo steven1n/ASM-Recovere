@@ -88,7 +88,16 @@
 - [x] `toolStruct` — 全部子部分编写完成 + 包结构拆分（9个子包：
   math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
   **✅拆分后已重新编译验证通过（2026-07-25 `./gradlew compileKotlin` BUILD SUCCESSFUL）**
-- [ ] `network` — 未开始
+- [~] `network` — **A 层基础设施已完成**（2026-07-25，编译+逻辑验证通过）：
+  `ByteBufOutputStream`、`NetworkSerialization`（gzip/gunzip/forData/toData/
+  readList/writeList/readCollectionTo/writeCollection/UTF8/outputStream，
+  含 Vineflower `for(i in size..0)` resugar artifact 的修正）、`PacketHandlerASM`
+  （SimpleNetworkWrapper 封装 + 4 个发送方法 + `PacketId` 完整保留 66 个
+  discriminator/Side 分配表作为功能地图）、`TileEntityMessage` 基类（pos/actsPos
+  框架 + ACTS 世界套世界寻址，用 `ActsWorldResolver` 接口 seam 占位）。
+  6 项序列化烟雾测试 ALL PASS。**B 层 64 个具体消息类未写**——按约定随各自
+  业务模块（li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时
+  在 `PacketHandlerASM.init()` 逐条取消注释注册。
 - [ ] `coreMod` — 未开始
 - [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
   subscribes{}工具函数（4文件+烟雾测试），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**，

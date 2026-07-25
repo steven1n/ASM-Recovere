@@ -41,7 +41,7 @@
 | `toolStruct` | ✅ 完成，已编译验证 | 全部子部分编写完成+包结构拆分（9个子包：
   math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability），
   拆分后`./gradlew compileKotlin`已通过（2026-07-25 BUILD SUCCESSFUL） |
-| `network` | ⬜ 未开始 | `PacketHandlerASM`+66种Packet+`IMessage`基础设施，`cable.serializer`真正发包依赖它 |
+| `network` | 🟡 A层基础设施完成，B层消息类待随业务模块补 | A层（2026-07-25，编译+6项烟雾测试通过）：`ByteBufOutputStream`/`NetworkSerialization`（序列化工具库，含resugar artifact修正）/`PacketHandlerASM`（channel+发送方法+`PacketId`保留全部66个discriminator分配表）/`TileEntityMessage`基类（ACTS寻址用`ActsWorldResolver`接口seam占位）。B层64个具体消息类按约定随各自业务模块重写时再写 |
 | `coreMod` | ⬜ 未开始 | ASM字节码注入（`getLoadingPlayersAt`等），`CustomTileEntity.sendToLoadingPlayers`依赖它 |
 | `observer` | ✅ 完成，8项逻辑验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
 | `exception` | ✅ 完成，已编译验证，**已提交** | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25，同 commit 2e959ec） |
@@ -49,8 +49,10 @@
 **阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
 - [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）
 - [ ] `toolStruct`各子包的逻辑验证脚本（若有）重新跑通
-- [ ] `network`模块完整编写（66种Packet的重写范围需要重新对照
-  `docs/08_network/network-modules-core.md`确认）
+- [~] `network`模块：**A层基础设施已完成**（2026-07-25，编译+烟雾测试通过）。
+  **B层64个具体消息类未写**——决定按约定随各自业务模块（li/gunLi/missile/
+  radar/tileSync/link11/other）重写时再补，不在阶段1一次性写完。因此本条
+  在阶段1语境下视为"基础设施部分已完成"，B层消息类分散到阶段2-4各业务模块
 - [ ] `coreMod`完整编写（ASM注入部分需要研究Kotlin/Java环境下怎么复现
   字节码注入，这是全新技术挑战，原mod用的是自定义`FMLPlugin`+
   `ClassVisitor`机制）
