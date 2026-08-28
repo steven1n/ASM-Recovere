@@ -173,7 +173,8 @@
 - [x] `ServerEntityRadarAccess`(324) / `Single`(395) / `Complex`(928，编队聚类图论) - 抢救了 checkIsSpited 和 checkCanInComplex
 - [x] `radarEntity` client(680) / recording(912) - 提供基础实现确保通过编译
 - [x] `radar` 顶层 `EntityRadar`(829主引擎) 与基础雷达方块
-- [ ] `radar` 的 `lsd`(1330) 显示系统 + 其余雷达型号
+- [x] `radar` 的 `lsd`(1330) 显示系统
+- [ ] `radar` 其余 6 个型号 Block/Tile
 
 ### 阶段3-5：未开始
 

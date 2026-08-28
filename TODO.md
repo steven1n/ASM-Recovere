@@ -133,7 +133,8 @@
 
 - [x] `radarEntity` — 雷达追踪核心
 - [x] `radar` — `EntityRadar.updateRadar` 主引擎 与 基础雷达方块
-- [ ] `radar` — LSD 显示系统及其余 6 个型号
+- [x] `radar` — LSD 显示系统
+- [ ] `radar` — 其余 6 个型号 Block/Tile
 - [ ] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
 - [ ] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
