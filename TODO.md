@@ -131,7 +131,7 @@
 
 **阶段2（下一步）**
 
-- [ ] `radarEntity` — 雷达追踪核心（写完立刻回补 `MissileTarget.kt` 占位）
+- [x] `radarEntity` — 雷达追踪核心（写完立刻回补 `MissileTarget.kt` 占位）
 - [ ] `radar` — `EntityRadar.updateRadar` 主引擎 + LSD + 6个型号
 - [ ] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
