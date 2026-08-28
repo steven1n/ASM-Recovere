@@ -134,8 +134,8 @@
 - [x] `radarEntity` — 雷达追踪核心
 - [x] `radar` — `EntityRadar.updateRadar` 主引擎 与 基础雷达方块
 - [x] `radar` — LSD 显示系统
-- [ ] `radar` — 其余 6 个型号 Block/Tile
-- [ ] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
+- [x] `radar` — 其余 6 个型号 Block/Tile
+- [x] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
 - [ ] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
 
@@ -143,7 +143,7 @@
 
 - [ ] network **B层64个消息类**：每写一个业务模块，顺带把它名下的消息类
       写掉并在 `PacketHandlerASM.init()` 取消注释注册
-- [ ] `toolStruct/launchingitem/MissileTarget.kt` 占位 → 待 `radarEntity`
+- [x] `toolStruct/launchingitem/MissileTarget.kt` 占位 → 待 `radarEntity`
 - [ ] `cable/serializer/CableWireFormat.kt` 的 `ChunkedPacketSink` → 只差 B层
       消息类 `CableConnectionDataPacketMessage`（PacketId=96），发送基础设施已就绪
 - [ ] `network/TileEntityMessage.kt` 的 `ActsWorldResolver` seam →
