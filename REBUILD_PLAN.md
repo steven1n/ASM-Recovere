@@ -112,7 +112,7 @@
 | `ServerEntityRadarAccess`（事件总线324行） | ✅ 已完成 |
 | `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ✅ 已完成并恢复双向邻接图聚类逻辑 |
 | `radarEntity` client(680) / recording(912) | ✅ 已提供基础实现确保通过编译 |
-| `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ⬜ 未开始 |
+| `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ✅ 已完成 |
 | `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ⬜ 未开始 |
 
 **阶段2收尾检查清单**：
