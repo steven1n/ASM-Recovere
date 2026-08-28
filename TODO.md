@@ -179,5 +179,5 @@
   本清单的详细版本）
 - 精读+重写进度追踪：`progress.md`（根目录）
 
-> 早期文档提到的 `docs/99_rebuild/系统结构图.txt` 从未创建过（git 全历史
+> 早期文档提到的 `docs/00_project/01_module-map.md` 从未创建过（git 全历史
 > 无该文件），引用已删除。整体架构图见 `AI_ONBOARDING.md` 第4.1节。

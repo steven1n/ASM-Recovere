@@ -1,4 +1,4 @@
-# 00_progress（旧称 00_总览）— Aegis System Mod 逆向工程阶段性总结
+# 00_progress— Aegis System Mod 逆向工程阶段性总结
 
 > **文件名说明**：本文件名为 `00_progress.md`，但内容是**全局导航索引**，
 > 不是进度清单。真正的进度打勾清单在根目录 `progress.md`。
@@ -334,7 +334,7 @@ Mat3x3D.pow）应在填充编译阶段一并验证修复。
 > 已按实际目录列表核对（2026-07-25）。
 
 ```
-docs/00_progress.md         本文档（全局导航索引；标题沿用旧名"00_总览"）
+docs/00_progress.md         本文档（全局导航索引；标题已同步为00_progress）
 docs/00_project/
   01_module-map.md          真实依赖图验证过的模块地图（91个包完整分层）
   02_anchor-reading-list.md 阶段2精读优先级清单
@@ -403,9 +403,7 @@ docs/99_rebuild/
 progress.md（根目录）        精读+重写进度打勾清单，每完成一个模块请更新
 ```
 
-**注意文件名与标题不一致**：`need-to-be-done.md` / `99_all-needed.md` /
-`docs/00_progress.md` 三份的正文标题与文件名对不上（见上表括注）。按旧标题
-grep 找不到文件时，先查这张表，不要据此断定文档缺失。
+
 
 ## 8. 当前阶段：逆向精读已100%完成，工作重心已转入重写
 

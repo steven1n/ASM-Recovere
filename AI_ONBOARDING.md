@@ -385,17 +385,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
    `docs/06_radar-entity/`下的全部文件）
 
-> **⚠️ 文件名与正文标题不一致（`cc01868` 改 kebab-case 时未同步标题）**。
-> 早期文档/对话里按旧标题引用时，用下表换算，不要因为路径打不开就断定
-> 文档缺失：
->
-> | 旧引用 | 真实路径 |
-> |---|---|
-> | `docs/00_总览.md` | `docs/00_progress.md`（正文标题仍是"00_总览"，内容是导航索引不是进度） |
-> | `docs/PROGRESS.md` | 根目录 `progress.md` |
-> | `docs/99_rebuild/完成度总清单.md` | `docs/99_rebuild/need-to-be-done.md` |
-> | `docs/99_rebuild/装备参照表.md` | `docs/99_rebuild/99_all-needed.md` |
-> | `docs/99_rebuild/系统结构图.txt` | **从未创建过**，git 全历史无此文件 |
+
 
 ### 7.1b Agent 分工体系（2026-07-25 起）
 
