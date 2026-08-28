@@ -215,3 +215,7 @@ Packet发送/接收。
 
 不属于"依赖顺序"欠账，是一个我们排查了四条路径仍未解开的真实矛盾（详见
 本文档"附录"章节），留待以后有新线索时重新调查。
+
+### 5. `machineI.uyk43/GunLIController.kt` — 依赖 `toolStruct.launchingitem` 和 `weapon` 模块
+
+由于 `GunLIController` 深度依赖尚未实现的 `GunLaunchingItem`，并且涉及舰炮射击控制逻辑，目前仅用空壳类占位。**待相关武器模块与弹药结构实现后，回来**补全其 `update`, `requestShare`, `serverTick` 等核心更新方法。
