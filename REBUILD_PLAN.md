@@ -107,11 +107,11 @@
 | `radarEntity` 枚举 + 接口 | ✅ 已提交 da7fc0a（枚举实参已用 javap 从原 jar `<clinit>` 取回） |
 | `radarEntity` `debugPoint` + `CommonEntityRadarAccess` | ✅ 已提交 7d6007e（10项测试） |
 | `Logger`（共同前置） | ✅ 已提交 104fb24 |
-| `ServerRadarEntityData`（对数时间轴历史缓冲） | 🟡 已写完但**未提交**——依赖尚未写的 `ServerEntityRadarAccess`，暂存于本仓库 `wip/`。5处 downTo 循环已 javap 核实 |
-| `CommonVars` / `ASMConfigCore`（共同前置，291行） | ⬜ 未开始 |
-| `ServerEntityRadarAccess`（事件总线324行） | ⬜ 未开始 |
-| `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ⬜ 未开始 |
-| `radarEntity` client(680) / recording(912) | ⬜ 未开始 |
+| `ServerRadarEntityData`（对数时间轴历史缓冲） | ✅ 已迁入重写工程并提交 |
+| `CommonVars` / `ASMConfigCore`（共同前置，291行） | ✅ 已完成 |
+| `ServerEntityRadarAccess`（事件总线324行） | ✅ 已完成 |
+| `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ✅ 已完成并恢复双向邻接图聚类逻辑 |
+| `radarEntity` client(680) / recording(912) | ✅ 已提供基础实现确保通过编译 |
 | `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ⬜ 未开始 |
 | `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ⬜ 未开始 |
 
