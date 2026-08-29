@@ -148,7 +148,7 @@
 
 ### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
 
-> JDK 8下103项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
+> JDK 8下114项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
 > Cable运行时/同步回归，P0.3 radar热路径与编队/火控纯逻辑已闭环；UYK43
 > 主循环仍未闭环。新增业务模块前，先完成
 > `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
@@ -162,7 +162,9 @@
       三种metadata在集成世界放置并通过退出重载持久化
 - [x] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
       （commit `f9cb580`，新增11项回归）
-- [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
+- [~] UYK43真实Tile切换、CD坐标、WCS/表面雷达拓扑、本机RadarSystemInfo、
+      LI真实ID/dirty队列及失效导弹UUID清理已完成；SPY-1D探测、自动分配、
+      Packet 18/19、导弹制导与GunLI仍待恢复
 - [~] 现有雷达与Tile注册及基础放置/重载happy path已完成；完整
       放置设备→连接→探测→同步链路仍待P0.2-P0.4
 
@@ -203,8 +205,9 @@
 
 ### 阶段3：其余machineI + machineO（进行中）
 
-- [~] `machineI.uyk43`外围类型与CD骨架已迁入；真实Tile切换、cable阶段、
-      自动分配、LI/导弹更新及GunLI仍待稳定化
+- [~] `machineI.uyk43`外围类型与CD骨架已迁入；真实Tile切换、坐标绑定及
+      WCS/表面雷达cable链已稳定化，自动分配、LI网络同步、SPY探测、导弹制导
+      及GunLI仍待完成
 - [~] `machineI.uyk44` 8种变体源码与端口路由已迁入；依赖启动/注册闭环验收
 - [ ] `machineI_other`（UYQ21/anuyh3/cicClearBoard/electric）：稳定化里程碑后恢复
 - [ ] `machineO`（14个子包）：在`machineI_other`后推进

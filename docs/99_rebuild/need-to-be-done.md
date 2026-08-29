@@ -227,7 +227,9 @@ Packet 96/99及D1：先全量断开，再应用所有accept状态，最后按服
   编队占位逻辑已按javap恢复，并由11项radar/formation回归覆盖；
 - ✅ P0.1已删除`ModAegisSystem`占位门面，接通当前Block/Tile/renderer注册，
   并通过集成世界取得、放置、退出重载及旧ID迁移验收；
-- UYK43模式不会创建真实子类，CD/GunLI/导弹更新仍含stub；
+- ✅ UYK43模式已创建真实子类，CD真实坐标与WCS/表面雷达拓扑已接通；
+- P0.4仍欠SPY-1D真实探测、自动WCS/LI同步、导弹制导与GunLI；随机UUID清理stub
+  已删除，失效导弹会按真实map UUID移除；
 - 服务端handler缺方向、距离、权限、payload边界和线程校验。
 
 这些项目已进入根目录`TODO.md` P0；完成前不推进`machineI_other`。

@@ -50,10 +50,17 @@
 
 ### P0.4 UYK43真实状态机
 
-- [ ] UYK43模式切换必须创建/替换真实Tile子类，并通过NBT和网络往返
-- [ ] `ServerEntityRadarAccess`绑定真实CD与坐标，不再默认`(0,0,0)`
-- [ ] 完成CD cable三阶段、本机RadarSystemInfo、自动WCS分配及LI同步
-- [ ] 完成导弹更新/注销；删除随机UUID stub并保证死亡实体真正移出map
+- [x] UYK43模式切换创建/替换9种真实Tile子类，并覆盖NBT与Packet 73往返
+      （重写工程commit `518c5c6`）
+- [x] `ServerEntityRadarAccess`在CD首tick绑定真实Tile及坐标，不再默认`(0,0,0)`
+- [x] 接通CD/WCS及表面雷达→UYK44→CD端口容器、三阶段业务回退和本机
+      `RadarSystemInfo`，只把已连接的真实物理天线交给雷达引擎
+- [ ] 恢复`TileUYK43_SPY1D.canSeeEntityAt`地平线/方位/遮挡算法，并完成
+      SPY-1D×4→UYK43→CD的探测回归
+- [ ] 完成自动WCS目标分配和Packet 18/19 LaunchingItem全量/增量同步；当前已
+      修复真实`MissileId`索引、dirty标记，并停止“未发送就清空增量”的数据丢失
+- [x] 删除随机UUID注销stub；缺失/死亡实体按`listMissiles`真实UUID移出map
+- [ ] 恢复飞行中导弹目标点/制导更新（实体清理已完成，但制导计算仍是stub）
 - [ ] 完成`GunLIController`，或在weapon依赖落地前显式禁用入口并测试
 
 ### P0.5 网络与验收门槛

@@ -12,11 +12,11 @@
 
 2026-08-29 最新一轮使用 JDK 8 验证：
 
-- `./gradlew test`：103/103 通过；
+- `./gradlew test`：114/114 通过；
 - `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
-- 主源码200个Kotlin文件、约10935行；测试14个类、约1908行。覆盖已包含
-  cable/Tick、序列化、coreMod、observer、radar航迹/编队和火控纯逻辑；UYK43
-  真实状态机仍缺业务覆盖。
+- 主源码200个Kotlin文件、约11052行；测试15个类、约2093行。覆盖已包含
+  cable/Tick、序列化、coreMod、observer、radar航迹/编队、火控纯逻辑及UYK43
+  模式/坐标/WCS/表面雷达拓扑/LI索引/导弹清理；完整交战状态机仍缺业务覆盖。
 
 P0.1-P0.3修复后重新验证：测试增至103项、测试类增至14个；Forge客户端
 成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
@@ -66,15 +66,18 @@ reset→connect→business阶段屏障、失效Tile裁剪与世界卸载清理�
 源码同时存在`AegisSystemMod`和占位`ModAegisSystem`，方块引用后者的null creative
 tab。P0.1现已删除占位门面、修复creative tab与贴图引用，并注册UYK43/UYK44和
 六种雷达及客户端renderer；注册清单有唯一ID、无参Tile构造测试。GUI路由已注册，
-但具体GUI尚未迁入。`BlockUYK43`仍始终创建`TileUYK43(None)`，改变mode不会替换成
-CD/WCS等真实子类，留给P0.4。
+但具体GUI尚未迁入。`BlockUYK43`首次放置仍创建`TileUYK43(None)`，随后Packet 73/
+NBT模式变化会把它替换成对应的9种真实子类；类型工厂、NBT和线格式已有回归保护。
 
-### 2.5 UYK43 CD仍含业务stub
+### 2.5 UYK43 CD业务闭环（🟡 P0.4进行中）
 
-CD已接通通用cable reset/connect，但业务第三阶段、自动WCS分配、
-LaunchingItem同步、导弹目标更新及
-`GunLIController`均未完成；死亡导弹路径加入随机UUID且未从`listMissiles`删除。
-本地雷达融合还加入了空`RadarSystemInfo`，不是本机真实配置。
+commit `518c5c6`恢复9种真实Tile替换与CD真实坐标绑定；commit `da292ab`接通
+WCS→CD、表面雷达→UYK44→CD端口容器和业务阶段，并让本机融合使用真实
+`RadarSystemInfo`/已通电物理天线。LaunchingItem已改用真实`MissileId`索引和
+dirty队列，缺失/死亡导弹按map中的真实UUID清理，不再生成随机UUID。
+
+仍阻断完整闭环：`TileUYK43_SPY1D.canSeeEntityAt`仍是stub；自动WCS分配、Packet
+18/19 LI全量/增量同步、飞行中导弹目标点更新和`GunLIController`尚未恢复。
 
 ## 3. 高风险但非首个阻断项
 
@@ -114,7 +117,7 @@ LaunchingItem同步、导弹目标更新及
 1. 启动骨架与注册收敛；
 2. ~~cable运行时与D1同步~~（已完成）；
 3. ~~EntityRadar字节码核实、重写与测试~~（已完成）；
-4. UYK43真实状态机和导弹/火炮接缝（当前）；
+4. UYK43真实状态机和导弹/火炮接缝（当前；模式、坐标、表面雷达拓扑已完成）；
 5. 网络安全与线程模型；
 6. 游戏内最小闭环验收；
 7. 恢复`machineI_other`、`machineO`和weapon/missile扩展。
