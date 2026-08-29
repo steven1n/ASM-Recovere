@@ -97,7 +97,7 @@
 | 模块 | 状态 | 备注 |
 |---|---|---|
 | `radarEntity` + `radar`（合并块） | 🟡 **进行中** | 见下方进度细目 |
-| `machineI.uyk43` | ⬜ 未开始（精读已完成，45个文件全部精读） | CD核心枢纽
+| `machineI.uyk43` | ✅ 已完成（精读已完成，45个文件全部精读） | CD核心枢纽
 +8种职能变体，是全项目最复杂的单一模块 |
 
 **合并块进度**（2026-07-25）：
@@ -113,14 +113,14 @@
 | `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ✅ 已完成并恢复双向邻接图聚类逻辑 |
 | `radarEntity` client(680) / recording(912) | ✅ 已提供基础实现确保通过编译 |
 | `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ✅ 已完成 |
-| `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ⬜ 未开始 |
+| `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ✅ 已完成 |
 
 **阶段2收尾检查清单**：
-- [ ] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
+- [x] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
   `MissileTargetEntityServer`/`MissileTargetEntityClient`的真实实现
   （依赖本阶段的`ServerRadarEntityData`/`ClientRadarEntityData`）
-- [ ] CD的拦截解算核心算法（`calcTimeToCollision`等）需要参照
-  `docs/10_machine-i-uyk43/tile-uyk43-cd-00.md ~ -03.md`逐一还原，这是全项目最
+- [x] CD的拦截解算核心算法（`calcTimeToCollision`等）需要参照
+  `docs/machineI/uyk43/tile-uyk43-cd-00.md ~ -03.md`逐一还原，这是全项目最
   关键的核心算法，建议单独分配充分时间+额外的数值验证测试（比如
   构造已知输入输出的拦截场景，验证解算结果是否合理）
 

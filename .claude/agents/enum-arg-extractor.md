@@ -1,16 +1,16 @@
 ---
 name: enum-arg-extractor
-description: 从原始 jar 的字节码 <clinit> 里取回所有 Kotlin 枚举的构造函数实参。产出写入 docs/04_enums/enum-runs/ 下的独立文件（一次运行一个，不写权威表）。Vineflower 会完整丢弃枚举构造实参，而这些值直接参与网络序列化和存档，猜错会破坏兼容性。只读，不改任何源码。
+description: 从原始 jar 的字节码 <clinit> 里取回所有 Kotlin 枚举的构造函数实参。产出写入 docs/enums/enum-runs/ 下的独立文件（一次运行一个，不写权威表）。Vineflower 会完整丢弃枚举构造实参，而这些值直接参与网络序列化和存档，猜错会破坏兼容性。只读，不改任何源码。
 tools: Bash, Read, Grep, Glob, Write
 model: sonnet
 ---
 
 > ## ⛔ 产出路径（先看这条，再往下读）
 >
-> **你的产出写进 `docs/04_enums/enum-runs/<范围>.md`——一次运行一个新文件。**
+> **你的产出写进 `docs/enums/enum-runs/<范围>.md`——一次运行一个新文件。**
 > `<范围>` 用你这次扫的包名，多个包用 `-` 连（如 `toolStruct-machineI`）。
 >
-> **不要写进权威表 `docs/04_enums/enum-wire-values.md`**，那份只有主控能写，
+> **不要写进权威表 `docs/enums/enum-wire-values.md`**，那份只有主控能写，
 > 由它把各次 run 合并进去。你查表时读权威表，写产出时写自己的 run 文件。
 >
 > 这样设计是为了**杜绝并发覆盖**：你没有 `Edit` 工具，往共享文件"追加"实际是
@@ -107,7 +107,7 @@ javap -p -c -classpath "$SCRATCH" <全限定类名> | sed -n '/static {}/,$p'
 
 # 产出
 
-写入 `docs/04_enums/enum-wire-values.md`（**就是这个路径，不要另建文件名**，
+写入 `docs/enums/enum-wire-values.md`（**就是这个路径，不要另建文件名**，
 已有内容则追加分节）：
 
 ```markdown

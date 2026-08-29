@@ -383,7 +383,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 4. `REBUILD_PLAN.md`（本次同步生成）——重写阶段/模块/优先级规划
 5. `progress.md`（根目录）——精读+重写进度打勾清单
 6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
-   `docs/06_radar-entity/`下的全部文件）
+   `docs/radarEntity/`下的全部文件）
 
 
 
@@ -393,7 +393,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 `.claude/agents/README.md`**（名册 + 所有 agent 共同的硬规矩）。
 
 - **它们的产出是权威查表，不要重新验**：
-  `docs/04_enums/enum-wire-values.md`（枚举线格式值）、
+  `docs/enums/enum-wire-values.md`（枚举线格式值）、
   `docs/00_project/05_resugar-table.md`（循环真实边界）
 - **它们跑过什么、发现了什么**：`docs/00_project/06_agent-ledger.md`（登记簿）
 - agent **不能实时互相通信**，只能通过上述文件异步交接；也**不能互相派活**，

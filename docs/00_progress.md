@@ -341,62 +341,62 @@ docs/00_project/
   03_mod-entry.md           Mod入口分析 + 内容清单
   04_deobfuscation.md       反混淆全记录 + 方块注册ID核对表
 
-docs/01_vector/vector-modules.md
-docs/02_matrix/matrix-modules.md
-docs/03_core-mod/core-mod-modules.md
-docs/04_enums/
+docs/vector/vector-modules.md
+docs/matrix/matrix-modules.md
+docs/coreMod/core-mod-modules.md
+docs/enums/
   enums.md                  （含第二批合并内容）
   launchable-missile-type.md
   missile-type-parameter-table.md
-docs/05_cable/cable.md
-docs/06_radar-entity/
+docs/cable/cable.md
+docs/radarEntity/
   radar-entity-modules.md
   server-radar-entity-data.md
   complex-server-radar-entity-data.md
   radar-entity-recording.md
   radar-entity-debug-point.md
-docs/07_tool-struct/
+docs/toolStruct/
   tool-struct-modules-01.md
   tool-struct-modules-02.md
   tool-struct-modules-03.md
-docs/08_network/network-modules-core.md
-docs/09_acts/acts-module-core.md
-docs/10_machine-i-uyk43/
+docs/network/network-modules-core.md
+docs/acts/acts-module-core.md
+docs/machineI/uyk43/
   tile-uyk43-cd-00.md       核心枢纽类完整精读（00-03 四部分）
   tile-uyk43-cd-01.md
   tile-uyk43-cd-02.md
   tile-uyk43-cd-03.md
   target-pos-creator.md     目标轨迹预测
-docs/11_datalink/datalink-modules.md
-docs/12_machine-i-uyk44/tile-uyk44-modules.md
-docs/13_machine-i-other/machine-i-other-modules.md
-docs/14_machine-o/machine-o-modules.md      含完成度全景图(9/14空壳待开发)
-docs/15_radar/
+docs/datalink/datalink-modules.md
+docs/machineI/uyk44/tile-uyk44-modules.md
+docs/machineI/machine-i-other-modules.md
+docs/machineO/machine-o-modules.md      含完成度全景图(9/14空壳待开发)
+docs/radar/
   radar-modules-core.md     核心引擎
   radar-modules-lsd.md
   radar-modules-type.md     具体型号与收官
-docs/16_weapon/
+docs/weapon/
   weapon-modules-core.md    核心基类
   weapon-modules-ciws1b.md
   weapon-modules-mk141-137.md
   weapon-modules-vls.md
   tile-vls-init.md
-docs/17_missile/
+docs/missile/
   missile-entity-modules-core.md  含全项目技术含量最高的EntitySM2.motion()发现
   missile-entity-modules-cb.md    含MissileQueItem的80tick悬案闭环
-docs/18_gui/
+docs/gui/
   new-gui-modules-core.md   含9-Slice/模板缓冲区裁剪/DSL语法三大发现
   gui-toast-alert-modules.md
   gui-radar-gui.md          PPI雷达显示，NATO配色
   gui-core-module.md        UYK43GUI/UYK44GUI/UYQ21*系列
-docs/19_block/block-modules.md   含cable洪水填充网络+大方块HitBox机制两大补充发现
-docs/20_recipe/recipe-modules.md
-docs/21_particle/particle-modules.md
-docs/22_model-loader/model-loader-modules.md  含Display List渲染修正
-docs/23_debug/debug-modules.md   含日文文本确凿证据
-docs/24_hooks/hooks-modules.md   与CoreMod彻底闭环
-docs/25_observer/observer-modules.md
-docs/26_exception/exception-modules.md
+docs/block/block-modules.md   含cable洪水填充网络+大方块HitBox机制两大补充发现
+docs/recipe/recipe-modules.md
+docs/particle/particle-modules.md
+docs/modelLoader/model-loader-modules.md  含Display List渲染修正
+docs/debug/debug-modules.md   含日文文本确凿证据
+docs/hooks/hooks-modules.md   与CoreMod彻底闭环
+docs/observer/observer-modules.md
+docs/exception/exception-modules.md
 docs/99_rebuild/
   need-to-be-done.md        标题为"完成度总清单"：mod内容缺什么 + 重写欠账清单
   99_all-needed.md          标题为"装备参照表"：真实装备参数考据数据

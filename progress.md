@@ -145,7 +145,7 @@
 - [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25），
   **已提交（同 commit 2e959ec）**
 
-### 阶段2：雷达与核心枢纽（进行中）
+### 阶段2：雷达与核心枢纽（已完成）
 
 **规划变更（2026-07-25）**：`radarEntity` 与 `radar` **合并为一个块**一起写。
 原因是三方循环依赖——`ServerEntityRadarAccess` 持有 `TileUYK43_CD` 反向引用、
@@ -174,9 +174,16 @@
 - [x] `radarEntity` client(680) / recording(912) - 提供基础实现确保通过编译
 - [x] `radar` 顶层 `EntityRadar`(829主引擎) 与基础雷达方块
 - [x] `radar` 的 `lsd`(1330) 显示系统
-- [x] `radar` 其余 6 个型号 Block/Tile
+- [x] `radar` 其余 6 个型号 Block/Tile (OPS-20, OPS-24B, OPS-28, SPY-1D V5, SPY-1D V6, SPS-49)
+- [x] 回补了 `MissileTarget.kt` 所需的客户端雷达数据流序列化机制
+- [x] 完成了所有 `radarEntity/radar` 名下的 network B 层消息类的编写与同步逻辑下发
+- [x] 杜绝反编译混淆变量，全面使用原生 Kotlin 重写并跑通所有 62 个测试
 
-### 阶段3-5：未开始
+### 阶段3：其余machineI + machineO（进行中）
+
+- [x] `machineI.uyk43` 核心枢纽：完成了 UYK-43 的外围终端（ACTS, ADS, BMD, GunFCS, LINK, SPY1D, WCS）、CD核心处理机（拦截解算 `calcTimeToCollision`、大循环逻辑）、发射管理载荷容器与渲染模型。
+
+### 阶段4-5：未开始
 
 详见`REBUILD_PLAN.md`的完整阶段划分。
 
@@ -245,7 +252,7 @@
 ### 本日 agent 首次试跑（B 组）
 
 `enum-arg-extractor` 跑完 `decompile_clean/asm/enums/`，产出
-`docs/04_enums/enum-wire-values.md`（308行）：10 个真枚举用 javap 复原实参、
+`docs/enums/enum-wire-values.md`（308行）：10 个真枚举用 javap 复原实参、
 13 个 sealed-object 单例字节码交叉验证、10 个非枚举正确跳过。
 
 **主会话独立抽验三条通过**（`ActsMode` 偏移 / `LauncherType` 负面断言 /
@@ -256,7 +263,7 @@
 用了默认参数位掩码，**反编译源码里的物理参数字面值不保证是生效值**——
 阶段4 写 `missile` 前必须逐个核实，这些是直接影响弹道的数。
 
-流程上收紧了两点：产出路径统一到 `docs/04_enums/enum-wire-values.md`（agent
+流程上收紧了两点：产出路径统一到 `docs/enums/enum-wire-values.md`（agent
 原本写去了 99_rebuild）；agent 定义里把"自检"从"声明方法相同"改为"必须重新
 跑出结果并贴证据"——这次它是声明等价而非演示等价，自检形同虚设。
 

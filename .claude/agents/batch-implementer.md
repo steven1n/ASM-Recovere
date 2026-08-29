@@ -77,7 +77,7 @@ C 组广度写手 2 个）。**完整名册、你们之间的事实约束、以�
 
 | 类型 | 去哪查 |
 |---|---|
-| 枚举构造实参 / 线格式值 | `docs/04_enums/enum-wire-values.md` |
+| 枚举构造实参 / 线格式值 | `docs/enums/enum-wire-values.md` |
 | 循环边界 | `docs/00_project/05_resugar-table.md` |
 | 走了默认参数掩码的构造实参 | **表里没有就停下报告**，不许抄源码字面值 |
 

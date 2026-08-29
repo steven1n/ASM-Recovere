@@ -35,7 +35,7 @@
 
 | Agent | 职责 | 产出落点 |
 |---|---|---|
-| `enum-arg-extractor` | 取回所有枚举的构造实参 | `docs/04_enums/enum-wire-values.md` |
+| `enum-arg-extractor` | 取回所有枚举的构造实参 | `docs/enums/enum-wire-values.md` |
 | `resugar-sweeper` | 核实所有循环的真实边界 | `docs/00_project/05_resugar-table.md` |
 
 ### C 组 · 阶段内广度写手（仅在基类已由主控写完、模式已确立后启用）
@@ -72,7 +72,7 @@ sealed 类层次、git 都是串行点）。
    **退出条件被整个反了**。照抄会得到什么都不做的空壳。
    → 查 `docs/00_project/05_resugar-table.md`，没有再单独验。
 2. **枚举构造实参完全丢失**。且实参经常不等于 ordinal、可能是负数、可能有空档。
-   → 查 `docs/04_enums/enum-wire-values.md`，**不要猜，也不要从伴生对象的反查
+   → 查 `docs/enums/enum-wire-values.md`，**不要猜，也不要从伴生对象的反查
    函数倒推**（那里可能有 `else ->` 兜底掩盖真实映射）。
 3. **Kotlin 默认参数位掩码**：走合成构造器
    （签名带 `I` 掩码 + `DefaultConstructorMarker`）时，反编译显示的字面值
@@ -133,7 +133,7 @@ sealed 类层次、git 都是串行点）。
 | Agent | 你写这里 | 主控合并进 |
 |---|---|---|
 | `resugar-sweeper` | `docs/00_project/resugar-runs/<范围>.md` | `docs/00_project/05_resugar-table.md` |
-| `enum-arg-extractor` | `docs/04_enums/enum-runs/<范围>.md` | `docs/04_enums/enum-wire-values.md` |
+| `enum-arg-extractor` | `docs/enums/enum-runs/<范围>.md` | `docs/enums/enum-wire-values.md` |
 
 `<范围>` 用你这次扫的包名，多个包用 `-` 连（如 `toolStruct-machineI`）。
 **一次运行一个新文件，不覆盖别人的**——这样并发多少个都不会互相吃掉。

@@ -29,7 +29,7 @@
 `radarEntity` 的 3 个 + `toolStruct.Link11Mode` 是更早由主控单独核实的，
 已并入总表第零节。
 
-**产出**：`docs/04_enums/enum-wire-values.md`（308 行）
+**产出**：`docs/enums/enum-wire-values.md`（308 行）
 - 10 个真 `enum class`，javap 复原构造实参
 - 13 个 sealed-class + object 单例（`CanisterType` 家族 6 + `MissileType` 家族 7）
   ——这类不受枚举实参丢失影响，做了字节码交叉验证，与反编译源码一致
@@ -56,7 +56,7 @@
 
 **偏差**（均已由主控修正）：
 1. 产出写去了 `docs/99_rebuild/enum-wire-values-batch2.md`，
-   而非定义指定的 `docs/04_enums/enum-wire-values.md`。已挪回并改名。
+   而非定义指定的 `docs/enums/enum-wire-values.md`。已挪回并改名。
 2. **自检只做了声明未做演示**——只在开头写了一句"方法与第一批相同"，
    没有真的重跑那 4 个已知答案。自检因此形同虚设，是主控事后补验的。
    agent 定义已收紧：不接受"方法与之前相同"这类声明，必须重跑并贴证据，
@@ -160,7 +160,7 @@
 Vineflower 失败点（`Coefficients`）**本次没做**，需再派一次。
 `Connection.isValid` **只读了反编译源码，没单独跑 javap**（见"偏差"）。
 
-**产出**：`docs/05_cable/cable.md` **追加第 10 节**（134 → 513 行，新增 379 行）。
+**产出**：`docs/cable/cable.md` **追加第 10 节**（134 → 513 行，新增 379 行）。
 含：三路一致性表、两个 lambda 谓词的字节码定论、完整 Kotlin 伪代码、
 13 行逐段字节码偏移对照表、原 mod 语境（tag 1/2/3 线协议 + 客户端全量清空机制）、
 **与重写版 9 条逐条比对（D1–D9）**、原 mod 自身 2 个可疑点（S1/S2）、置信度汇总表。

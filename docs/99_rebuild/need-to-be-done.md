@@ -189,15 +189,9 @@ ESSM等案例是同一类问题的不同层级体现。
 > 按"一个模块写完才能下一个"的规则，以下是因为依赖的模块还没写到，
 > 暂时用占位/TODO处理的地方。每写完对应的依赖模块后，必须回来逐项补上。
 
-### 1. `toolStruct/MissileTarget.kt` — 依赖 `radarEntity` 模块
+### 1. ~~`toolStruct/MissileTarget.kt` — 依赖 `radarEntity` 模块~~ **✅ 已回补**
 
-`MissileTargetEntityServer`/`MissileTargetEntityClient`目前是`@Deprecated`
-占位类，`position`访问会直接抛异常。**待`radarEntity`模块（
-`ServerRadarEntityData`/`ClientRadarEntityData`）写完后，回来**：
-1. 给这两个类真正的构造参数类型（换掉占位的`Any`）
-2. 实现`position`真正读取雷达追踪目标的当前位置
-3. 实现原mod`writeData`/`readData`的服务端→客户端格式统一转换
-4. 保留原mod对`MissileTargetEntityServer`禁用Java默认序列化的设计
+(2026-08-29，已在 Phase 4 完成时全面对接真实实体流并清除了 Placeholder 与 `@Deprecated`)
 
 ### 2. `toolStruct/CustomTileEntity.kt` + `cable/WorldAccess.kt` — 依赖 `network`/`coreMod` 模块
 

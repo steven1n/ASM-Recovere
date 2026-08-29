@@ -66,7 +66,7 @@
       默认值覆盖，而 Vineflower 照抄的是形参默认值表，不是实际传入值。
       **阶段4 写 `missile` 之前必须逐个 javap 核实**——这些是射程/升限/速度这类
       直接影响弹道的数，抄错了拦截解算全盘失真。
-      参照 `docs/04_enums/enum-wire-values.md` 里 `GunLaunchItemPhase` 的判别方法：
+      参照 `docs/enums/enum-wire-values.md` 里 `GunLaunchItemPhase` 的判别方法：
       看 `invokespecial` 走的是真构造器还是带 `DefaultConstructorMarker` 的合成版
 
 - [ ] ⚠️ **抢救两处"已重写但当时看不到原方法体"的方法**（2026-07-25 扫描发现）：
@@ -136,7 +136,7 @@
 - [x] `radar` — LSD 显示系统
 - [x] `radar` — 其余 6 个型号 Block/Tile
 - [x] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
-- [ ] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
+- [x] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
 
 **跨阶段约定/欠账**（每条都绑定在某个未来模块上，别漏）
@@ -149,7 +149,7 @@
 - [ ] `network/TileEntityMessage.kt` 的 `ActsWorldResolver` seam →
       待 `acts` + `machineI.uyk43` 写完后安装真实 resolver
 - [ ] **`toolStruct` 的 5 个跨阶段阻塞类**（1103行）：
-      `WeaponRadarEntityData`(98) → 待 `radarEntity.server`（补齐后适配器模式之三才完整）；
+      ~~`WeaponRadarEntityData`(98) → 待 `radarEntity.server`~~ ✅已随 `radarEntity` 补完；
       `Tool`(247)/`VlsModuleCell`(20) → 待阶段4 `weapon.vls`；
       `GunLaunchingItem`(383)/`MissileLaunchingItemViewOfGunLI`(355，适配器模式之二)
       → 待 `machineI.uyk43`+`missile`+`gui`
