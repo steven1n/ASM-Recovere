@@ -165,7 +165,8 @@
 - [x] UYK43真实Tile、CD坐标、WCS/表面雷达拓扑、SPY-1D四面探测、自动分配、
       Packet 18/19、导弹制导和失效UUID清理已完成；GunLI显式安全禁用
 - [x] 最小模式GUI、绑定容器、CD观察订阅、物理雷达右键电源、Power 69/71、
-      NBT状态、可见贴图兜底及客户端/服务端世界边界清理已完成
+      NBT状态、当时的可见贴图兜底及客户端/服务端世界边界清理已完成；兜底已在
+      后续commit `f3687af`由真实MQO TESR替代
 - [x] 网络方向、主线程、距离、权限、GUI能力、payload/gzip/集合边界和限流完成
 
 ### 阶段2：雷达与核心枢纽（P0运行主链完成，扩展内容继续推进）
@@ -199,7 +200,8 @@
       LSD播放界面仍待后续模块
 - [x] `radar` 顶层`EntityRadar`控制流与自动武器解算已按javap重写；集合、订阅、
       iterator、反向区间、二次射线和无目标计时残留已清除
-- [~] `radar`六型号Block/Tile已注册并有标准贴图兜底；MQO模型与LSD回放待阶段5
+- [x] `radar`六型号Block/Tile与真实MQO TESR已注册；方向、OPS-28/SPS-49旋转
+      部件、WGB贴图和资源重载均已验收；LSD回放仍待后续
 - [x] 回补了 `MissileTarget.kt` 所需的客户端雷达数据流序列化机制
 - [x] P0 radar网络消息已注册，handler方向/主线程/payload边界已接通
 - [x] 清除`EntityRadar`残留的反编译临时变量/强转/反向区间并增加业务测试
@@ -212,7 +214,12 @@
 - [ ] `machineI_other`（UYQ21/anuyh3/cicClearBoard/electric）：P1后恢复
 - [ ] `machineO`（14个子包）：在`machineI_other`后推进
 
-### 阶段4-5：未开始
+### 阶段4-5：阶段5模型基础设施已提前启动
+
+- [x] `modelLoader`核心职责重写：MQO解析、UV/法线/三角化、双编码、Forge适配、
+      CPU缓存、渲染线程Display List与资源重载清理
+- [x] UYK43/UYK44及六种雷达真实模型和贴图完成游戏内视觉验收
+- [ ] 13个OBJ和其余设备/武器/导弹renderer随对应业务模块迁入
 
 详见`REBUILD_PLAN.md`的完整阶段划分。
 
@@ -305,7 +312,7 @@
 
 ### 当前下一步（2026-08-30）
 
-P0最小可运行闭环已完成。下一步先处理`TODO.md` P1中玩家可实际触发的
-ESSM/可选武器静默失败，再恢复`machineI_other`，随后进入`machineO`。
-完整清单见`TODO.md`和
+P0最小可运行闭环已完成；用户随后把优先级调整为模型/渲染/贴图。第一批表现层
+基础设施和8个P0设备已由commit `f3687af`完成。下一步在业务设备迁入时扩展
+OBJ与weapon/missile renderer，再处理P1及恢复`machineI_other`。完整清单见`TODO.md`和
 `docs/00_project/07_code-quality-audit.md`。

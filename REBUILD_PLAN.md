@@ -128,7 +128,7 @@
 | `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ✅ 已完成并恢复双向邻接图聚类逻辑 |
 | `radarEntity` client(680) / recording(912) | 🟡 P0客户端同步与跨世界清理完成，LSD完整录制回放待补 |
 | `radar` 顶层：`EntityRadar` / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ✅ P0运行验收通过，SPY-1D扫描与航迹测试完成 |
-| `radar` `lsd` + 6型号 Block/Tile | 🟡 6型号Block/Tile已注册并有可见纹理回退；专用renderer与LSD回放待阶段5/后续补齐 |
+| `radar` `lsd` + 6型号 Block/Tile | 🟡 6型号Block/Tile与真实MQO renderer已完成；LSD注册/回放待后续补齐 |
 
 **阶段2收尾检查清单**：
 - [x] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
@@ -177,9 +177,7 @@
 |---|---|---|
 | `particle`(12个类) | ⬜ 未开始（精读已完成） | 三层性能过滤(ACTS跳过/图形
   设置/视距剔除)需要保留 |
-| `modelLoader`(11个类) | ⬜ 未开始（精读已完成） | Display List缓存机制
-需要保留（已确认渲染层性能足够，不需要额外优化）；mqo解析层的预烘焙
-优化是可选的性能改进项 |
+| `modelLoader`（原11类职责） | 🟡 核心已重写，commit `f3687af` | 原职责合并为严格MQO解析、UV/平滑法线、双编码、Forge适配、CPU缓存、渲染线程Display List和资源重载；45个MQO全量测试。构建时预烘焙仍为可选优化 |
 | `block`(13个类) | ⬜ 未开始（精读已完成） | 洪水填充网络+HitBox透明代理
 两大机制 |
 | `gui.newGui` | ⬜ 未开始（精读已完成，19个类） | 全项目UI框架地基，
@@ -190,9 +188,7 @@
 `UYQ21*`系列实际操作界面 |
 | `hooks` | ✅ 已随阶段1 coreMod完成 | 事件消费端7文件 |
 | `debug`/`recipe` | ⬜ 未开始（精读已完成，体量都很小） | 可以穿插在其他阶段空隙时间完成 |
-| `radar` 渲染层（12文件444行） | ⬜ 未开始 | 阶段2 合并块剥离出来的：6个雷达型号的
-`*Model.kt`/`*Renderer.kt`，依赖 `modelLoader.DirectionModelParallelLoad` +
-`toolStruct.IParallelModelLoad` |
+| `radar` 渲染层（12文件444行） | ✅ 当前六型号完成 | OPS-20/24B/28、SPS-49、SPY-1D V5/V6均使用真实MQO、WGB贴图与专用TESR；方向及旋转部件经游戏内验收 |
 
 ---
 

@@ -361,3 +361,26 @@ Packet 96/99未复现`Incorrect cable record tag 2`，保存、重载和关闭�
 **范围边界**：P0完成不代表全mod完成。MQO/TESR用标准方块渲染兜底；LSD回放、
 ACTS resolver、完整GunLI/VLS和缺失导弹型号仍按P1以后清单推进。用户已有的
 AT删除（staged）与`sounds.json`/`mcmod.info`编辑（unstaged）未进入代码提交。
+
+---
+
+## 2026-08-30 · 主控接手 · 模型导入、TESR与贴图第一批
+
+**实现**：
+
+1. 用CPU数据层重写MQO文本导入，支持厘米缩放、多边形三角化、UV、facet平滑
+   法线及UTF-8/Windows-31J自动识别；向Forge `AdvancedModelLoader`注册适配器；
+2. 模型按资源缓存，OpenGL Display List只在渲染线程首次显示时创建，资源包重载
+   会释放并重建，避免原版后台线程触碰OpenGL；
+3. UYK43、UYK44、OPS-20、OPS-24B、OPS-28、SPS-49、SPY-1D V5/V6切换为真实
+   MQO TESR；恢复四向朝向、OPS-28/SPS-49旋转部件、SPS-49缩放及规范化贴图；
+4. 全部45个MQO与18张模型贴图纳入资产测试；13个OBJ保留给Forge原生加载器，
+   随对应weapon/missile/设备运行时迁入renderer。
+
+**验证**：重写commit `f3687af`；JDK 8下160/160测试、`clean test assemble`、
+reobf/shadow通过。Forge客户端两轮载入`New World`，现场截图确认大型阵面、旋转
+雷达几何与贴图实际显示；日志无新增模型解析、Display List或OpenGL异常。
+
+**边界**：本批完成当前已注册的8个设备，不虚构尚无Block/Tile运行时的武器展示
+壳。LSD、weapon/missile和`machineI_other`模型随对应业务模块继续。用户已有的
+AT删除（staged）与`sounds.json`/`mcmod.info`编辑（unstaged）仍未纳入提交。

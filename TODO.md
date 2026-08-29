@@ -76,8 +76,7 @@
 
 P0最终验收：重写工程commit `10a1d69`；JDK 8下155/155测试、`assemble`、
 reobf/shadow打包通过。Forge客户端连续两次加载同一集成世界，4个Mod、CoreMod、
-客户端/服务端握手、Packet 96/99、保存重载均正常；设备使用标准方块渲染兜底，
-不再因尚未迁入MQO renderer而隐形。下一主线转为P1可触发缺陷。
+客户端/服务端握手、Packet 96/99、保存重载均正常；当时设备使用标准方块渲染兜底。
 
 ## P0.6 — 已知局部bug与原mod行为核实
 
@@ -93,6 +92,21 @@ reobf/shadow打包通过。Forge客户端连续两次加载同一集成世界，
 - [x] 修复`fireLivingAttackEvent`永久去重缺陷：重写改为线程内调用链深度，
       最外层`attackEntityFrom`恰好发一次事件，并在每条返回/显式异常路径退出；
       相同参数的下一次独立攻击不再被历史记录影响（commit `dd1a5e9`）
+
+## M1 — 模型导入、渲染与贴图（当前表现层主线）
+
+- [x] 安全重写MQO导入：厘米→方块缩放、多边形三角化、UV、facet平滑法线、
+      UTF-8/Windows-31J自动识别及严格错误定位
+- [x] 向Forge `AdvancedModelLoader`注册MQO适配器；OBJ继续使用Forge原生加载器
+- [x] CPU模型缓存与资源包重载清理；Display List只在渲染线程创建，不复现原版
+      “后台线程触碰OpenGL”的隐患
+- [x] 恢复UYK43、UYK44、OPS-20/24B/28、SPS-49、SPY-1D V5/V6真实TESR，
+      包含方块朝向、OPS-28/SPS-49旋转部件、原始缩放和规范化`asm:`贴图路径
+- [x] 45个MQO全部解析、18张模型贴图全部解码；P0设备动画组与TESR契约有测试
+- [x] JDK 8下160/160测试及`clean test assemble`通过；Forge两轮进入世界，
+      现场确认模型/贴图/Display List渲染，无新增模型或OpenGL异常
+- [ ] 随后续设备迁入扩展13个OBJ与weapon/missile/machineI_other renderer；
+      未注册、无Tile运行时的模型暂不制造脱离业务的展示壳
 
 ## P1 — 已确认的功能缺陷（玩家可实际触发，优先级高）
 
@@ -205,7 +219,7 @@ reobf/shadow打包通过。Forge客户端连续两次加载同一集成世界，
 
 - [~] `radarEntity` — 类型和主要算法已迁入；事件生命周期与业务测试待补
 - [~] `radar` — 主引擎源码已迁入，但存在阻断级控制流残留，见P0.3
-- [~] `radar` — LSD及6型号源码已迁入；回放、注册和renderer尚未闭环
+- [~] `radar` — 六型号真实MQO renderer已闭环；LSD注册与回放仍待后续
 - [x] 回补 `MissileTarget.kt` 占位与当前radar网络消息类源码
 - [~] `machineI.uyk43` — 核心骨架已迁入，CD/GunLI/导弹更新仍有stub，见P0.4
 - [~] `machineI.uyk44` — 8种变体源码已迁入，注册/模式切换依赖P0.1/P0.4

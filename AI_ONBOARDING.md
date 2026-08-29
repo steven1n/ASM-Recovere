@@ -34,7 +34,7 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部155个用例，全绿**（2026-08-30 JDK 8验证；新增
+  **`./gradlew test` 跑全部160个用例，全绿**（2026-08-30 JDK 8验证；新增
   Tick双端队列/三阶段屏障、物理CableNetwork邻接解析、96/99线格式与D1恢复
   以及radar航迹/编队/火控测试）。Mod入口、配置、
   网络、事件、GUI路由、客户端renderer与8个Block注册已接通；Forge客户端已进入
@@ -53,13 +53,14 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   gzip/集合边界和Packet 99限流。客户端Cable/雷达缓存、服务端Link11全局状态在
   世界/服务器边界清理。
 - **真实运行验收**：Forge客户端连续两次进入同一集成世界，4个Mod、CoreMod、
-  双端握手、Packet 96/99、保存与重载均正常；8个P0设备有可见贴图兜底，物理
-  雷达可右键开关，UYK43/UYK44有最小模式GUI。
-- **下一主线**：按`TODO.md`从P1玩家可触发缺陷开始；之后恢复
-  `machineI_other`、`machineO`和weapon/missile内容。P0完成不等于整个Mod完成，
-  LSD回放、ACTS resolver、完整舰炮/VLS和缺失导弹型号仍是后续阶段。
+  双端握手、Packet 96/99、保存与重载均正常；物理雷达可右键开关，UYK43/UYK44
+  有最小模式GUI。
+- **当前主线由用户调整为表现层**：commit `f3687af`完成通用MQO解析/Forge注册、
+  Display List缓存和资源重载清理，并恢复UYK43、UYK44及六种雷达的模型、方向、
+  旋转部件与贴图；45个MQO及18张模型贴图有自动资产校验和游戏内视觉验收。
+  下一步随设备模块扩展OBJ/武器/导弹renderer，再回到P1功能缺陷。
 
-详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md` P0。
+详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md`。
 
 ---
 

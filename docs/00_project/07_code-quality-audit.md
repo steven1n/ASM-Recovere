@@ -11,13 +11,13 @@
 玩家入口；不表示原mod全部内容已经恢复，weapon/VLS、LSD回放、ACTS和P1以后
 的设备/导弹缺口仍按`TODO.md`继续。
 
-2026-08-30 最终一轮使用 JDK 8 验证：
+2026-08-30 当前一轮使用 JDK 8 验证：
 
-- `./gradlew test`：155/155 通过；
+- `./gradlew test`：160/160 通过；
 - `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
 - 覆盖包含cable/Tick、序列化、coreMod、observer、radar航迹/编队、SPY-1D
-  几何、自动WCS、Packet 18/19、导弹制导、网络安全、世界卸载、P0设备可见性
-  与电源入口；重写工程产出4.9 MiB阴影发布Jar。
+  几何、自动WCS、Packet 18/19、导弹制导、网络安全、世界卸载、MQO全量资产、
+  P0设备TESR与电源入口；重写工程产出阴影发布Jar。
 
 P0.1-P0.3修复后重新验证：测试增至103项、测试类增至14个；Forge客户端
 成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
@@ -73,7 +73,9 @@ tab。P0.1现已删除占位门面、修复creative tab与贴图引用，并注�
 GUI用绑定容器校验world/pos/距离/能力，并接通UYK43/UYK44切换和Power 69/71。
 `BlockUYK43`首次放置创建`TileUYK43(None)`，随后Packet 73/
 NBT模式变化会把它替换成对应的9种真实子类；类型工厂、NBT和线格式已有回归保护。
-MQO模型加载器尚未迁入，但8个P0 Block均使用标准方块贴图兜底，不再隐形。
+P0验收当时MQO模型加载器尚未迁入，8个Block使用标准方块贴图兜底。后续commit
+`f3687af`已用安全重写的MQO加载器和专用TESR替换兜底：45个MQO、18张模型贴图
+通过自动校验，UYK43/UYK44及六种雷达在Forge世界中完成视觉验收。
 
 ### 2.5 UYK43 CD业务闭环（✅ P0.4完成）
 
