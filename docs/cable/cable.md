@@ -147,10 +147,11 @@ reset→connect→doSomething→send流程，不是无条件每tick跑。
 > 1 处整体缺失（D1）。三处真实缺陷全部落在 `Ports.kt`，且现有测试全绿——
 > 因为测试把错误行为当成了正确行为。**
 >
-> **2026-08-29修复状态**：D3-D6已在重写工程`Ports.kt`修复，并把
+> **2026-08-29修复状态**：D1、D3-D6均已在重写工程修复，并把
 > `Connection`恢复为持有两端port的双向生命周期对象；`CableTest`从6项增至
-> 11项且全绿。D1（客户端全量清空+按坐标恢复）仍待
-> `CableConnectionDataPacketMessage`落地时一起实现。下文D3-D6保留为问题发现记录。
+> 15项且全绿。D1由`CableStateCodec`、Packet 96/99与Tick主线程队列共同实现：
+> 先断开全部连接、应用全部accept状态，再按坐标恢复，且不走服务端拓扑搜索。
+> 下文D1、D3-D6保留为问题发现记录。
 
 ### 10.0 三条路径的一致性（HIGH）
 
@@ -294,15 +295,14 @@ _nullSetReset.remove()
 > 重写版：`/Users/akiyama/IdeaProjects/Aegis-System-Mod/src/main/kotlin/mil/usn/asm/cable/Ports.kt`
 > 相关测试：`src/test/kotlin/mil/usn/asm/cable/CableTest.kt`
 
-#### D1 — 恢复路径整体缺失（**不是缺陷，是明确缺口**）
+#### D1 — 恢复路径整体缺失（**✅ 2026-08-29已回补；以下为历史发现**）
 
 - **原 mod**：`MasterPort.$$setData(accept,x,y,z)` + `SlavePort.$$setData(accept)`
   + `PortsContainer.doIo/doResetPhase/doConnectPhase` + `IConnectionIO` 三重分派。
-- **重写版**：`Ports.kt` 无任何 `setData` 等价物；`PortsContainer.kt` 只有
-  `registerMaster/registerSlave/registerInfinitySlaves/allPorts/walk`，
-  **没有 doIo / doResetPhase / doConnectPhase**；`CableWireFormat.kt` 只做
-  GZIP + 200 字节分片，注释里明确写了 per-tile 端口状态还原
-  "deliberately out of scope"。
+- **当时的重写版**：`Ports.kt` 无任何 `setData` 等价物；`PortsContainer.kt` 只有
+  基础注册/遍历，`CableWireFormat.kt`只做GZIP + 200字节分片。现已由
+  `MasterPort.restoreConnection`、`PortsContainer.disconnectAll`、
+  `CableStateCodec`和Packet 96/99补齐。
 - **是否缺陷**：不是。是有意留的接缝，且注释诚实。
 - **影响面**：客户端看不到连接状态（GUI/渲染/`ItemDebugConnections` 都依赖它）；
   写这条路径时必须同时补上 `doResetPhase` 的"全量清空"语义（10.4），

@@ -29,11 +29,13 @@
       失效Tile裁剪与世界卸载清理（commit 576c156，5项生命周期测试）
 - [x] 实现`PortsContainer.doResetPhase/doConnectPhase`及基于物理`CableNetwork`
       的邻接解析算法（同commit，3项新增端口/拓扑测试）
-- [ ] 把`WorldCableConnectionResolver`接入真实Cable Block/Tile的世界查找与
-      放置/拆除注册；当前算法已有测试，但生产世界适配器尚未安装
-- [ ] 实现PacketId 96/99消息、分片发送与重组
-- [ ] 实现D1客户端全量清空后按坐标恢复连接，不能复用服务端拓扑搜索
-- [ ] 集成测试：放置→连接→拒绝/拆除→双端断开→客户端同步
+- [x] 把`WorldCableConnectionResolver`接入真实Cable Block/Tile的世界查找与
+      放置/拆除注册；同时修复不兼容颜色屏障错误合并信号网络的问题
+- [x] 实现PacketId 96/99消息、原版final-id协议、分片发送与重组
+- [x] 实现D1客户端全量清空后按坐标恢复连接；先应用端口状态再建连接，
+      不复用服务端拓扑搜索且不依赖Tile记录顺序
+- [x] 集成烟雾：White/Gray/Black三种Cable放置、Packet 96/99入服同步、
+      正常退出与重载持久化通过；真实设备连接业务场景并入P0.4验收
 
 ### P0.3 radar热路径重新验证
 
@@ -174,7 +176,7 @@
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      现有10个测试类、83个用例，JDK 8下`./gradlew test`全绿
+      现有12个测试类、92个用例，JDK 8下`./gradlew test`全绿
 
 **`toolStruct` 缺口处理结果**（2026-07-25）
 

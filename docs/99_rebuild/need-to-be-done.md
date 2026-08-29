@@ -192,11 +192,11 @@ ESSM等案例是同一类问题的不同层级体现。
 
 （2026-07-25，commit d8f356b：新增 `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经 coreMod 注入的 `PlayerManager.getLoadingPlayersAt` 拿到区块观察者后逐个发包。）
 
-### 3. `cable/serializer/CableWireFormat.kt` — 依赖 `network` 模块
+### 3. ~~`cable/serializer/CableWireFormat.kt` — 依赖 `network` 模块~~ **✅ 已回补**
 
-`ChunkedPacketSink`接口标注了"怎么把分片数据变成真正的Minecraft网络包
-发出去"，目前完全没有实现。**待`network`模块写完后，回来**对接真实的
-Packet发送/接收。
+2026-08-29已接通Packet 96/99：保留原版“普通packetId + 最后一片按位取反”线格式、
+200字节GZIP分片、服务端快照缓存与客户端入世界主动请求。handler仅入Tick队列，
+世界/Tile修改在主线程执行。
 
 ### 4. `enums/VLSType.kt` 附近 — Mk158的64格之谜（悬而未决，非依赖阻塞）
 
@@ -207,22 +207,22 @@ Packet发送/接收。
 
 由于 `GunLIController` 深度依赖尚未实现的 `GunLaunchingItem`，并且涉及舰炮射击控制逻辑，目前仅用空壳类占位。**待相关武器模块与弹药结构实现后，回来**补全其 `update`, `requestShare`, `serverTick` 等核心更新方法。
 
-### 6. `cable` 客户端连接恢复路径 — 依赖B层消息
+### 6. ~~`cable` 客户端连接恢复路径 — 依赖B层消息~~ **✅ 已回补**
 
 2026-08-29已修复D3-D6：双向断连、`accept=false`自动释放、`tryConnectTo`
 返回语义及`isValid`端点校验。commit 576c156又补上Tick双端队列、更新标记、
 卸载清理、`PortsContainer.doResetPhase/doConnectPhase`和基于物理
-`CableNetwork`的邻接算法。仍缺真实Cable Block/Tile世界适配器、原版
-`MasterPort.$$setData`对应的客户端全量恢复入口与`PortsContainer.doIo`；应与
-`CableConnectionDataPacketMessage`一起落地，不能复用服务端拓扑搜索路径。
+`CableNetwork`的邻接算法。本轮已补真实Cable Block/Tile注册与世界resolver、
+Packet 96/99及D1：先全量断开，再应用所有accept状态，最后按服务端坐标恢复连接，
+不复用服务端拓扑搜索，也不依赖Tile记录顺序。
 
 ### 7. 运行闭环稳定化 — 阻塞新增业务模块
 
 2026-08-29审计确认以下问题必须先处理：
 
 - ✅ `AegisSystemMod`已接Logger/config/network/proxy/event/GUI初始化；
-- ✅ `TickEventManager`与`PortsContainer`阶段已恢复；真实Cable Tile世界适配器、
-  Packet 96/99和D1仍缺；
+- ✅ `TickEventManager`、真实Cable Tile世界适配器、Packet 96/99和D1均已恢复，
+  三种Cable在集成世界放置并通过退出重载持久化验证；
 - `EntityRadar`仍有集合包裹、订阅作用域、错误iterator、反向区间等控制流残留；
 - ✅ P0.1已删除`ModAegisSystem`占位门面，接通当前Block/Tile/renderer注册，
   并通过集成世界取得、放置、退出重载及旧ID迁移验收；

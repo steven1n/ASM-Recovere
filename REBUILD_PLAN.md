@@ -35,9 +35,9 @@
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `cable`（端口协议核心） | ✅ 完成，14项JUnit验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker；2026-08-29修复D3-D6并补reset/connect与物理网络邻接核心 |
+| `cable`（端口协议核心） | ✅ 完成，15项JUnit验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker；2026-08-29修复D3-D6并补reset/connect与世界resolver |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
-| `cable.serializer`（压缩分片） | ✅ 完成，8项JUnit验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
+| `cable.serializer`（压缩分片） | ✅ 完成，15项JUnit验证通过 | GZIP+原版200字节分片、96/99发送/请求、状态编解码和坐标恢复均已接通 |
 | `toolStruct` | ✅ 完成（能写的部分），4类转跨阶段欠账 | 9个子包 + 已补齐的基础类和`WeaponRadarEntityData`；剩余`Tool`/`VlsModuleCell`/`GunLaunchingItem`/`MissileLaunchingItemViewOfGunLI`受weapon/missile/gui阻塞。详见`progress.md` |
 | `network` | 🟡 A层基础设施完成，B层按业务推进 | A层已完成并有6项测试；radar域与当前tileSync消息已落地，其余li/gunLi/missile/link11/other消息随业务模块实现 |
 | `coreMod` + `hooks` | ✅ 完成，当前13项JUnit验证通过，**已提交** | ASM字节码注入（8文件）+ 事件消费端`hooks`（7文件）。4个Visitor：实体受击钩子/TextureMap图标补注册/`PlayerManager`+`PlayerInstance`联手新增"查询区块观察玩家"公开API/替换`HooksKt._getLoadingPlayersAt`占位体。`build.gradle.kts`补`FMLCorePlugin`+`FMLCorePluginContainsFMLMod` manifest。同时回补`sendToLoadingPlayers`欠账（2026-07-25，Aegis-System-Mod commit d8f356b） |
@@ -67,16 +67,15 @@
   剩余两项见下方"阶段1遗留欠账"
 
 **阶段1遗留欠账**（现已纳入下方稳定化里程碑）：
-- [ ] `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`仍未接真实网络层
-  ——发送基础设施现已齐备，但还缺 B 层消息类
-  `CableConnectionDataPacketMessage`（PacketId=96），随`cable`相关业务补
+- [x] `cable/serializer/CableWireFormat.kt`已接Packet 96/99真实网络层，保留原版
+  final packetId按位取反协议并在Tick主线程执行D1恢复
 - [x] `toolStruct/launchingitem/MissileTarget.kt`占位已随阶段2回补
 - [ ] `network/TileEntityMessage.kt`的`ActsWorldResolver` seam，待`acts`落地后
   安装真实resolver
 
 ### 稳定化里程碑：最小可运行闭环（当前优先级最高）
 
-> 2026-08-29质量审计确认：83项测试全绿与Forge集成世界回归仍只能证明当前
+> 2026-08-29质量审计确认：92项测试全绿与Forge集成世界回归仍只能证明当前
 > 已覆盖的启动、注册、持久化、Tick及纯逻辑基线，不能证明整个Mod运行闭环。
 > **本里程碑完成前暂停`machineI_other`。**详细证据、
 > 验收结果和Definition of Done见`docs/00_project/07_code-quality-audit.md`。
@@ -84,7 +83,7 @@
 | 工作包 | 状态 | 验收重点 |
 |---|---|---|
 | 启动入口与注册收敛 | ✅ | 唯一Mod门面、全部启动服务及8个Block接通；集成世界取得/放置/退出重载和旧ID迁移通过 |
-| cable运行时 | 🟡 Tick与端口阶段已完成 | 仍需真实Cable Tile世界适配器、PacketId 96/99、D1客户端恢复与端到端放置/断开测试 |
+| cable运行时 | ✅ | 真实Block/Tile、resolver、Packet 96/99、D1完成；三种metadata放置及退出重载通过，完整设备业务连接随P0.4验收 |
 | radar主引擎重写 | ⬜ | javap核实集合/订阅/iterator/循环/射线；航迹与同步业务测试 |
 | UYK43真实状态机 | ⬜ | 真实Tile类型、NBT、CD阶段、LI/导弹更新和GunLI接缝 |
 | 网络安全与线程 | ⬜ | 方向、距离、权限、payload边界及Minecraft主线程切换 |

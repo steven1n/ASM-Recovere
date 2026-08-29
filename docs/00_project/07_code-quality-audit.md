@@ -12,16 +12,18 @@
 
 2026-08-29 最新一轮使用 JDK 8 验证：
 
-- `./gradlew test`：83/83 通过；
+- `./gradlew test`：92/92 通过；
 - `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
-- 主源码196个Kotlin文件、约10395行；测试10个类、约1518行。覆盖仍集中在
+- 主源码201个Kotlin文件、约10905行；测试12个类、约1678行。覆盖仍集中在
   cable/Tick纯逻辑、序列化、coreMod、observer和少量类型约束，radar/UYK43
   业务热路径尚无对应覆盖。
 
-P0.1/P0.2第一批修复后重新验证：测试增至83项、测试类增至10个；Forge客户端
+P0.1/P0.2修复后重新验证：测试增至92项、测试类增至12个；Forge客户端
 成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
 重载后仍能按原坐标找到；早期重写误用的`tile.UYK-43/44`方块和物品注册名可显式
 迁移。Tick调度器接入后再次进入同一世界并正常卸载，无新增运行时异常。
+P0.2完成后又在真实集成世界放置White/Gray/Black三种Cable，退出保存并重新进入，
+三种metadata均按原坐标保留；Packet 96/99的入服请求/响应期间无协议或线程异常。
 
 ## 2. 阻断级发现
 
@@ -45,14 +47,15 @@ init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；集�
 
 该文件不能以“已完成”对待，必须结合javap整体重写并建立业务测试。
 
-### 2.3 cable运行时闭环（🟡 调度与核心算法已恢复）
+### 2.3 cable运行时闭环（✅ P0.2已完成）
 
 commit 576c156已恢复服务端/客户端动作队列、更新合并标记、严格的全局
 reset→connect→business阶段屏障、失效Tile裁剪与世界卸载清理；
 `PortsContainer.doResetPhase/doConnectPhase`及基于物理`CableNetwork`的邻接解析
-核心也已落地。相关测试使cable端口测试从11增至14项，并新增5项Tick生命周期
-测试。仍缺真实Cable Block/Tile到`WorldCableConnectionResolver`的世界适配器、
-PacketId 96/99、`doIo`和客户端全量恢复路径D1，因此cable仍不能标为完整闭环。
+核心也已落地。现已补齐真实Cable Block/Tile注册与`WorldCableConnectionResolver`
+世界适配器、PacketId 96/99、原版兼容分片和客户端全量恢复路径D1；客户端先应用
+所有端口状态，再按坐标建立连接，避免记录顺序竞态。纯逻辑、线格式、主线程入队
+与游戏内放置/保存/重载均已验收。完整设备业务连接场景随P0.4真实状态机验收。
 
 ### 2.4 注册、类型切换和GUI未闭环（注册已修，状态机仍阻断）
 
@@ -106,8 +109,8 @@ LaunchingItem同步、导弹目标更新及
 ## 6. 推荐执行顺序
 
 1. 启动骨架与注册收敛；
-2. cable运行时与D1同步；
-3. EntityRadar字节码核实、重写与测试；
+2. ~~cable运行时与D1同步~~（已完成）；
+3. EntityRadar字节码核实、重写与测试（当前）；
 4. UYK43真实状态机和导弹/火炮接缝；
 5. 网络安全与线程模型；
 6. 游戏内最小闭环验收；

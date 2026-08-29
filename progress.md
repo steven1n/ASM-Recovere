@@ -81,12 +81,12 @@
 - [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
   ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
   Connection，InfinitySlavePorts，PortsContainer+Walker
-  —— **14项 JUnit 验证通过**；2026-08-29 按 javap 结论修复双向断连、
+  —— **15项端口/拓扑 JUnit 验证通过**；2026-08-29 按 javap 结论修复双向断连、
   `accept=false`自动断连、`tryConnectTo`返回语义和`isValid`端点校验，并补
   reset/connect阶段与基于物理CableNetwork的邻接解析算法
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
-- [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
-  —— **8项 JUnit 验证通过**（真实网络发送依赖`network`模块，已留占位）
+- [x] `cable.serializer` — CableWireFormat(GZIP+原版分片) + ChunkedPacketAccumulator
+  + CableStateCodec + Packet 96/99真实收发与D1恢复——**15项序列化/协议JUnit验证通过**
 - [~] `toolStruct` — **⚠️ 此前误标为"全部子部分编写完成"，2026-07-25 写 `radarEntity`
   时发现缺 10 个类**（原 56 个真实顶层文件里）。**已逐个核对依赖后重新分类**——
   其中多数不是"忘了写"，而是**真的被后续阶段的模块阻塞**，只是这个阻塞从未
@@ -148,8 +148,8 @@
 
 ### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
 
-> JDK 8下83项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
-> Tick调度回归，但真实Cable Block/Tile世界适配器、同步、radar热路径和UYK43
+> JDK 8下92项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
+> Cable运行时/同步回归，但radar热路径和UYK43
 > 主循环仍未闭环。新增业务模块前，先完成
 > `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
 
@@ -157,9 +157,9 @@
 - [x] 注册UYK43、UYK44和六种雷达；注册清单、唯一ID与Tile无参构造有测试保护
 - [x] Forge客户端进入集成世界；UYK43/OPS20可取得、放置并在退出重载后保留；
       早期`tile.UYK-43/44`注册名已有显式迁移
-- [~] TickEventManager双端队列/更新标记/卸载清理与PortsContainer
-      reset/connect、物理网络邻接核心已完成；仍需真实Cable Tile世界适配器、
-      Packet 96/99及D1客户端恢复
+- [x] TickEventManager双端队列/更新标记/卸载清理、PortsContainer reset/connect、
+      真实Cable Block/Tile世界resolver、Packet 96/99及D1客户端恢复已完成；
+      三种metadata在集成世界放置并通过退出重载持久化
 - [ ] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
 - [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
 - [~] 现有雷达与Tile注册及基础放置/重载happy path已完成；完整
@@ -224,9 +224,8 @@
   （2026-07-25，commit d8f356b）：新增
   `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经 coreMod 注入的
   `PlayerManager.getLoadingPlayersAt` 拿到区块观察者后逐个发包
-- `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`未接入真实网络层
-  ——**发送基础设施已齐备**，现在缺的是 B 层消息类
-  `CableConnectionDataPacketMessage`（PacketId=96），随相关业务模块补
+- ~~`cable/serializer/CableWireFormat.kt`真实网络层与D1恢复~~ **✅已回补**：
+  Packet 96/99、原版final-id分片、服务端缓存、客户端请求与坐标恢复均已接通
 - `network/TileEntityMessage.kt`的`ActsWorldResolver`接口 seam，待`acts`落地后
   安装真实 resolver
 - **`toolStruct` 的 4 个跨阶段阻塞类**：
@@ -235,8 +234,8 @@
     **适配器模式之二**) → 待 `machineI.uyk43` + `missile` + `gui`
 - `machineI.uyk43/GunLIController`仍是受上述发射项与weapon阻塞的接缝
 - cable端口D3-D6语义缺陷 **✅ 2026-08-29已修复并新增5项回归测试**；
-  Tick/PortsContainer阶段与邻接核心 **✅ commit 576c156**；真实Cable Tile
-  世界适配器和客户端连接全量恢复路径（D1）仍待B层消息接入时补
+  Tick/PortsContainer阶段与邻接核心 **✅ commit 576c156**；真实Cable Tile、
+  Packet 96/99与D1也已于2026-08-29完成
 
 ---
 
@@ -254,7 +253,7 @@
 | `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
 | `104fb24` | **`Logger`** |
 
-**当日测试：40 → 62 个用例，全绿**（后续已增至83个）。
+**当日测试：40 → 62 个用例，全绿**（后续已增至92个）。
 
 ### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 
