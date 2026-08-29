@@ -73,12 +73,23 @@ ESSM等案例是同一类问题的不同层级体现。
 | # | 位置 | 状态 |
 |---|---|---|
 | 1 | `vector/Vec3IRange.contains` | **确认真实bug**，逻辑反转 |
-| 2 | `weapon.vls/TileVLS.init()`的`cellMissileStatus`被覆盖两次 | 疑似bug，待javap验证 |
-| 3 | `hooks/EntityAttackEventKt.fireLivingAttackEvent`的去重集合从不清空 | **✅javap确认反编译准确**，是原mod真实行为，非artifact。见下方说明 |
+| 2 | `weapon.vls/TileVLS.init()`的`cellMissileStatus`被覆盖两次 | **✅javap确认真实bug**，见下方说明 |
+| 3 | `hooks/EntityAttackEventKt.fireLivingAttackEvent`的去重集合从不清空 | **✅javap确认原mod bug；重写commit `dd1a5e9`已修复**，见下方说明 |
 | 4 | `coreMod`三个注入型`MethodVisitor`未覆写`visitMaxs` | **重写时已修正**，见下方说明 |
 | 5 | `coreMod`注入方法的泛型签名`Set<+EntityPlayerMP>`与`List`描述符矛盾 | 纯元数据不影响运行，**重写时已改正为List** |
 
-### 4.1 关于 `fireLivingAttackEvent` 的去重语义（2026-07-25 javap 核实）
+### 4.1 `TileVLS.init()`状态覆盖（2026-08-29 javap核实）
+
+原始JAR的`TileVLS.init(IVLSData, int, String)`字节码明确显示：偏移132–220
+逐格检查`itemStack`并向现有`cellMissileStatus`写入`NONE`或`STARE`；紧接着
+偏移267–325又创建一个长度为`size`、所有元素均为`NONE`的新数组，并覆盖同一
+字段。两个赋值阶段都真实存在，不是Vineflower循环解糖造成的假象。
+
+因此预装弹药的`STARE`结果在方法返回前必然丢失。这是原mod真实bug；当前重写的
+`weapon.vls`还只是依赖占位，正式迁入时应删除第一次无效计算或把状态计算移到
+最终数组创建之后，只保留一次权威初始化。
+
+### 4.2 关于 `fireLivingAttackEvent` 的去重语义（2026-07-25 javap 核实，2026-08-29重写修复）
 
 字节码（`javap -p -c`）确认的真实逻辑：
 
@@ -95,11 +106,16 @@ ESSM等案例是同一类问题的不同层级体现。
 **缺陷**：`WeakHashMap` 只能在 entity/DamageSource 被 GC 时回收整个条目，但
 `Set<Float>` 内部的 amount 集合从不清空。而 `DamageSource` 大量使用静态单例
 （`DamageSource.inFire` 等），所以**第二次发生同样参数的攻击时，会在调用链
-第一层就触发事件**，去重失效。重写代码照实复现了原行为并在 KDoc 标注，
-未擅自"修好"——因为正确的修法（比如按 tick 清空）会改变可观察行为，
-需要先确认原作者意图。
+第一层就触发事件**，去重失效。
 
-### 4.2 关于 coreMod 的 `visitMaxs`（2026-07-25 重写时发现并修正）
+重写commit `dd1a5e9`不再用跨调用永久集合，也不采用会误吞同tick合法攻击的
+按tick清空方案。coreMod现在在方法入口建立线程内调用链深度：最外层调用立即
+post一次事件，子类→super嵌套只增加深度；每条原方法`IRETURN`/显式`ATHROW`
+路径注入退出调用，取消事件的早退则在入口立即释放。这样同一次逻辑攻击恰好一次，
+而随后参数完全相同的独立攻击仍会正常触发。3项gate测试及JVM字节码校验覆盖
+嵌套、重复独立调用和栈深。
+
+### 4.3 关于 coreMod 的 `visitMaxs`（2026-07-25 重写时发现并修正）
 
 原 mod 的 `EntityAttackEventVisitor.InnerMethodVisitor` 等三个注入型
 `MethodVisitor` **都没有覆写 `visitMaxs`**。由于 `ASMClassTransformer` 用的是
@@ -111,7 +127,8 @@ ESSM等案例是同一类问题的不同层级体现。
 所以原 mod 从未暴露这个问题。但这让注入的正确性依赖于宿主方法的实现细节，
 一旦某个 mod 或某个版本提供了极简实现就会炸。
 
-重写代码已覆写 `visitMaxs` 抬高下限（分别为 3/2/1）。
+重写代码已覆写 `visitMaxs` 抬高下限；受击事件增加退出钩子后下限为4，
+其余两个注入点仍分别为2/1。
 `CoreModSmokeTest` 用 `maxStack=1` 的极简实体和 `maxStack=0` 的极简
 `registerIcons` 复现了原始 `VerifyError`，修正后 22 项全通过。
 
@@ -203,9 +220,12 @@ ESSM等案例是同一类问题的不同层级体现。
 不属于"依赖顺序"欠账，是一个我们排查了四条路径仍未解开的真实矛盾（详见
 本文档"附录"章节），留待以后有新线索时重新调查。
 
-### 5. `machineI.uyk43/GunLIController.kt` — 依赖 `toolStruct.launchingitem` 和 `weapon` 模块
+### 5. `machineI.uyk43/GunLIController.kt` — weapon落地前已显式禁用
 
-由于 `GunLIController` 深度依赖尚未实现的 `GunLaunchingItem`，并且涉及舰炮射击控制逻辑，目前仅用空壳类占位。**待相关武器模块与弹药结构实现后，回来**补全其 `update`, `requestShare`, `serverTick` 等核心更新方法。
+`GunLIController`深度依赖尚未实现的舰炮运行时。P0不再保留“看似接受、实际丢弃”
+的空壳：`submit()`现在返回带稳定原因的`Disabled`结果，入口不会入队或修改状态，
+并有回归测试。**待相关武器模块与弹药结构实现后**再启用完整的`update`、
+`requestShare`、`serverTick`与Packet 112–116。
 
 ### 6. ~~`cable` 客户端连接恢复路径 — 依赖B层消息~~ **✅ 已回补**
 
@@ -216,7 +236,7 @@ ESSM等案例是同一类问题的不同层级体现。
 Packet 96/99及D1：先全量断开，再应用所有accept状态，最后按服务端坐标恢复连接，
 不复用服务端拓扑搜索，也不依赖Tile记录顺序。
 
-### 7. 运行闭环稳定化 — 阻塞新增业务模块
+### 7. 运行闭环稳定化 — ✅ P0已完成
 
 2026-08-29审计确认以下问题必须先处理：
 
@@ -227,9 +247,13 @@ Packet 96/99及D1：先全量断开，再应用所有accept状态，最后按服
   编队占位逻辑已按javap恢复，并由11项radar/formation回归覆盖；
 - ✅ P0.1已删除`ModAegisSystem`占位门面，接通当前Block/Tile/renderer注册，
   并通过集成世界取得、放置、退出重载及旧ID迁移验收；
-- ✅ UYK43模式已创建真实子类，CD真实坐标与WCS/表面雷达拓扑已接通；
-- P0.4仍欠SPY-1D真实探测、自动WCS/LI同步、导弹制导与GunLI；随机UUID清理stub
-  已删除，失效导弹会按真实map UUID移除；
-- 服务端handler缺方向、距离、权限、payload边界和线程校验。
+- ✅ UYK43模式真实子类、CD坐标、WCS/表面雷达拓扑、SPY-1D四面探测、自动
+  WCS/LI、Packet 18/19和飞行中制导已接通；失效导弹按真实map UUID移除；
+- ✅ GunLI在weapon落地前显式禁用并测试；
+- ✅ 当前16个handler校验方向并封送主线程；9个C2S注册覆盖距离、编辑权限、
+  绑定GUI能力、payload/gzip/集合边界和Packet 99限流；
+- ✅ 客户端Cable/雷达状态、服务端Link11全局引用在世界/服务器边界清理；
+- ✅ commit `10a1d69`后JDK 8下155/155测试和`assemble`通过；Forge连续两次
+  进入同一集成世界并完成握手、Packet 96/99、保存与重载。
 
-这些项目已进入根目录`TODO.md` P0；完成前不推进`machineI_other`。
+P0不再阻塞后续开发；下一步按根目录`TODO.md`进入P1玩家可触发缺陷。

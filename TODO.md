@@ -5,11 +5,11 @@
 
 ---
 
-## P0 — 最小可运行闭环（当前唯一开发主线）
+## P0 — 最小可运行闭环（✅ 2026-08-30完成）
 
-> 2026-08-29代码质量审计确认：当前工程可以编译、测试和打包，但启动、注册、
-> tick/cable、radar和UYK43没有形成游戏内闭环。**暂停新增`machineI_other`，先完成
-> 本节。**详细证据与验收定义见`docs/00_project/07_code-quality-audit.md`。
+> 2026-08-29代码质量审计曾确认工程尚未形成游戏内闭环；以下整改项现已全部
+> 在2026-08-30关闭。完成边界、验收证据和后续欠账见
+> `docs/00_project/07_code-quality-audit.md`。
 
 ### P0.1 启动骨架与注册
 
@@ -55,21 +55,29 @@
 - [x] `ServerEntityRadarAccess`在CD首tick绑定真实Tile及坐标，不再默认`(0,0,0)`
 - [x] 接通CD/WCS及表面雷达→UYK44→CD端口容器、三阶段业务回退和本机
       `RadarSystemInfo`，只把已连接的真实物理天线交给雷达引擎
-- [ ] 恢复`TileUYK43_SPY1D.canSeeEntityAt`地平线/方位/遮挡算法，并完成
+- [x] 恢复`TileUYK43_SPY1D.canSeeEntityAt`地平线/方位/遮挡算法，并完成
       SPY-1D×4→UYK43→CD的探测回归
-- [ ] 完成自动WCS目标分配和Packet 18/19 LaunchingItem全量/增量同步；当前已
-      修复真实`MissileId`索引、dirty标记，并停止“未发送就清空增量”的数据丢失
+- [x] 完成自动WCS目标分配和Packet 18/19 LaunchingItem全量/增量同步；使用
+      真实`MissileId`索引、bounded gzip线格式、首次全量快照和后续增量
 - [x] 删除随机UUID注销stub；缺失/死亡实体按`listMissiles`真实UUID移出map
-- [ ] 恢复飞行中导弹目标点/制导更新（实体清理已完成，但制导计算仍是stub）
-- [ ] 完成`GunLIController`，或在weapon依赖落地前显式禁用入口并测试
+- [x] 恢复飞行中导弹目标点/制导更新；无实体、死亡、失踪超时、越界和不支持
+      制导的导弹均安全退出
+- [x] `GunLIController`在weapon依赖落地前显式禁用，返回稳定原因且有回归测试
+- [x] 最小玩家入口：UYK43/UYK44模式GUI、CD观察者订阅、物理雷达右键电源、
+      Power 69/71同步；模式、电源、Link11/ACTS状态可持久化
 
 ### P0.5 网络与验收门槛
 
-- [ ] 所有服务端handler校验方向、玩家距离、GUI会话/权限和payload边界
-- [ ] 核实SimpleImpl线程模型，world/tile修改统一切回Minecraft主线程
-- [ ] 修复`ServerEntityRadarAccess`弱引用列表的跨线程访问
-- [ ] 建立模块Definition of Done：源码无未登记stub、已注册、tick/network/NBT
+- [x] 所有当前注册的服务端handler校验方向、玩家距离、GUI会话/权限和payload边界
+- [x] 核实SimpleImpl线程模型，world/tile修改统一切回Minecraft主线程
+- [x] 修复`ServerEntityRadarAccess`弱引用及玩家观察列表的跨线程访问
+- [x] 建立模块Definition of Done：源码无未登记stub、已注册、tick/network/NBT
       接通、单元测试+游戏happy path、JDK 8下test+assemble全绿
+
+P0最终验收：重写工程commit `10a1d69`；JDK 8下155/155测试、`assemble`、
+reobf/shadow打包通过。Forge客户端连续两次加载同一集成世界，4个Mod、CoreMod、
+客户端/服务端握手、Packet 96/99、保存重载均正常；设备使用标准方块渲染兜底，
+不再因尚未迁入MQO renderer而隐形。下一主线转为P1可触发缺陷。
 
 ## P0.6 — 已知局部bug与原mod行为核实
 
@@ -79,15 +87,12 @@
 - [x] 修复 cable 端口D3-D6语义差异（2026-08-29）：`Connection.disconnect()`
   双向释放、`accept=false`自动断连、`tryConnectTo`返回极性、`isValid`两端
   accept/世界对象校验；新增5项回归测试
-- [ ] 验证 `weapon.vls/TileVLS.init()` 里 `cellMissileStatus` 被覆盖两次的
-  疑似bug（预装弹药的STARE初始状态设计可能从未生效，待javap验证是否
-  是真实缺陷还是反编译artifact）→ 走到阶段4写`weapon`时同步做
-- [ ] **决定 `fireLivingAttackEvent` 的去重缺陷怎么处理**（2026-07-25 javap
-  核实的原mod真实行为，非artifact）：去重集合从不清空，导致第二次发生
-  同样 `(entity, source, amount)` 的攻击时会在调用链第一层就触发事件。
-  重写已照实复现 + KDoc 标注，**未擅自修**——正确的修法（如按tick清空）
-  会改变可观察行为，需要先确认原作者意图。详见
-  `docs/99_rebuild/need-to-be-done.md` 第4.1节
+- [x] `javap -p -c`确认`weapon.vls/TileVLS.init()`确实先按弹药写入
+      `NONE/STARE`，随后在字节码267–325无条件新建全`NONE`数组覆盖；是真实
+      原mod bug而非反编译artifact。weapon阶段重写时只保留一次正确初始化
+- [x] 修复`fireLivingAttackEvent`永久去重缺陷：重写改为线程内调用链深度，
+      最外层`attackEntityFrom`恰好发一次事件，并在每条返回/显式异常路径退出；
+      相同参数的下一次独立攻击不再被历史记录影响（commit `dd1a5e9`）
 
 ## P1 — 已确认的功能缺陷（玩家可实际触发，优先级高）
 

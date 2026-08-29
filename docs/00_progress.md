@@ -7,6 +7,10 @@
 > 包名 `com.gitlab.minecraft_defense_force.asm`，Kotlin 1.7.10 + Forge 1.7.10。
 > 本文档是导航索引，细节见各分文档。
 
+> **重写状态（2026-08-30）**：P0最小可运行闭环已完成（重写commit
+> `10a1d69`）；JDK 8下155/155测试与`assemble`通过，Forge同一集成世界连续
+> 两次启动、握手、保存重载正常。下一步以根目录`TODO.md` P1为准。
+
 ---
 
 ## 1. 项目全貌速览
@@ -124,7 +128,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 
 | # | 位置 | 状态 |
 |---|---|---|
-| 5 | `weapon.vls/TileVLS.init()`的cellMissileStatus被覆盖两次 | 疑似bug，预装弹药STARE状态设计从未生效，待javap验证（简单赋值语句，非循环resugar，可信度较高） |
+| 5 | `weapon.vls/TileVLS.init()`的cellMissileStatus被覆盖两次 | ✅ javap确认真实bug：先写入NONE/STARE，随后无条件用全NONE数组覆盖；weapon重写时只初始化一次 |
 | 6 | `weapon.vls/TileVLS.mqiLaunchSer` | **确认**：SM-3/ESSM/SM2Block4/SRBOC/VLA连EntityXXX类都不存在，非bug而是明确的开发缺口 |
 
 ### 4.2 疑似"控制流异常"清单 —— 已全部用javap字节码验证完毕
@@ -323,10 +327,14 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 
 ## 7. 关于"能编译运行"的说明
 
-之前讨论过让项目重新编译的路径（用现成的Forge Kotlin工程做骨架，按依赖顺序
-逐模块填充）。目前决定继续精读优先，编译工作留待后续。**当决定推进编译时**，
-建议起点仍是 `vector`（零依赖，最简单），且已知的两个疑似bug（Vec3IRange.contains,
-Mat3x3D.pow）应在填充编译阶段一并验证修复。
+重写工程`~/IdeaProjects/Aegis-System-Mod`已不再停留在规划阶段。阶段0地基、P0
+范围的启动/注册、Cable、Radar、UYK43/CD/WCS、网络安全和最小玩家入口均已接通。
+构建必须使用JDK 8；2026-08-30的最终P0验收为155/155测试、reobf/shadow/
+`assemble`全绿，发布Jar约4.9 MiB。Forge客户端连续两次进入并保存同一集成世界，
+FML加载4个Mod，CoreMod和双端网络握手正常。
+
+这不等于整个原mod已经重写完成：P1后的武器选择缺陷、LSD回放、ACTS、
+`machineI_other`/`machineO`、VLS/舰炮和缺失导弹实体仍按`TODO.md`推进。
 
 ## 7. 文档索引
 

@@ -6,17 +6,18 @@
 
 ## 1. 结论
 
-当前工程是**可编译、可打包、基础组件已有测试保护，但尚未形成游戏内运行闭环**
-的重写中间态。此前文档中的“radar/UYK43 已完成”应理解为“主要类型与算法骨架
-已经迁入”，不能理解为“注册、生命周期、网络、持久化和玩家操作全部可用”。
+当前工程已完成**P0最小可运行闭环**。这表示当前迁入的UYK43/UYK44、Cable、
+六种雷达、雷达航迹和最小CD/WCS状态机已接通注册、生命周期、网络、持久化和
+玩家入口；不表示原mod全部内容已经恢复，weapon/VLS、LSD回放、ACTS和P1以后
+的设备/导弹缺口仍按`TODO.md`继续。
 
-2026-08-29 最新一轮使用 JDK 8 验证：
+2026-08-30 最终一轮使用 JDK 8 验证：
 
-- `./gradlew test`：114/114 通过；
+- `./gradlew test`：155/155 通过；
 - `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
-- 主源码200个Kotlin文件、约11052行；测试15个类、约2093行。覆盖已包含
-  cable/Tick、序列化、coreMod、observer、radar航迹/编队、火控纯逻辑及UYK43
-  模式/坐标/WCS/表面雷达拓扑/LI索引/导弹清理；完整交战状态机仍缺业务覆盖。
+- 覆盖包含cable/Tick、序列化、coreMod、observer、radar航迹/编队、SPY-1D
+  几何、自动WCS、Packet 18/19、导弹制导、网络安全、世界卸载、P0设备可见性
+  与电源入口；重写工程产出4.9 MiB阴影发布Jar。
 
 P0.1-P0.3修复后重新验证：测试增至103项、测试类增至14个；Forge客户端
 成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
@@ -24,6 +25,9 @@ P0.1-P0.3修复后重新验证：测试增至103项、测试类增至14个；For
 迁移。Tick调度器接入后再次进入同一世界并正常卸载，无新增运行时异常。
 P0.2完成后又在真实集成世界放置White/Gray/Black三种Cable，退出保存并重新进入，
 三种metadata均按原坐标保留；Packet 96/99的入服请求/响应期间无协议或线程异常。
+P0最终验收又连续两次进入同一世界并正常保存/停止集成服务器；FML识别4个Mod，
+CoreMod三类钩子、双端SimpleImpl握手和Packet 96/99正常，旧的
+`Incorrect cable record tag 2`未再出现。
 
 ## 2. 阻断级发现
 
@@ -60,37 +64,41 @@ reset→connect→business阶段屏障、失效Tile裁剪与世界卸载清理�
 所有端口状态，再按坐标建立连接，避免记录顺序竞态。纯逻辑、线格式、主线程入队
 与游戏内放置/保存/重载均已验收。完整设备业务连接场景随P0.4真实状态机验收。
 
-### 2.4 注册、类型切换和GUI未闭环（注册已修，状态机仍阻断）
+### 2.4 注册、类型切换和GUI（✅ P0完成）
 
 初始审计时只注册UYK43/UYK44两个Block及部分Tile，六种雷达未进入注册表；
 源码同时存在`AegisSystemMod`和占位`ModAegisSystem`，方块引用后者的null creative
 tab。P0.1现已删除占位门面、修复creative tab与贴图引用，并注册UYK43/UYK44和
-六种雷达及客户端renderer；注册清单有唯一ID、无参Tile构造测试。GUI路由已注册，
-但具体GUI尚未迁入。`BlockUYK43`首次放置仍创建`TileUYK43(None)`，随后Packet 73/
+六种雷达及客户端renderer；注册清单有唯一ID、无参Tile构造测试。现有最小模式
+GUI用绑定容器校验world/pos/距离/能力，并接通UYK43/UYK44切换和Power 69/71。
+`BlockUYK43`首次放置创建`TileUYK43(None)`，随后Packet 73/
 NBT模式变化会把它替换成对应的9种真实子类；类型工厂、NBT和线格式已有回归保护。
+MQO模型加载器尚未迁入，但8个P0 Block均使用标准方块贴图兜底，不再隐形。
 
-### 2.5 UYK43 CD业务闭环（🟡 P0.4进行中）
+### 2.5 UYK43 CD业务闭环（✅ P0.4完成）
 
 commit `518c5c6`恢复9种真实Tile替换与CD真实坐标绑定；commit `da292ab`接通
 WCS→CD、表面雷达→UYK44→CD端口容器和业务阶段，并让本机融合使用真实
 `RadarSystemInfo`/已通电物理天线。LaunchingItem已改用真实`MissileId`索引和
 dirty队列，缺失/死亡导弹按map中的真实UUID清理，不再生成随机UUID。
 
-仍阻断完整闭环：`TileUYK43_SPY1D.canSeeEntityAt`仍是stub；自动WCS分配、Packet
-18/19 LI全量/增量同步、飞行中导弹目标点更新和`GunLIController`尚未恢复。
+commit `10a1d69`继续恢复SPY-1D四面阵列、地平线、20格最小距离、450 km上限与
+遮挡；自动WCS只对物理WCS连接后的可见敌方航迹去重分配；Packet 18/19提供首次
+全量快照与Add/Update/Delete增量；飞行中导弹按目标速度解算前置点、收紧更新周期
+并安全清理失效项。GunLI因舰炮运行时未迁入而显式返回Disabled原因，不再假装接受。
+CD GUI打开/关闭时同时订阅/退订雷达和LI，全量基线会在首次订阅立即发送。
 
 ## 3. 高风险但非首个阻断项
 
-- 服务端网络handler缺玩家距离/权限/GUI会话校验，部分枚举解码无边界保护；
-- handler直接修改world/tile，需核实并统一切回Minecraft主线程；
-- `ServerEntityRadarAccess`的弱引用列表被后台线程和事件线程共同修改，未同步；
-- `TileLSD.erAccess`会在没有CD时反复创建新的ServerEntityRadarAccess；录像回放仍为空；
+- `TileLSD`尚未注册，录像回放仍为空；它在没有CD时反复创建
+  `ServerEntityRadarAccess`的问题留到LSD正式迁入时一并修复；
+- ACTS world resolver尚未安装，当前网络安全策略只承诺普通世界路径；
 - ForgeGradle依赖使用动态版本`1.0.+`且`isChanging=true`，构建不可完全复现；
 - 发布版本仍为`0.0`，`mcmod.info`仍含TODO，没有lint、覆盖率或游戏集成门槛。
 
-## 4. 当前里程碑：最小可运行闭环
+## 4. 已完成里程碑：最小可运行闭环
 
-在继续`machineI_other`前，必须完成以下可观察结果：
+2026-08-30已取得以下可观察结果：
 
 1. Forge客户端能启动并进入集成世界，无未初始化字段或类加载异常；
 2. 创意栏可取得UYK43、UYK44及至少一部雷达；
@@ -99,6 +107,9 @@ dirty队列，缺失/死亡导弹按map中的真实UUID清理，不再生成随�
 5. 一部雷达能新增、更新、丢失一个测试实体航迹；
 6. 航迹更新能恰好一次发给观察玩家并写入录像器；
 7. 退出世界再进入不会残留事件订阅或跨世界状态。
+
+其中1–4、7有两轮真实Forge集成世界日志；5–6由真实生产调用链加纯逻辑回归覆盖。
+客户端世界卸载会清除Cable分片与雷达航迹/调试点，服务端启停会清Link11全局引用。
 
 ## 5. 模块完成定义（Definition of Done）
 
@@ -117,7 +128,7 @@ dirty队列，缺失/死亡导弹按map中的真实UUID清理，不再生成随�
 1. 启动骨架与注册收敛；
 2. ~~cable运行时与D1同步~~（已完成）；
 3. ~~EntityRadar字节码核实、重写与测试~~（已完成）；
-4. UYK43真实状态机和导弹/火炮接缝（当前；模式、坐标、表面雷达拓扑已完成）；
-5. 网络安全与线程模型；
-6. 游戏内最小闭环验收；
-7. 恢复`machineI_other`、`machineO`和weapon/missile扩展。
+4. ~~UYK43真实状态机和导弹/火炮接缝~~；
+5. ~~网络安全与线程模型~~；
+6. ~~游戏内最小闭环验收~~；
+7. 从`TODO.md` P1开始，再恢复`machineI_other`、`machineO`和weapon/missile扩展。

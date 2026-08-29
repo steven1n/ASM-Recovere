@@ -25,8 +25,8 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 - **约定**：精读/规划/进度记录写在本目录；重写代码写进 `Aegis-System-Mod`。
   提交时两个工程各自 commit。
 
-**当前所处阶段**（截至 2026-08-29）：逆向精读已实质性完成。重写工程已通过
-JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内运行闭环：
+**当前所处阶段**（截至 2026-08-30）：逆向精读已实质性完成，重写工程的
+**P0最小可运行闭环已经关闭**（commit `10a1d69`）：
 - 阶段0 地基：✅ `vector`/`matrix`/`enums`
 - **阶段1 横切基础设施：主要纯逻辑骨架已迁入**——`cable`/`toolStruct`（9子包）/`observer`/
   `exception`（commit 2e959ec）；`network` **A层基础设施**（`ByteBufOutputStream`/
@@ -34,7 +34,7 @@ JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部114个用例，全绿**（2026-08-29 JDK 8验证；新增
+  **`./gradlew test` 跑全部155个用例，全绿**（2026-08-30 JDK 8验证；新增
   Tick双端队列/三阶段屏障、物理CableNetwork邻接解析、96/99线格式与D1恢复
   以及radar航迹/编队/火控测试）。Mod入口、配置、
   网络、事件、GUI路由、客户端renderer与8个Block注册已接通；Forge客户端已进入
@@ -42,19 +42,22 @@ JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内
   Cable三种metadata已在集成世界完成放置、退出重载与持久化验证，Packet 96/99
   和客户端D1全量恢复已接通；`EntityRadar`热路径、Single/Complex编队与火控
   解算已按字节码恢复。UYK43模式已能替换为9种真实Tile子类，CD坐标绑定、
-  WCS→CD和表面雷达→UYK44→CD连接链、本机RadarSystemInfo及失效导弹UUID清理
-  已恢复；SPY-1D探测、自动分配、LI网络同步、导弹制导与GunLI仍未闭环，
-  不能把“测试全绿”解释成“整个Mod已可用”。
+  WCS→CD和表面雷达→UYK44→CD连接链、本机RadarSystemInfo、SPY-1D探测、自动
+  WCS分配、Packet 18/19 LI同步、飞行中制导及失效导弹UUID清理均已恢复；
+  GunLI在weapon运行时落地前显式禁用，不再静默吞命令。
 - `network` B层消息类按业务模块逐步补：`radarEntity`/`radar`及当前
   `tileSync` 所需消息已落地，其余 li/gunLi/missile/link11/other 消息随对应
   模块实现并在 `PacketHandlerASM.init()` 注册。
-- **阶段2稳定化继续**：`EntityRadar`、服务端航迹/编队和火控纯逻辑已完成
-  P0.3回归；客户端回放与CD业务stub仍未收尾。
-- **当前唯一主线是“最小可运行闭环”**：P0.1启动/注册、P0.2 cable运行时和
-  P0.3 radar热路径已完成；P0.4已完成模式/坐标与表面雷达拓扑，下一步恢复
-  SPY-1D真实探测、自动WCS分配和Packet 18/19 LI同步，之后是网络安全。
-  完成后才恢复
-  `machineI_other`，随后是`machineO`。
+- **P0.5网络门槛已完成**：当前16个handler均显式校验方向并切回主线程；9个
+  C2S注册有统一安全策略，覆盖8格距离、区块、编辑权限、绑定GUI能力、payload/
+  gzip/集合边界和Packet 99限流。客户端Cable/雷达缓存、服务端Link11全局状态在
+  世界/服务器边界清理。
+- **真实运行验收**：Forge客户端连续两次进入同一集成世界，4个Mod、CoreMod、
+  双端握手、Packet 96/99、保存与重载均正常；8个P0设备有可见贴图兜底，物理
+  雷达可右键开关，UYK43/UYK44有最小模式GUI。
+- **下一主线**：按`TODO.md`从P1玩家可触发缺陷开始；之后恢复
+  `machineI_other`、`machineO`和weapon/missile内容。P0完成不等于整个Mod完成，
+  LSD回放、ACTS resolver、完整舰炮/VLS和缺失导弹型号仍是后续阶段。
 
 详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md` P0。
 
@@ -184,10 +187,9 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
 2. **HarpoonMissile为何用户实测不可用**：代码层面`TileUYK44HarpoonMissile`
    有正确override，但可能鱼叉导弹本身缺少`EntityHarpoonMissile`类（未验证，
    参照验证SM-3的方法：检查`mqiLaunchSer`的`when`分支）。
-3. **`TileVLS.init()`里`cellMissileStatus`被覆盖两次的疑似bug**：预装
-   弹药的STARE初始状态设计可能从未生效，已用逻辑分析发现但未经javap
-   字节码验证（这是简单顺序赋值语句，非循环resugar，可信度较高但仍未
-   100%确认）。
+3. ~~`TileVLS.init()`里`cellMissileStatus`被覆盖两次~~：已用`javap -p -c`
+   确认是原mod真实bug；重写weapon阶段只保留一次权威初始化。详见
+   `docs/99_rebuild/need-to-be-done.md`第4.1节。
 
 ---
 
@@ -400,7 +402,7 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 ### 7.1 必须提供给新AI的文档（按阅读优先级）
 1. **本文档**（`AI_ONBOARDING.md`）
 2. `docs/00_project/07_code-quality-audit.md`——当前运行风险、验收闭环和DoD
-3. `TODO.md` P0——稳定化的可执行任务清单
+3. `TODO.md`——P0完成证据与P1之后的可执行任务清单
 4. `docs/00_progress.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
 5. `docs/99_rebuild/need-to-be-done.md`——mod内容缺什么的权威清单+欠账清单
 6. `REBUILD_PLAN.md`——重写阶段/模块/优先级规划

@@ -333,3 +333,31 @@ NotFound、重获、删除、编队5格边界、2+2分裂、同步/录像器单�
 
 **偏差**：无。重写工程中用户已有的AT删除与`sounds.json`/`mcmod.info`改动继续
 保持原暂存/未暂存状态，未纳入本提交。
+
+---
+
+## 2026-08-30 · 主控接手 · P0.4–P0.6最终收口
+
+**实现**：
+
+1. 恢复SPY-1D四面阵列、雷达地平线、20格最小距离、450 km上限及遮挡；修正
+   原字节码把阵列Y中心误写成X平均值的真实几何缺陷；
+2. 完成物理WCS门槛后的自动敌方航迹分配、Packet 18/19全量/增量LI同步、
+   moving-target前置点与飞行中制导；GunLI在舰炮运行时前显式Disabled；
+3. 新增UYK43/UYK44最小模式GUI、绑定服务端容器、CD雷达/LI观察订阅、物理
+   雷达右键电源和Power 69/71；补CD/SPY状态NBT与8个P0设备可见贴图兜底；
+4. 全部16个现有handler显式校验Side并封送主线程；9个C2S注册统一校验距离、
+   区块、编辑权限、绑定GUI能力、payload/gzip/集合边界，Packet 99按玩家限流；
+5. `ServerEntityRadarAccess`弱引用和玩家观察列表并发安全；客户端世界卸载清
+   Cable分片、航迹、编队、调试点和搜索原点；服务端启停清Link11全局引用；
+6. `TileVLS.init()`状态二次覆盖经javap确认是真实原mod bug；受击事件永久去重
+   改为线程内重入深度（commit `dd1a5e9`）。
+
+**验证**：重写工程commit `10a1d69`；JDK 8下`clean test assemble`通过，
+155/155测试全绿，reobf/shadow发布Jar约4.9 MiB。Forge客户端连续两次进入同一
+`New World`，FML加载4个Mod，CoreMod三类钩子和双端SimpleImpl握手正常，
+Packet 96/99未复现`Incorrect cable record tag 2`，保存、重载和关闭钩子正常。
+
+**范围边界**：P0完成不代表全mod完成。MQO/TESR用标准方块渲染兜底；LSD回放、
+ACTS resolver、完整GunLI/VLS和缺失导弹型号仍按P1以后清单推进。用户已有的
+AT删除（staged）与`sounds.json`/`mcmod.info`编辑（unstaged）未进入代码提交。

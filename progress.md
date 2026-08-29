@@ -76,7 +76,7 @@
 - [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实
   类型 + CanisterType家族 + LauncherType/VLSType/RadarType修正，已编译验证
 
-### 阶段1：横切基础设施（源码骨架已迁入，运行时闭环进行中）
+### 阶段1：横切基础设施（P0范围已闭环，后续消息随业务模块迁入）
 
 - [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
   ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
@@ -118,8 +118,9 @@
   （SimpleNetworkWrapper 封装 + 4 个发送方法 + `PacketId` 完整保留 66 个
   discriminator/Side 分配表作为功能地图）、`TileEntityMessage` 基类（pos/actsPos
   框架 + ACTS 世界套世界寻址，用 `ActsWorldResolver` 接口 seam 占位）。
-  6 项序列化测试 ALL PASS。B层消息按业务模块逐步补；radar域和当前tileSync
-  所需消息已落地，其余随 li/gunLi/missile/link11/other 模块补齐并注册。
+  P0已注册radar、LI 18/19、Power 69/71和当前tileSync消息；16个现有handler
+  显式校验Side并切回主线程，9个C2S注册由安全清单约束距离、权限、GUI能力、
+  payload边界和限流。其余B层消息随gunLi/missile/link11/other模块补齐。
 - [x] `coreMod` + `hooks` — ASM 字节码注入（8文件）+ 事件消费端（7文件）。
   4 个 Visitor：`EntityAttackEventVisitor`（所有实体受击可取消钩子）/
   `TextureMapHookVisitor`（图标补注册）/`PlayerManagerHookVisitor` +
@@ -137,21 +138,20 @@
   2. 注入方法的泛型签名原写作 `Set<+EntityPlayerMP>`，与实际 `List` 描述符自相
      矛盾（纯元数据，不影响运行），改正为 `List`
 
-  **已 javap 核实**：`fireLivingAttackEvent` 的去重语义确为"同一
-  `(entity, source, amount)` 三元组第二次调用才发事件"（反编译准确，非 artifact）。
-  照实复现，并在 KDoc 标注其集合永不清空的缺陷
+  **已 javap 核实并有意修复**：原`fireLivingAttackEvent`永久集合会污染下一次
+  独立攻击；commit `dd1a5e9`改为线程内重入深度，使同一调用链恰好一次、下一次
+  相同攻击仍正常触发，入口/返回/异常路径均有字节码回归。
 - [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
   subscribes{}工具函数（4文件+烟雾测试），**当前7项JUnit验证通过 + 编译验证通过（2026-08-29复核）**，
   **已提交（Aegis-System-Mod commit 2e959ec，2026-07-25）**
 - [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25），
   **已提交（同 commit 2e959ec）**
 
-### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
+### 稳定化里程碑：最小可运行闭环（✅ 2026-08-30完成）
 
-> JDK 8下114项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
-> Cable运行时/同步回归，P0.3 radar热路径与编队/火控纯逻辑已闭环；UYK43
-> 主循环仍未闭环。新增业务模块前，先完成
-> `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
+> 重写commit `10a1d69`关闭P0：JDK 8下155/155测试及`assemble`全绿；Forge
+> 客户端连续两次进入同一集成世界，4个Mod/CoreMod、双端握手、Packet 96/99、
+> 保存重载正常。完整证据见`docs/00_project/07_code-quality-audit.md`。
 
 - [x] 接通唯一Mod入口：Logger/config/network/proxy/event bus/GUI路由/renderer
 - [x] 注册UYK43、UYK44和六种雷达；注册清单、唯一ID与Tile无参构造有测试保护
@@ -162,13 +162,13 @@
       三种metadata在集成世界放置并通过退出重载持久化
 - [x] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
       （commit `f9cb580`，新增11项回归）
-- [~] UYK43真实Tile切换、CD坐标、WCS/表面雷达拓扑、本机RadarSystemInfo、
-      LI真实ID/dirty队列及失效导弹UUID清理已完成；SPY-1D探测、自动分配、
-      Packet 18/19、导弹制导与GunLI仍待恢复
-- [~] 现有雷达与Tile注册及基础放置/重载happy path已完成；完整
-      放置设备→连接→探测→同步链路仍待P0.2-P0.4
+- [x] UYK43真实Tile、CD坐标、WCS/表面雷达拓扑、SPY-1D四面探测、自动分配、
+      Packet 18/19、导弹制导和失效UUID清理已完成；GunLI显式安全禁用
+- [x] 最小模式GUI、绑定容器、CD观察订阅、物理雷达右键电源、Power 69/71、
+      NBT状态、可见贴图兜底及客户端/服务端世界边界清理已完成
+- [x] 网络方向、主线程、距离、权限、GUI能力、payload/gzip/集合边界和限流完成
 
-### 阶段2：雷达与核心枢纽（主要源码已迁入，运行验收重新打开）
+### 阶段2：雷达与核心枢纽（P0运行主链完成，扩展内容继续推进）
 
 **规划变更（2026-07-25）**：`radarEntity` 与 `radar` **合并为一个块**一起写。
 原因是三方循环依赖——`ServerEntityRadarAccess` 持有 `TileUYK43_CD` 反向引用、
@@ -195,21 +195,21 @@
 - [x] `CommonVars` / `ASMConfigCore`（共同前置，291行）
 - [x] `ServerEntityRadarAccess`/`Single`/`Complex`服务端主链已稳定化：航迹号、
       可见系统、5格编队建立/分裂、中心更新、成员迁移与生命周期均有测试
-- [~] `radarEntity` client/recording已有基础实现；Complex client更新与回放待补
+- [~] `radarEntity` client/recording已有基础实现；P0全量/增量与世界清理已完成，
+      LSD播放界面仍待后续模块
 - [x] `radar` 顶层`EntityRadar`控制流与自动武器解算已按javap重写；集合、订阅、
       iterator、反向区间、二次射线和无目标计时残留已清除
-- [~] `radar` LSD及6型号Block/Tile源码已迁入；注册、renderer和回放待闭环
+- [~] `radar`六型号Block/Tile已注册并有标准贴图兜底；MQO模型与LSD回放待阶段5
 - [x] 回补了 `MissileTarget.kt` 所需的客户端雷达数据流序列化机制
-- [~] 当前radar网络消息类源码已写，PacketHandler初始化和handler安全校验待接通
+- [x] P0 radar网络消息已注册，handler方向/主线程/payload边界已接通
 - [x] 清除`EntityRadar`残留的反编译临时变量/强转/反向区间并增加业务测试
 
 ### 阶段3：其余machineI + machineO（进行中）
 
-- [~] `machineI.uyk43`外围类型与CD骨架已迁入；真实Tile切换、坐标绑定及
-      WCS/表面雷达cable链已稳定化，自动分配、LI网络同步、SPY探测、导弹制导
-      及GunLI仍待完成
-- [~] `machineI.uyk44` 8种变体源码与端口路由已迁入；依赖启动/注册闭环验收
-- [ ] `machineI_other`（UYQ21/anuyh3/cicClearBoard/electric）：稳定化里程碑后恢复
+- [x] `machineI.uyk43` P0范围完成；完整舰炮/武器内容按阶段4继续
+- [~] `machineI.uyk44` 8种已迁变体、模式切换、NBT与端口路由完成；原mod本身
+      的6项枚举占位仍属P3内容缺口
+- [ ] `machineI_other`（UYQ21/anuyh3/cicClearBoard/electric）：P1后恢复
 - [ ] `machineO`（14个子包）：在`machineI_other`后推进
 
 ### 阶段4-5：未开始
@@ -237,7 +237,8 @@
   - `Tool`(247行) / `VlsModuleCell`(20行) → 待阶段4 `weapon.vls`
   - `GunLaunchingItem`(383行) / `MissileLaunchingItemViewOfGunLI`(355行,
     **适配器模式之二**) → 待 `machineI.uyk43` + `missile` + `gui`
-- `machineI.uyk43/GunLIController`仍是受上述发射项与weapon阻塞的接缝
+- `machineI.uyk43/GunLIController`在weapon落地前已显式禁用并测试；完整实现仍受
+  上述发射项与weapon阻塞
 - cable端口D3-D6语义缺陷 **✅ 2026-08-29已修复并新增5项回归测试**；
   Tick/PortsContainer阶段与邻接核心 **✅ commit 576c156**；真实Cable Tile、
   Packet 96/99与D1也已于2026-08-29完成
@@ -302,9 +303,9 @@
 原本写去了 99_rebuild）；agent 定义里把"自检"从"声明方法相同"改为"必须重新
 跑出结果并贴证据"——这次它是声明等价而非演示等价，自检形同虚设。
 
-### 当前下一步（2026-08-29）
+### 当前下一步（2026-08-30）
 
-暂停新增`machineI_other`。启动/注册、cable运行时与`EntityRadar`重写已完成；
-下一步完成UYK43真实状态机和网络安全，达到最小可运行闭环；之后恢复`machineI_other`，
-再进入`machineO`。完整清单见`TODO.md` P0和
+P0最小可运行闭环已完成。下一步先处理`TODO.md` P1中玩家可实际触发的
+ESSM/可选武器静默失败，再恢复`machineI_other`，随后进入`machineO`。
+完整清单见`TODO.md`和
 `docs/00_project/07_code-quality-audit.md`。
