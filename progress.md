@@ -76,7 +76,7 @@
 - [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实
   类型 + CanisterType家族 + LauncherType/VLSType/RadarType修正，已编译验证
 
-### 阶段1：横切基础设施（进行中）
+### 阶段1：横切基础设施（已收尾）
 
 - [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
   ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
@@ -96,7 +96,7 @@
   | `WeaponEntityData`+`WeaponEntity` | 139 | ✅ 已补（适配器模式之三的基类+真实实体侧） |
   | `Link11Mode` | 37 | ✅ 已补 |
   | `ASMRandom` | 42 | ✅ 已补 |
-  | `WeaponRadarEntityData` | 98 | ⬜ 阻塞于 `radarEntity.server`（适配器模式之三的雷达航迹侧） |
+  | `WeaponRadarEntityData` | 98 | ✅ 已补完（随 radarEntity 模块一并完成） |
   | `Tool` | 247 | ⬜ 阻塞于 `weapon.vls.CellMissileStatus`（阶段4） |
   | `VlsModuleCell` | 20 | ⬜ 阻塞于 `weapon.vls.Module/TileVLS`（阶段4） |
   | `GunLaunchingItem` | 383 | ⬜ 阻塞于 `machineI.uyk43` + `missile` + `gui` |

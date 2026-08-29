@@ -48,7 +48,7 @@
 - `updateEntity`主循环：Link11数据链融合 + 自动目标分配的分批节流
 - Kotlin value class（MissileId/GunLIId）确认使用
 
-→ 详见 `10_machine-i-uyk43/tile-uyk43-cd-00.md`~`-03.md`, `target-pos-creator.md`
+→ 详见 `machineI/uyk43/tile-uyk43-cd-00.md`~`-03.md`, `TargetPosCreator.md`
 
 ### 3.2 Vector 模块（数学地基）
 - 惰性求值+缓存（`by lazy`）：全项目"平方比较避免开方"性能哲学的源头
@@ -56,13 +56,13 @@
 - **疑似Bug#1**：`Vec3IRange.contains` 逻辑疑似反转
 - 协程使用证据（`sequence{yield}`遍历范围）
 
-→ 详见 `01_vector/vector-modules.md`
+→ 详见 `vector/vector-modules.md`
 
 ### 3.3 Matrix 模块
 - `rotateMatrix` = 标准罗德里格旋转公式（专业级3D数学）
 - **疑似Bug#2**：`pow()` 循环边界方向错误，功能实际失效
 
-→ 详见 `02_matrix/matrix-modules.md`
+→ 详见 `matrix/matrix-modules.md`
 
 ### 3.4 Enums 模块（业务规则与状态定义）
 - 状态机"前向引用"限制的反射workaround（3处，惯用编程模式）
@@ -77,7 +77,7 @@
 - **新发现待探索系统**：`PowerCategory`电力管理（Radar/Network/WeaponMissile/
   WeaponGun/Gui五类）
 
-→ 详见 `04_enums/enums.md`（含第二批合并）, `launchable-missile-type.md`,
+→ 详见 `enums/enums.md`（含第二批合并）, `LaunchableMissileType.md`,
 `missile-type-parameter-table.md`
 
 ### 3.5 Cable 模块（全项目第二基础设施）
@@ -87,7 +87,7 @@
 - **解谜**：`doSomethingPhase` = ICableUpdateTile生命周期第三阶段（非占位符）
 - 网络同步协议：GZIP压缩+200字节分片+按需更新，专业级设计
 
-→ 详见 `05_cable/cable.md`
+→ 详见 `cable/cable.md`
 
 ### 3.6 CoreMod 模块（ASM字节码注入）
 - `EntityAttackEventVisitor`：全实体受击事件钩子（可取消判定）
@@ -97,7 +97,7 @@
   是网络性能优化的底层黑科技
 - 完成度评价：全项目少数"无占位迹象"的扎实模块之一
 
-→ 详见 `03_core-mod/core-mod-modules.md`
+→ 详见 `coreMod/core-mod-modules.md`
 
 ## 4. 项目级发现汇总（跨模块的重要结论）
 
@@ -171,8 +171,8 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 - 编队位置=全体成员质心（复用vector.average()）
 - Ally敌我识别、TargetKind按Y轴高度自动分类（善用游戏引擎特性简化实现）
 
-→ 详见 `06_radar-entity/radar-entity-modules.md`, `server-radar-entity-data.md`,
-`complex-server-radar-entity-data.md`
+→ 详见 `radarEntity/radar-entity-modules.md`, `ServerRadarEntityData.md`,
+`complex-ServerRadarEntityData.md`
 
 ### 3.8 toolStruct 模块（全项目耦合度最高的包，拦截系统的底层机制）
 - `Coefficients`：手写高斯消元法的最小二乘多项式拟合，含自动降阶容错
@@ -183,7 +183,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
   结构（交战意图/飞行物理状态/调度凭证），此前的悬案已解开
 - `GunLaunchingItem`：与MissileLaunchingItem镜像对称的火炮版实现
 
-→ 详见 `07_tool-struct/tool-struct-modules-01.md`
+→ 详见 `toolStruct/tool-struct-modules-01.md`
 
 ### 3.9 Network 模块（横切通信层，8个子包全部精读完毕）
 - `PacketHandlerASM`：66种Packet的完整注册清单，是整个mod功能面最细粒度的索引
@@ -200,7 +200,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 - `network.other`：ACTS训练沙盒证实；调试工具链；**发现2处NotImplementedError
   运行时崩溃缺口之一**（CDResult映射未完成）
 
-→ 详见 `08_network/network-modules-core.md`
+→ 详见 `network/network-modules-core.md`
 
 ### 3.10 Acts 模块（世界级战斗训练系统，9个文件全部精读完毕）
 - **技术含量最高的引擎级定制**：自定义160格空间分区索引（10×10标准区块打包）、
@@ -213,7 +213,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 - **已用字节码确认**：`stopActs`判断条件是合理设计非bug；**发现2处
   NotImplementedError崩溃缺口之二**（某火炮类型的ACTS克隆未实现）
 
-→ 详见 `09_acts/acts-module-core.md`
+→ 详见 `acts/acts-module-core.md`
 
 
 
@@ -226,7 +226,7 @@ SPY-1D定位/炮口焰方向/HitBox坐标转换)。
 Link11数据链完整实现：`RadarSystemInfo`(压缩摘要传输)、`Link11Channel`(距离
 过滤，MAX_DISTANCE)、**`BmdExtraRadarInfo`(弹道导弹防御专用扩展——预测落点+
 命中时间的跨舰共享，对应真实CEC协同交战能力)**、`ILink11Member`接口契约、
-`Link11`全局信道管理器。→ `11_datalink/datalink-modules.md`
+`Link11`全局信道管理器。→ `datalink/datalink-modules.md`
 
 ### 5.2 machineI.uyk43 模块（18/18类）
 UYK-43核心枢纽的全部8个职能变体+支撑类。关键发现：**"切换UYK43Type需要真正
@@ -235,29 +235,29 @@ UYK-43核心枢纽的全部8个职能变体+支撑类。关键发现：**"切换
 Link11非单机模式需USC-42卫星终端；**`TileUYK43_SPY1D.canSeeEntityAt`用了真实
 雷达地平线物理公式**`(√h雷达+√h目标)×常数`；`LIContainer.defaultLimit=32`
 确认WCSFull阈值；`GunLIController`完整还原"分配→绑定炮塔→开火→驱动状态机→
-同步"全流程。→ `10_machine-i-uyk43/tile-uyk43-cd-01.md`~`-03.md`
+同步"全流程。→ `machineI/uyk43/tile-uyk43-cd-01.md`~`-03.md`
 
 ### 5.3 machineI.uyk44 模块（16/16类）
 三层指挥链确认：CD/WCS→UYK44薄壳中转→真实硬件。`TileUYK44GunFCS`的火控雷达
 互斥选择(FCS2/SPQ9)；`JavaHocks.java`——Kotlin泛型表达力不足时切回Java写桥接
-代码的务实设计。→ `12_machine-i-uyk44/tile-uyk44-modules.md`
+代码的务实设计。→ `machineI/uyk44/tile-uyk44-modules.md`
 
 ### 5.4 machineI_other 模块（uyq21/anuyh3/cicClearBoard/electric，16/16类）
 **"先坐下再点一次才开界面"两段式交互设计**；UYQ21的ADS/WCS物理接线自动决定
 双模式(导弹台/炮控台)；**明确区分"真正互动设备"(UYQ21/Electric)与"纯装饰
-道具"(ANUYH3/ClearBoard)**。→ `13_machine-i-other/machine-i-other-modules.md`
+道具"(ANUYH3/ClearBoard)**。→ `machineI/other/machine-i-other-modules.md`
 
 ### 5.5 machineO 模块（52/52类，14个子包）—— 含完成度全景图
 **用户提醒"很大一部分没完成"，精读证实并精确定位**：14个子模块中7个是纯空壳
 （BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN），5个功能完整
-（FCS2/SPQ9/SPG62/NORA/USC42）。→ `14_machine-o/machine-o-modules.md`
+（FCS2/SPQ9/SPG62/NORA/USC42）。→ `machineO/machine-o-modules.md`
 
 ### 5.6 Radar 模块（35/35类）—— 与machineO对比鲜明，无空壳设备
 **`EntityRadar.updateRadar`(830行)是全项目雷达探测真正的主引擎**，解开
 checkIsSpited触发时机（周期性全量重扫）和BMD独立检测路径两大悬案；大规模
 舰队距离排序性能优化；SPY-1D用完整雷达地平线公式，普通表面雷达用简化版
 （分层建模精细度）；**LSD显示的是CD的画面（共享ServerEntityRadarAccess），
-非独立追踪**；录像持久化为独立JSON文件。→ `15_radar/`（3份文档）
+非独立追踪**；录像持久化为独立JSON文件。→ `radar/`（3份文档）
 
 ### 5.7 Weapon 模块（35/35类）—— 武器架构完整分类
 **5种武器架构对照表**：CIWS(完全自主，EntityRadar.autoWeaponRadar直接调用)
@@ -267,7 +267,7 @@ checkIsSpited触发时机（周期性全量重扫）和BMD独立检测路径两�
 精读发现`cellMissileStatus`疑似bug（被覆盖两次，预装弹药STARE状态从未生效，
 待javap验证）；**`mqiLaunchSer`确认SM-3/ESSM/SM2Block4/SRBOC/VLA连
 EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管线缺失）。
-→ `16_weapon/`（5份文档）
+→ `weapon/`（5份文档）
 
 ### 5.8 Missile 模块（entity 8/8 + 核心6类 + item 15类）
 **全项目技术含量最高的发现**：`EntitySM2.motion()`是真正的火箭推进+跨音速
@@ -278,23 +278,23 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 `checkHit`是解析几何求解的近炸引信（两条运动轨迹线最近交会点）。
 **`MissileQueItem.wait=80`确认了CD核心算法`missileAgeOffset=80tick`的具体
 实现**——横跨整个精读历程的悬案闭环。TcTM确认为长航时(108分钟)定速巡航训练
-靶弹。CSV飞行数据记录仪(专业调试基础设施)。→ `17_missile/`（3份文档）
+靶弹。CSV飞行数据记录仪(专业调试基础设施)。→ `missile/`（3份文档）
 
 ### 5.9 小模块速览（hooks/debug/recipe/particle/modelLoader/block）
 - **hooks(7/7)**：CoreMod注入点消费端。`fireLivingAttackEvent`用WeakHashMap
-  做"同帧去重"，精巧设计。→ `24_hooks/hooks-modules.md`
+  做"同帧去重"，精巧设计。→ `hooks/hooks-modules.md`
 - **debug(4/4)**：反射驱动的端口可视化+类型化打印器注册框架。**首次获得
-  确凿的日文文本证据**，强化原作者日本开发者背景判断。→ `23_debug/debug-modules.md`
-- **recipe(1/1)**：全项目唯一合成配方——电缆。→ `20_recipe/recipe-modules.md`
+  确凿的日文文本证据**，强化原作者日本开发者背景判断。→ `debug/debug-modules.md`
+- **recipe(1/1)**：全项目唯一合成配方——电缆。→ `recipe/recipe-modules.md`
 - **particle(12/12)**：`CustomParticle.spawnParticle`三层性能过滤(ACTS跳过/
-  图形设置响应/150格视距剔除)。→ `21_particle/particle-modules.md`
+  图形设置响应/150格视距剔除)。→ `particle/particle-modules.md`
 - **modelLoader(11/11)**：**重要修正**——`GroupObject`已用Display List缓存
   (按光照等级最多缓存5变体)，此前"每帧重提交顶点"的性能担忧不成立；
   `MetasequoiaObject`确认是真正的mqo文本解析器（自我纠正了"可能是OBJ解析器"
-  的错误初判）。→ `22_model-loader/model-loader-modules.md`
+  的错误初判）。→ `modelLoader/model-loader-modules.md`
 - **block(13/13)**：**电缆自身的洪水填充连通分量网络**(CableConnectionMaker，
   cable模块重要补充机制)；**"大方块"HitBox幽灵占位实现原理解密**；罗德里格
-  公式第三处应用(HitBox交互坐标转换)。→ `19_block/block-modules.md`
+  公式第三处应用(HitBox交互坐标转换)。→ `block/block-modules.md`
 
 ### 5.10 gui.newGui + gui.toastAlert（40/40类）
 **本次逆向工程第四个"超出游戏mod常规水准"的技术亮点**：`EdgeReactRenderer`
@@ -302,7 +302,7 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 裁剪、DSL声明式构建语法(`unaryPlus`运算符)、`RadioButtonController<T>`泛型
 单选组、内置可视化调试覆盖层(`drawDebug`)。`toastAlert`21个类验证了"简单GUI
 类过滤风险可控"的判断——具体Toast子类均为无逻辑数据配置类。
-→ `18_gui/new-gui-modules-core.md`, `gui_toastAlert.md`
+→ `gui/new-gui-modules-core.md`, `gui_toastAlert.md`
 
 ## 6. 精读完成状态：整个mod已100%系统性精读完成
 
@@ -314,7 +314,7 @@ EntityXXX导弹实体类都不存在**（比"占位型号"更严重的发射管�
 - `machineI.uyk44`的4个新类型(LAMPS/VLA/DataLINK4A/TomahawkMissile)——已直接
   反编译`UYK44Type.kt`确认：均未override`createTE()`，全部是复用`None`空壳
   实现的"纯枚举占位"，比SM-3等占位型号完成度更低（详见
-  `12_machine-i-uyk44/tile-uyk44-modules.md`和`99_rebuild/need-to-be-done.md`）
+  `machineI/uyk44/tile-uyk44-modules.md`和`99_rebuild/need-to-be-done.md`）
 
 **方法论经验**：核对"是否真的漏读"时，必须对照反编译源码目录的真实文件列表
 （区分真实业务类 vs 编译器生成的`$`合成类），不能仅凭"提取材料数量少于统计
@@ -346,13 +346,13 @@ docs/matrix/matrix-modules.md
 docs/coreMod/core-mod-modules.md
 docs/enums/
   enums.md                  （含第二批合并内容）
-  launchable-missile-type.md
+  LaunchableMissileType.md
   missile-type-parameter-table.md
 docs/cable/cable.md
 docs/radarEntity/
   radar-entity-modules.md
-  server-radar-entity-data.md
-  complex-server-radar-entity-data.md
+  ServerRadarEntityData.md
+  complex-ServerRadarEntityData.md
   radar-entity-recording.md
   radar-entity-debug-point.md
 docs/toolStruct/
@@ -366,7 +366,7 @@ docs/machineI/uyk43/
   tile-uyk43-cd-01.md
   tile-uyk43-cd-02.md
   tile-uyk43-cd-03.md
-  target-pos-creator.md     目标轨迹预测
+  TargetPosCreator.md     目标轨迹预测
 docs/datalink/datalink-modules.md
 docs/machineI/uyk44/tile-uyk44-modules.md
 docs/machineI/machine-i-other-modules.md

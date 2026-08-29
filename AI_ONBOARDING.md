@@ -24,7 +24,7 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 - **约定**：精读/规划/进度记录写在本目录；重写代码写进 `Aegis-System-Mod`。
   提交时两个工程各自 commit。
 
-**当前所处阶段**（截至 2026-07-25）：逆向精读已实质性完成。重写进度：
+**当前所处阶段**（截至 2026-08-29）：逆向精读已实质性完成。重写进度：
 - 阶段0 地基：✅ `vector`/`matrix`/`enums`
 - **阶段1 横切基础设施：✅ 已收尾**——`cable`/`toolStruct`（9子包）/`observer`/
   `exception`（commit 2e959ec）；`network` **A层基础设施**（`ByteBufOutputStream`/
@@ -32,14 +32,15 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部 40 个用例，全绿**（原先 5 个 `fun main()` 式烟雾
-  测试已全部迁移；它们此前躺在 `src/main` 里会被打进发布 jar）。
+  **`./gradlew test` 跑全部 62 个用例，全绿**（原先 5 个 `fun main()` 式烟雾
+  测试已全部迁移，后续又新增了 DebugPoint/ToolStructTypes 等测试；它们此前躺在 `src/main` 里会被打进发布 jar）。
 - `network` **B层的64个具体消息类未写**——已决定按约定随各自业务模块
   （li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时在
   `PacketHandlerASM.init()` 逐条取消注释注册。这是对"一个模块一次写完"
   原则的有意偏离，已在 `progress.md`/`REBUILD_PLAN.md` 标注。
-- **⬜ 阶段2（下一步）**：`radarEntity` → `radar` → `machineI.uyk43`（CD核心）。
-  阶段3-5 未开始（精读全部完成，待推进）。
+- **✅ 阶段2 已完成**：`radarEntity` + `radar` 合并块 + `machineI.uyk43` CD核心枢纽。
+  **✅ 阶段3（部分）已完成**：`machineI.uyk43` 外围终端 + 发射管理 + 渲染模型。
+  阶段3 剩余（uyk44/machineO）及阶段4-5 待推进。
 
 ---
 

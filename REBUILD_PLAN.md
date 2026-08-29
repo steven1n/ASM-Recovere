@@ -216,8 +216,9 @@
   | `CoreModTest` | 13 |
   | `NetworkSerializationTest` | 6 |
   | `ObserverTest` | 7 |
+  | `DebugPointTest` | 10 |
   | `ToolStructTypesTest` | 12 |
-  | **合计** | **52，全绿** |
+  | **合计** | **62，全绿** |
 
 - **迁移顺带修掉的实际问题**：这些测试原本在 `src/main` 里，
   会被编译进发布 jar 一起分发给玩家。移到 `src/test` 后自然排除

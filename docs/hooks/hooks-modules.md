@@ -2,7 +2,7 @@
 
 > 精读来源：EntityAttackEvent, EntityAttackEventKt, HooksKt, PlayerLoadChunkEvent,
 > PlayerLoadChunkEventKt, RegisterIconsEvent, TextureMapKt。
-> 这是03_core-mod模块（ASM字节码注入）的"消费端"——注入点触发后具体执行什么逻辑。
+> 这是coreMod模块（ASM字节码注入）的"消费端"——注入点触发后具体执行什么逻辑。
 
 ---
 
@@ -66,7 +66,7 @@ fun playerInstanceAddPlayer(chunk, player) { EVENT_BUS.post(PlayerLoadChunkEvent
 
 ## 5. hooks 模块精读 100% 完成总结
 
-**全部7个文件精读完毕。核心贡献**：让`03_core-mod`模块的字节码注入从"注入了
+**全部7个文件精读完毕。核心贡献**：让`coreMod`模块的字节码注入从"注入了
 什么"补全为"注入后具体执行什么逻辑"，形成完整闭环：
 
 ```

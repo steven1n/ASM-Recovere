@@ -193,11 +193,9 @@ ESSM等案例是同一类问题的不同层级体现。
 
 (2026-08-29，已在 Phase 4 完成时全面对接真实实体流并清除了 Placeholder 与 `@Deprecated`)
 
-### 2. `toolStruct/CustomTileEntity.kt` + `cable/WorldAccess.kt` — 依赖 `network`/`coreMod` 模块
+### 2. ~~`toolStruct/CustomTileEntity.kt` + `cable/WorldAccess.kt` — 依赖 `network`/`coreMod` 模块~~ **✅ 已回补**
 
-`sendToLoadingPlayers`扩展函数目前是空函数体（已用注释标注）。**待
-`network`模块（PacketHandlerASM等）和`coreMod`模块（ASM注入的
-`getLoadingPlayersAt`）写完后，回来**接上真正的"只通知区块观察者"逻辑。
+（2026-07-25，commit d8f356b：新增 `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经 coreMod 注入的 `PlayerManager.getLoadingPlayersAt` 拿到区块观察者后逐个发包。）
 
 ### 3. `cable/serializer/CableWireFormat.kt` — 依赖 `network` 模块
 

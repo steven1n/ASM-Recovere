@@ -119,7 +119,7 @@
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      5套烟雾测试迁移为独立`@Test`，现共52个用例，`./gradlew test` 全绿
+      5套烟雾测试迁移为独立`@Test`，现共62个用例，`./gradlew test` 全绿
 
 **`toolStruct` 缺口处理结果**（2026-07-25）
 
@@ -129,7 +129,7 @@
 
 - [x] `EntityBasicInfo` / `WeaponEntityData`+`WeaponEntity` / `Link11Mode` / `ASMRandom`
 
-**阶段2（下一步）**
+**阶段2（已完成）**
 
 - [x] `radarEntity` — 雷达追踪核心
 - [x] `radar` — `EntityRadar.updateRadar` 主引擎 与 基础雷达方块
