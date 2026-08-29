@@ -39,11 +39,14 @@
 
 ### P0.3 radar热路径重新验证
 
-- [ ] 对`EntityRadar.updateRadar/autoWeaponRadarInternal`逐段跑javap，重写而非
+- [x] 对`EntityRadar.updateRadar/autoWeaponRadarInternal`逐段跑javap，重写而非
       局部修补：修正集合包裹、订阅作用域、错误iterator、反向区间和二次射线
-- [ ] 消除`EntityRadar`中的`Any`、危险强转、标签循环和反编译临时变量
-- [ ] 测试航迹新增/更新/丢失、编队分裂、玩家同步和录像器各恰好一次
-- [ ] 测试火炮目标选择、遮挡、俯仰/方位限制及提前量边界
+- [x] 消除`EntityRadar`中的`Any`、危险强转、标签循环和反编译临时变量
+- [x] 测试航迹新增/更新/丢失、编队分裂、玩家同步和录像器各恰好一次
+- [x] 测试火炮目标选择、遮挡、俯仰/方位限制及提前量边界
+
+完成于重写工程commit `f9cb580`；新增11项radar/formation回归，JDK 8下完整
+103/103测试及`assemble`通过。真实CD驱动的游戏内探测链并入P0.4验收。
 
 ### P0.4 UYK43真实状态机
 

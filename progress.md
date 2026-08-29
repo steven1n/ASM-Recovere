@@ -148,8 +148,8 @@
 
 ### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
 
-> JDK 8下92项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
-> Cable运行时/同步回归，但radar热路径和UYK43
+> JDK 8下103项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
+> Cable运行时/同步回归，P0.3 radar热路径与编队/火控纯逻辑已闭环；UYK43
 > 主循环仍未闭环。新增业务模块前，先完成
 > `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
 
@@ -160,7 +160,8 @@
 - [x] TickEventManager双端队列/更新标记/卸载清理、PortsContainer reset/connect、
       真实Cable Block/Tile世界resolver、Packet 96/99及D1客户端恢复已完成；
       三种metadata在集成世界放置并通过退出重载持久化
-- [ ] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
+- [x] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
+      （commit `f9cb580`，新增11项回归）
 - [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
 - [~] 现有雷达与Tile注册及基础放置/重载happy path已完成；完整
       放置设备→连接→探测→同步链路仍待P0.2-P0.4
@@ -190,14 +191,15 @@
       照抄会得到立刻 break 的空壳）；发现 `posBuffClear` 的真实 bug 与
       `underCnt == 10` 死分支，详见 `docs/99_rebuild/need-to-be-done.md`
 - [x] `CommonVars` / `ASMConfigCore`（共同前置，291行）
-- [~] `ServerEntityRadarAccess`/`Single`/`Complex`源码已迁入；初始化、事件注册与
-      业务测试待稳定化
+- [x] `ServerEntityRadarAccess`/`Single`/`Complex`服务端主链已稳定化：航迹号、
+      可见系统、5格编队建立/分裂、中心更新、成员迁移与生命周期均有测试
 - [~] `radarEntity` client/recording已有基础实现；Complex client更新与回放待补
-- [~] `radar` 顶层`EntityRadar`与基础雷达方块已迁入；控制流残留使运行验收未过
+- [x] `radar` 顶层`EntityRadar`控制流与自动武器解算已按javap重写；集合、订阅、
+      iterator、反向区间、二次射线和无目标计时残留已清除
 - [~] `radar` LSD及6型号Block/Tile源码已迁入；注册、renderer和回放待闭环
 - [x] 回补了 `MissileTarget.kt` 所需的客户端雷达数据流序列化机制
 - [~] 当前radar网络消息类源码已写，PacketHandler初始化和handler安全校验待接通
-- [ ] 清除`EntityRadar`残留的反编译临时变量/强转/反向区间并增加业务测试
+- [x] 清除`EntityRadar`残留的反编译临时变量/强转/反向区间并增加业务测试
 
 ### 阶段3：其余machineI + machineO（进行中）
 
@@ -253,7 +255,7 @@
 | `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
 | `104fb24` | **`Logger`** |
 
-**当日测试：40 → 62 个用例，全绿**（后续已增至92个）。
+**当日测试：40 → 62 个用例，全绿**（后续已增至103个）。
 
 ### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 
@@ -299,7 +301,7 @@
 
 ### 当前下一步（2026-08-29）
 
-暂停新增`machineI_other`。先完成启动/注册、cable运行时、`EntityRadar`重写、
-UYK43真实状态机和网络安全，达到最小可运行闭环；之后恢复`machineI_other`，
+暂停新增`machineI_other`。启动/注册、cable运行时与`EntityRadar`重写已完成；
+下一步完成UYK43真实状态机和网络安全，达到最小可运行闭环；之后恢复`machineI_other`，
 再进入`machineO`。完整清单见`TODO.md` P0和
 `docs/00_project/07_code-quality-audit.md`。

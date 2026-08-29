@@ -34,22 +34,23 @@ JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部92个用例，全绿**（2026-08-29 JDK 8验证；新增
+  **`./gradlew test` 跑全部103个用例，全绿**（2026-08-29 JDK 8验证；新增
   Tick双端队列/三阶段屏障、物理CableNetwork邻接解析、96/99线格式与D1恢复
-  测试）。Mod入口、配置、
+  以及radar航迹/编队/火控测试）。Mod入口、配置、
   网络、事件、GUI路由、客户端renderer与8个Block注册已接通；Forge客户端已进入
   集成世界，完成UYK43/OPS20取得、放置、正常退出与重载持久化检查。
   Cable三种metadata已在集成世界完成放置、退出重载与持久化验证，Packet 96/99
-  和客户端D1全量恢复已接通；`EntityRadar`热路径和UYK43主循环仍未闭环，
+  和客户端D1全量恢复已接通；`EntityRadar`热路径、Single/Complex编队与火控
+  解算已按字节码恢复，UYK43主循环仍未闭环，
   不能把“测试全绿”解释成“整个Mod已可用”。
 - `network` B层消息类按业务模块逐步补：`radarEntity`/`radar`及当前
   `tileSync` 所需消息已落地，其余 li/gunLi/missile/link11/other 消息随对应
   模块实现并在 `PacketHandlerASM.init()` 注册。
-- **阶段2重新打开**：`radarEntity`/`radar`/`machineI.uyk43`主要类型和算法骨架
-  已迁入，但`EntityRadar`控制流、CD业务stub与集成测试未收尾。
-- **当前唯一主线是“最小可运行闭环”**：P0.1启动/注册与P0.2 cable运行时、
-  Packet 96/99、D1恢复已完成；下一步进入P0.3，按javap重写`EntityRadar`
-  热路径，之后依次是UYK43与网络安全。完成后才恢复
+- **阶段2稳定化继续**：`EntityRadar`、服务端航迹/编队和火控纯逻辑已完成
+  P0.3回归；客户端回放与CD业务stub仍未收尾。
+- **当前唯一主线是“最小可运行闭环”**：P0.1启动/注册、P0.2 cable运行时和
+  P0.3 radar热路径已完成；下一步进入P0.4 UYK43真实状态机，之后是网络安全。
+  完成后才恢复
   `machineI_other`，随后是`machineO`。
 
 详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md` P0。

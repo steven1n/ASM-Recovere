@@ -12,13 +12,13 @@
 
 2026-08-29 最新一轮使用 JDK 8 验证：
 
-- `./gradlew test`：92/92 通过；
+- `./gradlew test`：103/103 通过；
 - `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
-- 主源码201个Kotlin文件、约10905行；测试12个类、约1678行。覆盖仍集中在
-  cable/Tick纯逻辑、序列化、coreMod、observer和少量类型约束，radar/UYK43
-  业务热路径尚无对应覆盖。
+- 主源码200个Kotlin文件、约10935行；测试14个类、约1908行。覆盖已包含
+  cable/Tick、序列化、coreMod、observer、radar航迹/编队和火控纯逻辑；UYK43
+  真实状态机仍缺业务覆盖。
 
-P0.1/P0.2修复后重新验证：测试增至92项、测试类增至12个；Forge客户端
+P0.1-P0.3修复后重新验证：测试增至103项、测试类增至14个；Forge客户端
 成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
 重载后仍能按原坐标找到；早期重写误用的`tile.UYK-43/44`方块和物品注册名可显式
 迁移。Tick调度器接入后再次进入同一世界并正常卸载，无新增运行时异常。
@@ -35,7 +35,7 @@ P0.2完成后又在真实集成世界放置White/Gray/Black三种Cable，退出�
 不是可选优化，而是运行前提。现已按Logger→config→network→registry顺序接线，
 init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；集成世界回归通过。
 
-### 2.2 EntityRadar仍有反编译控制流残留
+### 2.2 EntityRadar反编译控制流残留（✅ P0.3已修复）
 
 已在重写源码确认：
 
@@ -45,7 +45,10 @@ init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；集�
 - 两处弹道搜索使用`maxTime..0`式空区间；
 - 第二次遮挡射线只更新变量，没有重新调用`rayTraceBlocks`。
 
-该文件不能以“已完成”对待，必须结合javap整体重写并建立业务测试。
+commit `f9cb580`已逐段对照javap修复上述问题，并恢复`WeaponEntityData`双适配器、
+Single/Complex编队建立与分裂、可见系统合并、编队中心更新和无目标计时。新增11项
+测试覆盖航迹生命周期、5格边界、2+2分裂、玩家/录像器单次投递、目标风险选择、
+双射线遮挡、俯仰/方位与提前量边界。真实CD驱动的游戏内探测链留在P0.4验收。
 
 ### 2.3 cable运行时闭环（✅ P0.2已完成）
 
@@ -110,8 +113,8 @@ LaunchingItem同步、导弹目标更新及
 
 1. 启动骨架与注册收敛；
 2. ~~cable运行时与D1同步~~（已完成）；
-3. EntityRadar字节码核实、重写与测试（当前）；
-4. UYK43真实状态机和导弹/火炮接缝；
+3. ~~EntityRadar字节码核实、重写与测试~~（已完成）；
+4. UYK43真实状态机和导弹/火炮接缝（当前）；
 5. 网络安全与线程模型；
 6. 游戏内最小闭环验收；
 7. 恢复`machineI_other`、`machineO`和weapon/missile扩展。

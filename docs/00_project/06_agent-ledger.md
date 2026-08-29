@@ -310,3 +310,26 @@ EntityRadar热路径、UYK43真实Tile状态机。
 拓扑搜索。
 
 **偏差**：无。用户已有的AT删除与`sounds.json`/`mcmod.info`改动未纳入代码提交。
+
+---
+
+## 2026-08-29 · 主控接手 · P0.3 radar热路径收敛
+
+**实现**：逐段对照原jar字节码重写`EntityRadar.updateRadar`与自动武器热路径，
+修复集合包裹、订阅时机、耗尽iterator、两处空拦截区间和遗漏的第二次射线；恢复
+`WeaponEntityData`真实实体/雷达航迹双适配器、原版5格编队邻接、编队建立/分裂、
+成员编队号传播、可见系统合并及真实中心更新。无目标计时恢复为方法调用。
+
+**测试**：新增`EntityRadarTest`与`FormationRadarTest`共11项，覆盖航迹新增、
+NotFound、重获、删除、编队5格边界、2+2分裂、同步/录像器单次投递、风险选择、
+双高度遮挡、俯仰/方位和提前量上界。JDK 8下完整103/103测试通过，`assemble`
+完成compile、reobf、shadow与打包。
+
+**产出**：Aegis-System-Mod commit `f9cb580`。
+
+**移交**：P0.3关闭，下一步P0.4：UYK43模式切换创建真实Tile子类，绑定真实CD
+坐标与RadarSystemInfo，再接通cable业务阶段和LI/导弹/GunLI状态机。真实设备驱动的
+游戏内探测链随P0.4一起验收。
+
+**偏差**：无。重写工程中用户已有的AT删除与`sounds.json`/`mcmod.info`改动继续
+保持原暂存/未暂存状态，未纳入本提交。

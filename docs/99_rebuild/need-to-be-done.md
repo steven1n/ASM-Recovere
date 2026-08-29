@@ -223,7 +223,8 @@ Packet 96/99及D1：先全量断开，再应用所有accept状态，最后按服
 - ✅ `AegisSystemMod`已接Logger/config/network/proxy/event/GUI初始化；
 - ✅ `TickEventManager`、真实Cable Tile世界适配器、Packet 96/99和D1均已恢复，
   三种Cable在集成世界放置并通过退出重载持久化验证；
-- `EntityRadar`仍有集合包裹、订阅作用域、错误iterator、反向区间等控制流残留；
+- ✅ `EntityRadar`集合包裹、订阅作用域、错误iterator、反向区间、二次射线及
+  编队占位逻辑已按javap恢复，并由11项radar/formation回归覆盖；
 - ✅ P0.1已删除`ModAegisSystem`占位门面，接通当前Block/Tile/renderer注册，
   并通过集成世界取得、放置、退出重载及旧ID迁移验收；
 - UYK43模式不会创建真实子类，CD/GunLI/导弹更新仍含stub；
