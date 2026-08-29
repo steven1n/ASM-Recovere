@@ -182,6 +182,7 @@
 ### 阶段3：其余machineI + machineO（进行中）
 
 - [x] `machineI.uyk43` 核心枢纽：完成了 UYK-43 的外围终端（ACTS, ADS, BMD, GunFCS, LINK, SPY1D, WCS）、CD核心处理机（拦截解算 `calcTimeToCollision`、大循环逻辑）、发射管理载荷容器与渲染模型。
+- [x] `machineI.uyk44` 发射台与火控控制器：完成了 8 种变体的 Cable 路由逻辑（`TileUYK44SurfaceRadar`, `TileUYK44GunFCS`, `TileUYK44CIWS` 等），支持动态端口接受状态调整，并建置了大量下游设备的通信 stub。
 
 ### 阶段4-5：未开始
 

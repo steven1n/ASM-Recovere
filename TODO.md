@@ -137,6 +137,7 @@
 - [x] `radar` — 其余 6 个型号 Block/Tile
 - [x] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
 - [x] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
+- [x] `machineI.uyk44` — 8种发射台与火控控制器
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
 
 **跨阶段约定/欠账**（每条都绑定在某个未来模块上，别漏）

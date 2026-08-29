@@ -128,7 +128,7 @@
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `machineI.uyk44` | ⬜ 未开始（精读已完成） | 8个完整实现+6个用户确认未完成
+| `machineI.uyk44` | ✅ 已完成（精读已完成） | 8个完整实现+6个用户确认未完成
   的"纯枚举占位"（含`TomahawkMissile`——若要开发战斧巡航导弹系统，这是起点） |
 | `machineI_other`(uyq21/anuyh3/cicClearBoard/electric) | ⬜ 未开始（精读已完成） |
   两段式坐席交互设计需要保留 |
