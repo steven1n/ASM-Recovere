@@ -128,7 +128,8 @@ reset→connect→doSomething→send流程，不是无条件每tick跑。
 （前两个：CD拦截算法、LaunchingItem统一状态机抽象）。
 
 ## 9. 待办
-- [ ] 从字节码补全 `MasterPort.$$setData` 的Kotlin语义（当前只有字节码注释可读）
+- [x] 从字节码补全 `MasterPort.$$setData` 的Kotlin语义（见第10节；重写工程的
+  客户端恢复入口仍待B层消息接入）
 - [ ] 确认 `doSomethingPhase` 在各设备的具体实现（尤其machineI/uyk43和machineO
   各类，看电力/信号具体怎么传递）
 - [ ] 探索 PortsContainer.Walker 的BFS在何处被实际调用（PowerCategory电力系统
@@ -145,6 +146,11 @@ reset→connect→doSomething→send流程，不是无条件每tick跑。
 > **⚠️ 结论提前说：重写版查出 3 处真实缺陷（D3/D4/D5）+ 1 处放大缺陷（D6）+
 > 1 处整体缺失（D1）。三处真实缺陷全部落在 `Ports.kt`，且现有测试全绿——
 > 因为测试把错误行为当成了正确行为。**
+>
+> **2026-08-29修复状态**：D3-D6已在重写工程`Ports.kt`修复，并把
+> `Connection`恢复为持有两端port的双向生命周期对象；`CableTest`从6项增至
+> 11项且全绿。D1（客户端全量清空+按坐标恢复）仍待
+> `CableConnectionDataPacketMessage`落地时一起实现。下文D3-D6保留为问题发现记录。
 
 ### 10.0 三条路径的一致性（HIGH）
 

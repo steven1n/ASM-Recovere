@@ -2,8 +2,9 @@
 
 > 本文档是给**任何接手本项目的新AI/新开发者**看的入职文档。
 > 项目：AegisSystemMod（Minecraft Forge 1.7.10 Kotlin mod）逆向工程 + 从零重写。
-> 阅读顺序建议：本文档 → `docs/00_progress.md` → `docs/99_rebuild/need-to-be-done.md`
-> → `REBUILD_PLAN.md` → 具体要动手的模块对应的精读文档。
+> 阅读顺序建议：本文档 → `docs/00_project/07_code-quality-audit.md`
+> → `TODO.md` P0 → `docs/00_progress.md` →
+> `docs/99_rebuild/need-to-be-done.md` → `REBUILD_PLAN.md` → 具体要动手的模块文档。
 
 ---
 
@@ -24,23 +25,28 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 - **约定**：精读/规划/进度记录写在本目录；重写代码写进 `Aegis-System-Mod`。
   提交时两个工程各自 commit。
 
-**当前所处阶段**（截至 2026-08-29）：逆向精读已实质性完成。重写进度：
+**当前所处阶段**（截至 2026-08-29）：逆向精读已实质性完成。重写工程已通过
+JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内运行闭环：
 - 阶段0 地基：✅ `vector`/`matrix`/`enums`
-- **阶段1 横切基础设施：✅ 已收尾**——`cable`/`toolStruct`（9子包）/`observer`/
+- **阶段1 横切基础设施：主要纯逻辑骨架已迁入**——`cable`/`toolStruct`（9子包）/`observer`/
   `exception`（commit 2e959ec）；`network` **A层基础设施**（`ByteBufOutputStream`/
   `NetworkSerialization`/`PacketHandlerASM`+`PacketId`表/`TileEntityMessage`
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部 62 个用例，全绿**（原先 5 个 `fun main()` 式烟雾
-  测试已全部迁移，后续又新增了 DebugPoint/ToolStructTypes 等测试；它们此前躺在 `src/main` 里会被打进发布 jar）。
-- `network` **B层的64个具体消息类未写**——已决定按约定随各自业务模块
-  （li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时在
-  `PacketHandlerASM.init()` 逐条取消注释注册。这是对"一个模块一次写完"
-  原则的有意偏离，已在 `progress.md`/`REBUILD_PLAN.md` 标注。
-- **✅ 阶段2 已完成**：`radarEntity` + `radar` 合并块 + `machineI.uyk43` CD核心枢纽。
-  **✅ 阶段3（部分）已完成**：`machineI.uyk43` 外围终端 + 发射管理 + 渲染模型。
-  阶段3 剩余（uyk44/machineO）及阶段4-5 待推进。
+  **`./gradlew test` 跑全部 70 个用例，全绿**（2026-08-29 强制重编译验证；
+  含新增的 UYK44 3 项和 cable 端口生命周期回归 5 项）。但这些测试没有覆盖
+  Mod启动、设备注册、cable tick、`EntityRadar`热路径或UYK43主循环，不能把
+  “测试全绿”解释成“游戏内可用”。
+- `network` B层消息类按业务模块逐步补：`radarEntity`/`radar`及当前
+  `tileSync` 所需消息已落地，其余 li/gunLi/missile/link11/other 消息随对应
+  模块实现并在 `PacketHandlerASM.init()` 注册。
+- **阶段2重新打开**：`radarEntity`/`radar`/`machineI.uyk43`主要类型和算法骨架
+  已迁入，但启动接线、`EntityRadar`控制流、CD业务stub与集成测试未收尾。
+- **当前唯一主线是“最小可运行闭环”**：先修启动/注册、cable运行时、radar、
+  UYK43与网络安全；完成后才恢复`machineI_other`，随后是`machineO`。
+
+详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md` P0。
 
 ---
 
@@ -59,8 +65,10 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   动态访问，`tasks.named("reobf")`按名字查找，不能用`project.minecraft.xxx`
   这种静态语法（会导致`Unresolved reference`编译错误）。当前
   `build.gradle.kts`已经改对，验证过`BUILD SUCCESSFUL`。
-- JDK：Zulu 8（`azul-1.8.0_492-1`），已在`gradle.properties`
-  （`org.gradle.java.home`）+ IDE的Project SDK/Gradle JVM三处对齐
+- JDK：**构建必须使用 JDK 8**。仓库不再把本机绝对路径写进
+  `gradle.properties`；终端需设置 `JAVA_HOME`，IDE的Project SDK/Gradle JVM
+  也需指向 Zulu 8。JDK 25 会让 Kotlin 1.7.0 编译器在强制重编译时因无法解析
+  `25.0.x` 版本号而失败。
 
 ### 1.2 反混淆与逆向工程方法论
 - 全项目17000+处`invokedynamic`调用点混淆已100%还原（`deobf_callsite.py`）
@@ -134,7 +142,7 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
 `EntityMissile.postUpdate`飞离发射舰500格后触发）两种场景通用这个状态。
 
 ### 1.9 machineO设备完成度（14个子模块，用户提醒后精读证实）
-7个纯空壳（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN，无cable端口
+9个纯空壳（BMD/BMDL/BMDR/FCS2_31/NOLQ2/NORQ1/ORQ1/STR/TACAN，无cable端口
 无业务逻辑），5个功能完整（FCS2/SPQ9/SPG62/NORA/USC42）。
 
 ### 1.10 machineI.uyk44的"纯枚举占位"（用户实测确认，比占位型号更早期）
@@ -191,9 +199,8 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
 | 11 | `coreMod`三个注入型`MethodVisitor`未覆写`visitMaxs`，注入正确性依赖宿主方法栈深 | **重写已修正**（烟雾测试复现了原始`VerifyError`），详见`need-to-be-done.md`第4.2节 |
 
 ### 3.2 重写代码的"欠账清单"（依赖顺序导致的暂时占位，必须按顺序补上）
-1. `toolStruct/launchingitem/MissileTarget.kt`——`MissileTargetEntityServer`/
-   `MissileTargetEntityClient`是`@Deprecated`占位类，等`radarEntity`模块
-   写完后要补上真实的`ServerRadarEntityData`/`ClientRadarEntityData`引用
+1. ~~`toolStruct/launchingitem/MissileTarget.kt`占位~~ —— **✅ 已随
+   `radarEntity`回补真实服务端/客户端航迹类型**
 2. ~~`tileentity/CustomTileEntity.kt`的`sendToLoadingPlayers`空函数体~~
    **✅已回补**（2026-07-25，commit d8f356b）：`coreMod`落地后新增
    `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经注入的
@@ -204,9 +211,11 @@ LIId, WeaponType>`是泛型GUI基类，导弹界面和火炮界面只写了一�
    一并落地），现在缺的只是`cable`的`CableConnectionDataPacketMessage`
    （B层消息类，PacketId=96），随相关业务模块补
 4. `network/TileEntityMessage.kt`——`ActsWorldResolver`是接口seam，默认实现
-   把所有世界都当作非ACTS世界（正常路径可用）。等`acts`+`machineI.uyk43`
-   写完后安装真实resolver（`ActsWorldResolver.installed = ...`），打通
+   把所有世界都当作非ACTS世界（正常路径可用）。等`acts`模块落地后安装
+   真实resolver（`ActsWorldResolver.installed = ...`），打通
    "世界套世界"训练沙盒寻址
+5. `GunLIController`及`GunLaunchingItem`/`MissileLaunchingItemViewOfGunLI`
+   仍受阶段4 weapon/missile与阶段5 gui阻塞，当前只是明确标注的接缝
 
 ### 3.3 需要你（AI）主动核实的风险点
 - `mil.usn.asm.tileentity.CustomTileEntity`真实继承了Forge的`TileEntity`
@@ -345,7 +354,8 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
    `src/test/kotlin/mil/usn/asm/<模块>/<模块>Test.kt`，用 JUnit 5 +
    `kotlin.test`，方法名用中文反引号写清验证意图。
    已有 `CableTest`/`CableWireFormatTest`/`CoreModTest`/
-   `NetworkSerializationTest`/`ObserverTest` 五套可参照（共40用例）。
+   `NetworkSerializationTest`/`ObserverTest`/`DebugPointTest`/
+   `ToolStructTypesTest`/`UYK44Test` 八套可参照（共70用例）。
    **不要再往 `src/main` 里写 `fun main()` 式的验证脚本**——2026-07-25 之前
    是那个模式，但那样写的测试会被编译进发布 jar 分发出去，已全部迁走。
    `CoreModTest` 值得特别参照：字节码这类"编译期查不出、运行期才炸"的东西，
@@ -379,11 +389,13 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 
 ### 7.1 必须提供给新AI的文档（按阅读优先级）
 1. **本文档**（`AI_ONBOARDING.md`）
-2. `docs/00_progress.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
-3. `docs/99_rebuild/need-to-be-done.md`——mod内容缺什么的权威清单+欠账清单
-4. `REBUILD_PLAN.md`（本次同步生成）——重写阶段/模块/优先级规划
-5. `progress.md`（根目录）——精读+重写进度打勾清单
-6. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
+2. `docs/00_project/07_code-quality-audit.md`——当前运行风险、验收闭环和DoD
+3. `TODO.md` P0——稳定化的可执行任务清单
+4. `docs/00_progress.md`——全局导航索引，含全部技术亮点+bug清单+文档索引
+5. `docs/99_rebuild/need-to-be-done.md`——mod内容缺什么的权威清单+欠账清单
+6. `REBUILD_PLAN.md`——重写阶段/模块/优先级规划
+7. `progress.md`（根目录）——精读+重写进度打勾清单
+8. 具体要继续动手的模块对应的精读文档（比如要写`radarEntity`就看
    `docs/radarEntity/`下的全部文件）
 
 

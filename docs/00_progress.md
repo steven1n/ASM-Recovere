@@ -422,11 +422,15 @@ gui.radarGui/gui本体均已补齐）。工作重心已经从"精读"转入"重�
 **重写代码写在另一个工程** `~/IdeaProjects/Aegis-System-Mod`（gradle 工程），
 本目录只存反编译资料 + 精读文档 + 上述进度规划。
 
-**截至 2026-07-25 的重写进度快照**（权威版见 `progress.md`）：
-- 阶段0 地基：✅ vector / matrix / enums
-- 阶段1 横切基础设施：✅ cable / toolStruct / observer / exception；
-  ⬜ **network（下一步）** / coreMod
-- 阶段2-5：未开始（精读全部完成，待按 REBUILD_PLAN 推进）
+**截至 2026-08-29 的重写进度快照**（权威版见 `progress.md`）：
+- 阶段0地基纯逻辑：✅；阶段1基础设施源码已迁入，运行接线🟡
+- 阶段2 radarEntity/radar/UYK43主要源码已迁入，但质量审计后重新打开
+- 当前主线：启动/注册、cable tick与D1、EntityRadar、UYK43、网络安全组成的
+  “最小可运行闭环”；`machineI_other`在此之后恢复
+- 阶段4-5：weapon/missile与完整表现层待推进
+- JDK 8强制重编译下70个JUnit用例和assemble全绿，但尚无游戏内集成覆盖
+
+代码质量审计与完成定义见`docs/00_project/07_code-quality-audit.md`。
 
 遗留的两个"已读但矛盾未解"问题（非未读）：`TileMk158VLS`为何 64 格、
 `HarpoonMissile`为何实测不可用——详见第 4 节及 `99_rebuild/need-to-be-done.md`。

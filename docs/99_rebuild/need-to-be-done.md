@@ -115,28 +115,22 @@ ESSM等案例是同一类问题的不同层级体现。
 `CoreModSmokeTest` 用 `maxStack=1` 的极简实体和 `maxStack=0` 的极简
 `registerIcons` 复现了原始 `VerifyError`，修正后 22 项全通过。
 
-## 5. 关于"精读覆盖率"的诚实说明（与本清单性质不同，另案处理）
+## 5. 精读覆盖率状态
 
-在讨论"mod内容缺什么"的过程中，也发现了我们自己精读工作本身存在的覆盖率
-问题（与上面"mod本身未完成"是两回事）：
-- `enums`模块：33个真实源文件，只精读约30个，缺口待补（如`NoneOrMissileType`
-  等此前文档里提到过但未真正读的类）
-- `vector`模块：8个真实源文件，只精读7个，缺口未知具体是哪个文件
-- `gui`模块：89个真实顶层类（排除Kotlin编译器生成的`$`合成类后），已精读
-  40个(newGui19+toastAlert21)，**仍有约49个未精读**，包括`UYK43GUI`/
-  `UYK44GUI`/`UYQ21*`系列等重要的实际操作界面
-
-**这部分不算"mod未完成"，是我们精读任务本身还没做完**，记录在
-`docs/00_progress.md`的"尚未系统精读"清单里，与本文档的"mod内容缺失清单"
-分开管理，避免混淆两种不同性质的"缺口"。
+此前记录的 `enums`/`vector`/`gui` 覆盖缺口均已通过真实文件清单复核并补齐；
+逆向精读阶段现已实质性完成。剩余的是 Mk158 64格、Harpoon不可用等
+“已读但证据互相矛盾”的问题，不是漏读。权威清单见根目录`progress.md`。
 
 ## 6. 重写时的优先级建议
 
 如果按"游戏可玩性"排优先级，建议：
-1. **先修复已知bug**（第4节，成本低、风险低）
-2. **优先补全SM-3(反导)/ESSM(点防御)**——因为它们是"防御能力"的关键缺口，
+1. **先完成重写工程的最小可运行闭环**：Mod启动/注册、cable tick、
+   `EntityRadar`、UYK43真实状态机和网络安全；详见
+   `docs/00_project/07_code-quality-audit.md`
+2. **再修复已知原mod bug**（第4节）
+3. **优先补全SM-3(反导)/ESSM(点防御)**——因为它们是"防御能力"的关键缺口，
    直接影响拦截系统能不能应对不同类型的威胁
-3. TomahawkMissile/VLA/DataLINK4A/machineO的9个空壳设备——这些是"锦上添花"
+4. TomahawkMissile/VLA/DataLINK4A/machineO的9个空壳设备——这些是"锦上添花"
    性质的内容扩展，可以按开发精力灵活安排，不是核心可玩性的阻塞项
 
 ---
@@ -191,7 +185,8 @@ ESSM等案例是同一类问题的不同层级体现。
 
 ### 1. ~~`toolStruct/MissileTarget.kt` — 依赖 `radarEntity` 模块~~ **✅ 已回补**
 
-(2026-08-29，已在 Phase 4 完成时全面对接真实实体流并清除了 Placeholder 与 `@Deprecated`)
+(2026-08-29状态核对：已随`radarEntity`/`radar`阶段全面对接真实实体流并
+清除了Placeholder与`@Deprecated`。)
 
 ### 2. ~~`toolStruct/CustomTileEntity.kt` + `cable/WorldAccess.kt` — 依赖 `network`/`coreMod` 模块~~ **✅ 已回补**
 
@@ -211,3 +206,23 @@ Packet发送/接收。
 ### 5. `machineI.uyk43/GunLIController.kt` — 依赖 `toolStruct.launchingitem` 和 `weapon` 模块
 
 由于 `GunLIController` 深度依赖尚未实现的 `GunLaunchingItem`，并且涉及舰炮射击控制逻辑，目前仅用空壳类占位。**待相关武器模块与弹药结构实现后，回来**补全其 `update`, `requestShare`, `serverTick` 等核心更新方法。
+
+### 6. `cable` 客户端连接恢复路径 — 依赖B层消息
+
+2026-08-29已修复D3-D6：双向断连、`accept=false`自动释放、`tryConnectTo`
+返回语义及`isValid`端点校验。仍缺原版`MasterPort.$$setData`对应的客户端
+全量恢复入口与`PortsContainer.doResetPhase/doIo`；应与
+`CableConnectionDataPacketMessage`一起落地，不能复用服务端拓扑搜索路径。
+
+### 7. 运行闭环稳定化 — 阻塞新增业务模块
+
+2026-08-29审计确认以下问题必须先处理：
+
+- `AegisSystemMod`未接Logger/config/network/proxy/event/GUI初始化；
+- `TickEventManager`为空，`PortsContainer`缺reset/connect生产阶段；
+- `EntityRadar`仍有集合包裹、订阅作用域、错误iterator、反向区间等控制流残留；
+- Block/Tile/renderer注册不完整，`ModAegisSystem`占位门面仍被生产代码引用；
+- UYK43模式不会创建真实子类，CD/GunLI/导弹更新仍含stub；
+- 服务端handler缺方向、距离、权限、payload边界和线程校验。
+
+这些项目已进入根目录`TODO.md` P0；完成前不推进`machineI_other`。

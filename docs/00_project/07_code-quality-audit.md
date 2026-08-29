@@ -1,0 +1,100 @@
+# 2026-08-29 重写工程代码质量审计
+
+> 审计对象：`~/IdeaProjects/Aegis-System-Mod` 当前工作树。
+> 本文是审计证据与验收基线；任务优先级以根目录 `TODO.md` 为准，阶段状态以
+> `progress.md` 为准。
+
+## 1. 结论
+
+当前工程是**可编译、可打包、基础组件已有测试保护，但尚未形成游戏内运行闭环**
+的重写中间态。此前文档中的“radar/UYK43 已完成”应理解为“主要类型与算法骨架
+已经迁入”，不能理解为“注册、生命周期、网络、持久化和玩家操作全部可用”。
+
+2026-08-29 使用 JDK 8 验证：
+
+- `./gradlew test --rerun-tasks`：70/70 通过；
+- `./gradlew assemble --rerun-tasks`：compile、reobf、shadow、assemble 通过；
+- 主源码 195 个 Kotlin 文件、约 9927 行；测试仅 8 个类，覆盖明显集中在
+  cable纯逻辑、序列化、coreMod、observer和少量类型约束。
+
+## 2. 阻断级发现
+
+### 2.1 Mod启动链未接通
+
+`AegisSystemMod.preInit/init`尚未调用Logger、配置、PacketHandler、proxy初始化，
+也没有注册TickEventManager、配置事件、ServerEntityRadarAccess事件或GUI handler。
+`ServerEntityRadarAccess`构造时会读取`ASMConfigCore.rsUptime`，因此正确初始化顺序
+不是可选优化，而是运行前提。
+
+### 2.2 EntityRadar仍有反编译控制流残留
+
+已在重写源码确认：
+
+- `listOf(ERA.entityList)`把整个collection包成单个元素，后续强转航迹对象；
+- 事件订阅在`finally`中创建后立即取消，无法收集本轮变更；
+- 玩家与录像器循环错误检查已经耗尽的`iterEntries`；
+- 两处弹道搜索使用`maxTime..0`式空区间；
+- 第二次遮挡射线只更新变量，没有重新调用`rayTraceBlocks`。
+
+该文件不能以“已完成”对待，必须结合javap整体重写并建立业务测试。
+
+### 2.3 cable没有运行时驱动
+
+`TickEventManager`四个方法均为空；`PortsContainer`缺原版reset/connect/IO阶段；
+PacketId 96/99及客户端全量恢复路径D1尚未实现。端口D3-D6已修复并有11项测试，
+但目前没有生产调度器真正驱动它们。
+
+### 2.4 注册、类型切换和GUI未闭环
+
+当前只注册UYK43/UYK44两个Block及部分Tile，已迁入的六种雷达没有进入注册表；
+源码同时存在`AegisSystemMod`和占位`ModAegisSystem`，方块仍引用后者的null creative
+tab。`BlockUYK43`始终创建`TileUYK43(None)`，改变mode不会替换成CD/WCS等真实子类。
+
+### 2.5 UYK43 CD仍含业务stub
+
+CD的cable三阶段、自动WCS分配、LaunchingItem同步、导弹目标更新及
+`GunLIController`均未完成；死亡导弹路径加入随机UUID且未从`listMissiles`删除。
+本地雷达融合还加入了空`RadarSystemInfo`，不是本机真实配置。
+
+## 3. 高风险但非首个阻断项
+
+- 服务端网络handler缺玩家距离/权限/GUI会话校验，部分枚举解码无边界保护；
+- handler直接修改world/tile，需核实并统一切回Minecraft主线程；
+- `ServerEntityRadarAccess`的弱引用列表被后台线程和事件线程共同修改，未同步；
+- `TileLSD.erAccess`会在没有CD时反复创建新的ServerEntityRadarAccess；录像回放仍为空；
+- ForgeGradle依赖使用动态版本`1.0.+`且`isChanging=true`，构建不可完全复现；
+- 发布版本仍为`0.0`，`mcmod.info`仍含TODO，没有lint、覆盖率或游戏集成门槛。
+
+## 4. 当前里程碑：最小可运行闭环
+
+在继续`machineI_other`前，必须完成以下可观察结果：
+
+1. Forge客户端能启动并进入集成世界，无未初始化字段或类加载异常；
+2. 创意栏可取得UYK43、UYK44及至少一部雷达；
+3. 放置后能生成所选真实Tile类型，NBT重载后类型与状态不丢；
+4. cable建立、断开和客户端同步工作；
+5. 一部雷达能新增、更新、丢失一个测试实体航迹；
+6. 航迹更新能恰好一次发给观察玩家并写入录像器；
+7. 退出世界再进入不会残留事件订阅或跨世界状态。
+
+## 5. 模块完成定义（Definition of Done）
+
+以后只有同时满足以下条件，模块才能标记为“完成”：
+
+- 原模块文件/类型清单已对齐，业务路径不存在未登记stub；
+- Block/Item/Tile/Entity/Renderer及事件入口已注册；
+- tick、网络、NBT和失效/卸载生命周期已接通；
+- 客户端输入有方向、权限、距离、边界与线程校验；
+- 纯逻辑测试覆盖核心状态机，至少有一条游戏内happy path验收；
+- JDK 8下`test`和`assemble`同时通过；
+- 当前状态与遗留欠账同步写入`progress.md`和`TODO.md`。
+
+## 6. 推荐执行顺序
+
+1. 启动骨架与注册收敛；
+2. cable运行时与D1同步；
+3. EntityRadar字节码核实、重写与测试；
+4. UYK43真实状态机和导弹/火炮接缝；
+5. 网络安全与线程模型；
+6. 游戏内最小闭环验收；
+7. 恢复`machineI_other`、`machineO`和weapon/missile扩展。

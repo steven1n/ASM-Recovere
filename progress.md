@@ -76,15 +76,16 @@
 - [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实
   类型 + CanisterType家族 + LauncherType/VLSType/RadarType修正，已编译验证
 
-### 阶段1：横切基础设施（已收尾）
+### 阶段1：横切基础设施（源码骨架已迁入，运行时闭环进行中）
 
 - [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
   ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
   Connection，InfinitySlavePorts，PortsContainer+Walker
-  —— **17项逻辑验证通过**
+  —— **11项 JUnit 验证通过**；2026-08-29 按 javap 结论修复双向断连、
+  `accept=false`自动断连、`tryConnectTo`返回语义和`isValid`端点校验
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
-  —— **23项逻辑验证通过**（真实网络发送依赖`network`模块，已留占位）
+  —— **8项 JUnit 验证通过**（真实网络发送依赖`network`模块，已留占位）
 - [~] `toolStruct` — **⚠️ 此前误标为"全部子部分编写完成"，2026-07-25 写 `radarEntity`
   时发现缺 10 个类**（原 56 个真实顶层文件里）。**已逐个核对依赖后重新分类**——
   其中多数不是"忘了写"，而是**真的被后续阶段的模块阻塞**，只是这个阻塞从未
@@ -103,8 +104,8 @@
   | `MissileLaunchingItemViewOfGunLI` | 355 | ⬜ 阻塞于同上（适配器模式之二） |
 
   **结论修正**：真正"能写却漏写"的是前 4 项 285 行，已补完并通过 12 项测试。
-  余下 5 项 1103 行是跨阶段依赖，性质与 network B 层相同，**已转记为跨阶段欠账**
-  （见下方第三节），不再算作"阶段1 未收尾"。
+  当时余下 5 项 1103 行转记为跨阶段欠账；其中 `WeaponRadarEntityData` 后来已随
+  radarEntity 完成，当前还剩 4 项 1005 行（见下方第三节），不再算作"阶段1 未收尾"。
 
   **但教训不变**：模块被标为完成时，这些阻塞项一条都没被记下来。
   `AI_ONBOARDING.md` 6.2.1 已补上机械的文件级 diff 复核方法——
@@ -116,9 +117,8 @@
   （SimpleNetworkWrapper 封装 + 4 个发送方法 + `PacketId` 完整保留 66 个
   discriminator/Side 分配表作为功能地图）、`TileEntityMessage` 基类（pos/actsPos
   框架 + ACTS 世界套世界寻址，用 `ActsWorldResolver` 接口 seam 占位）。
-  6 项序列化烟雾测试 ALL PASS。**B 层 64 个具体消息类未写**——按约定随各自
-  业务模块（li/gunLi/missile/radar/tileSync/link11/other）重写时再补，届时
-  在 `PacketHandlerASM.init()` 逐条取消注释注册。
+  6 项序列化测试 ALL PASS。B层消息按业务模块逐步补；radar域和当前tileSync
+  所需消息已落地，其余随 li/gunLi/missile/link11/other 模块补齐并注册。
 - [x] `coreMod` + `hooks` — ASM 字节码注入（8文件）+ 事件消费端（7文件）。
   4 个 Visitor：`EntityAttackEventVisitor`（所有实体受击可取消钩子）/
   `TextureMapHookVisitor`（图标补注册）/`PlayerManagerHookVisitor` +
@@ -140,12 +140,24 @@
   `(entity, source, amount)` 三元组第二次调用才发事件"（反编译准确，非 artifact）。
   照实复现，并在 KDoc 标注其集合永不清空的缺陷
 - [x] `observer` — Observer/Observable接口 + Subject（属性委托+并发安全广播）+
-  subscribes{}工具函数（4文件+烟雾测试），**8项逻辑验证通过 + 编译验证通过（2026-07-25）**，
+  subscribes{}工具函数（4文件+烟雾测试），**当前7项JUnit验证通过 + 编译验证通过（2026-08-29复核）**，
   **已提交（Aegis-System-Mod commit 2e959ec，2026-07-25）**
 - [x] `exception` — PowerCantChangeException（1个类），编译验证通过（2026-07-25），
   **已提交（同 commit 2e959ec）**
 
-### 阶段2：雷达与核心枢纽（已完成）
+### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
+
+> JDK 8下70项测试与完整assemble均通过，但审计确认现有测试没有进入Mod启动、
+> cable tick、radar热路径和UYK43主循环。新增业务模块前，先完成
+> `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
+
+- [ ] 接通唯一Mod入口：Logger/config/network/proxy/event bus/GUI/renderer
+- [ ] 实现TickEventManager、PortsContainer reset/connect及cable D1客户端恢复
+- [ ] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
+- [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
+- [ ] 注册现有雷达与Tile，并完成Forge客户端集成世界happy path
+
+### 阶段2：雷达与核心枢纽（主要源码已迁入，运行验收重新打开）
 
 **规划变更（2026-07-25）**：`radarEntity` 与 `radar` **合并为一个块**一起写。
 原因是三方循环依赖——`ServerEntityRadarAccess` 持有 `TileUYK43_CD` 反向引用、
@@ -170,19 +182,22 @@
       照抄会得到立刻 break 的空壳）；发现 `posBuffClear` 的真实 bug 与
       `underCnt == 10` 死分支，详见 `docs/99_rebuild/need-to-be-done.md`
 - [x] `CommonVars` / `ASMConfigCore`（共同前置，291行）
-- [x] `ServerEntityRadarAccess`(324) / `Single`(395) / `Complex`(928，编队聚类图论) - 抢救了 checkIsSpited 和 checkCanInComplex
-- [x] `radarEntity` client(680) / recording(912) - 提供基础实现确保通过编译
-- [x] `radar` 顶层 `EntityRadar`(829主引擎) 与基础雷达方块
-- [x] `radar` 的 `lsd`(1330) 显示系统
-- [x] `radar` 其余 6 个型号 Block/Tile (OPS-20, OPS-24B, OPS-28, SPY-1D V5, SPY-1D V6, SPS-49)
+- [~] `ServerEntityRadarAccess`/`Single`/`Complex`源码已迁入；初始化、事件注册与
+      业务测试待稳定化
+- [~] `radarEntity` client/recording已有基础实现；Complex client更新与回放待补
+- [~] `radar` 顶层`EntityRadar`与基础雷达方块已迁入；控制流残留使运行验收未过
+- [~] `radar` LSD及6型号Block/Tile源码已迁入；注册、renderer和回放待闭环
 - [x] 回补了 `MissileTarget.kt` 所需的客户端雷达数据流序列化机制
-- [x] 完成了所有 `radarEntity/radar` 名下的 network B 层消息类的编写与同步逻辑下发
-- [x] 杜绝反编译混淆变量，全面使用原生 Kotlin 重写并跑通所有 62 个测试
+- [~] 当前radar网络消息类源码已写，PacketHandler初始化和handler安全校验待接通
+- [ ] 清除`EntityRadar`残留的反编译临时变量/强转/反向区间并增加业务测试
 
 ### 阶段3：其余machineI + machineO（进行中）
 
-- [x] `machineI.uyk43` 核心枢纽：完成了 UYK-43 的外围终端（ACTS, ADS, BMD, GunFCS, LINK, SPY1D, WCS）、CD核心处理机（拦截解算 `calcTimeToCollision`、大循环逻辑）、发射管理载荷容器与渲染模型。
-- [x] `machineI.uyk44` 发射台与火控控制器：完成了 8 种变体的 Cable 路由逻辑（`TileUYK44SurfaceRadar`, `TileUYK44GunFCS`, `TileUYK44CIWS` 等），支持动态端口接受状态调整，并建置了大量下游设备的通信 stub。
+- [~] `machineI.uyk43`外围类型与CD骨架已迁入；真实Tile切换、cable阶段、
+      自动分配、LI/导弹更新及GunLI仍待稳定化
+- [~] `machineI.uyk44` 8种变体源码与端口路由已迁入；依赖启动/注册闭环验收
+- [ ] `machineI_other`（UYQ21/anuyh3/cicClearBoard/electric）：稳定化里程碑后恢复
+- [ ] `machineO`（14个子包）：在`machineI_other`后推进
 
 ### 阶段4-5：未开始
 
@@ -196,8 +211,7 @@
 
 ## 三、已知技术债/欠账（详见`docs/99_rebuild/need-to-be-done.md`）
 
-- `toolStruct/launchingitem/MissileTarget.kt`的`MissileTargetEntityServer`/
-  `MissileTargetEntityClient`占位，待`radarEntity`模块重写后补
+- ~~`toolStruct/launchingitem/MissileTarget.kt`占位~~ **✅已随 radarEntity 回补**
 - ~~`CustomTileEntity.sendToLoadingPlayers`空函数体~~ **✅已回补**
   （2026-07-25，commit d8f356b）：新增
   `PacketHandlerASM.sendPacketPlayersLoadingTheBlock`，经 coreMod 注入的
@@ -205,18 +219,21 @@
 - `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`未接入真实网络层
   ——**发送基础设施已齐备**，现在缺的是 B 层消息类
   `CableConnectionDataPacketMessage`（PacketId=96），随相关业务模块补
-- `network/TileEntityMessage.kt`的`ActsWorldResolver`接口 seam，待`acts`+
-  `machineI.uyk43`写完后安装真实 resolver
-- **`toolStruct` 的 5 个跨阶段阻塞类**（2026-07-25 补缺口时确认）：
-  - `WeaponRadarEntityData`(98行) → 待 `radarEntity.server`，与已写好的
-    `WeaponEntity` 合起来才构成完整的**适配器模式之三**
+- `network/TileEntityMessage.kt`的`ActsWorldResolver`接口 seam，待`acts`落地后
+  安装真实 resolver
+- **`toolStruct` 的 4 个跨阶段阻塞类**：
   - `Tool`(247行) / `VlsModuleCell`(20行) → 待阶段4 `weapon.vls`
   - `GunLaunchingItem`(383行) / `MissileLaunchingItemViewOfGunLI`(355行,
     **适配器模式之二**) → 待 `machineI.uyk43` + `missile` + `gui`
+- `machineI.uyk43/GunLIController`仍是受上述发射项与weapon阻塞的接缝
+- cable端口D3-D6语义缺陷 **✅ 2026-08-29已修复并新增5项回归测试**；
+  客户端连接全量恢复路径（D1）仍待B层消息接入时补
 
 ---
 
-## 四、今日（2026-07-25）进度小结与下一步
+## 四、2026-07-25 历史进度快照
+
+> 本节保留当日调查记录，不再代表当前下一步；当前阶段以第二节为准。
 
 ### 本日完成
 
@@ -228,7 +245,7 @@
 | `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
 | `104fb24` | **`Logger`** |
 
-**测试：40 → 62 个用例，全绿**（`./gradlew test`）。
+**当日测试：40 → 62 个用例，全绿**（后续已增至70个）。
 
 ### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 
@@ -272,16 +289,9 @@
 原本写去了 99_rebuild）；agent 定义里把"自检"从"声明方法相同"改为"必须重新
 跑出结果并贴证据"——这次它是声明等价而非演示等价，自检形同虚设。
 
-### 下一步
+### 当前下一步（2026-08-29）
 
-继续 **`radarEntity` + `radar` 合并块**，按依赖顺序：
-
-1. `CommonVars` / `ASMConfigCore`（291行，两模块共同前置）
-2. `ServerEntityRadarAccess`(324) + `Single`(395) + `Complex`(928) ——
-   这三个必须一起落地，`ServerRadarEntityData` 是 sealed 且事件总线里有
-   `is Single`/`is Complex` 分支
-3. `radarEntity` client / recording
-4. `radar` 顶层 `EntityRadar`(829) + `lsd`(1330) + 6型号 Block/Tile
-
-**跨模块提醒**：从阶段2开始，每个业务模块要顺带把自己名下的 network B 层消息类
-一起写掉（在 `PacketHandlerASM.init()` 逐条取消注释注册），这是阶段1定下的约定。
+暂停新增`machineI_other`。先完成启动/注册、cable运行时、`EntityRadar`重写、
+UYK43真实状态机和网络安全，达到最小可运行闭环；之后恢复`machineI_other`，
+再进入`machineO`。完整清单见`TODO.md` P0和
+`docs/00_project/07_code-quality-audit.md`。

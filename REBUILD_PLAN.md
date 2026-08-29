@@ -12,8 +12,8 @@
    这是贯穿整个重写阶段的硬性规则，不因为"依赖的模块还没写"而跳过任何
    属于当前模块范围内的部分；真正被外部依赖阻塞的部分，用清晰标注的
    占位处理，并记入"欠账清单"
-2. **每个模块写完后，先编译验证，再跑最小化逻辑验证脚本**（`fun main()`
-    + `[PASS]/[FAIL]`断言的模式），不因为"能编译"就跳过逻辑正确性检查
+2. **每个模块写完后，先编译验证，再跑 JUnit 5 + `kotlin.test` 逻辑测试**，
+   不因为"能编译"就跳过逻辑正确性检查；测试只放在`src/test/kotlin`
 3. **按依赖顺序推进**：数学/工具类地基 → 横切基础设施(cable/network) →
    核心枢纽(radarEntity/toolStruct剩余部分) → 具体业务模块(machineI/
    weapon/missile) → 表现层(gui/particle/modelLoader)
@@ -31,30 +31,30 @@
 | `enums` | ✅ 完成，已编译 | 含`CanisterType`家族/`LauncherType`/`VLSType`
   等本轮修正 |
 
-### 阶段1：横切基础设施（已收尾）
+### 阶段1：横切基础设施（纯逻辑骨架已迁入，运行接线待稳定化）
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `cable`（端口协议核心） | ✅ 完成，17项逻辑验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker |
+| `cable`（端口协议核心） | ✅ 完成，11项JUnit验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker；2026-08-29修复D3-D6端口生命周期语义 |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
-| `cable.serializer`（压缩分片） | ✅ 完成，23项逻辑验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
-| `toolStruct` | ✅ 完成（能写的部分），5类转跨阶段欠账 | 9个子包 + 2026-07-25 补齐的 `EntityBasicInfo`/`WeaponEntityData`+`WeaponEntity`/`Link11Mode`/`ASMRandom`（285行，commit da7fc0a，12项测试）。此前误标完成时漏了10个类，核对依赖后确认其中5类（1103行）真的被后续阶段阻塞（`weapon.vls`/`machineI.uyk43`/`missile`/`gui`/`radarEntity.server`），已转记为跨阶段欠账。详见`progress.md` |
-| `network` | 🟡 A层基础设施完成，B层消息类待随业务模块补 | A层（2026-07-25，编译+6项烟雾测试通过）：`ByteBufOutputStream`/`NetworkSerialization`（序列化工具库，含resugar artifact修正）/`PacketHandlerASM`（channel+发送方法+`PacketId`保留全部66个discriminator分配表）/`TileEntityMessage`基类（ACTS寻址用`ActsWorldResolver`接口seam占位）。B层64个具体消息类按约定随各自业务模块重写时再写 |
-| `coreMod` + `hooks` | ✅ 完成，22项逻辑验证通过，**已提交** | ASM字节码注入（8文件）+ 事件消费端`hooks`（7文件）。4个Visitor：实体受击钩子/TextureMap图标补注册/`PlayerManager`+`PlayerInstance`联手新增"查询区块观察玩家"公开API/替换`HooksKt._getLoadingPlayersAt`占位体。`build.gradle.kts`补`FMLCorePlugin`+`FMLCorePluginContainsFMLMod` manifest。同时回补`sendToLoadingPlayers`欠账（2026-07-25，Aegis-System-Mod commit d8f356b） |
-| `observer` | ✅ 完成，8项逻辑验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
+| `cable.serializer`（压缩分片） | ✅ 完成，8项JUnit验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
+| `toolStruct` | ✅ 完成（能写的部分），4类转跨阶段欠账 | 9个子包 + 已补齐的基础类和`WeaponRadarEntityData`；剩余`Tool`/`VlsModuleCell`/`GunLaunchingItem`/`MissileLaunchingItemViewOfGunLI`受weapon/missile/gui阻塞。详见`progress.md` |
+| `network` | 🟡 A层基础设施完成，B层按业务推进 | A层已完成并有6项测试；radar域与当前tileSync消息已落地，其余li/gunLi/missile/link11/other消息随业务模块实现 |
+| `coreMod` + `hooks` | ✅ 完成，当前13项JUnit验证通过，**已提交** | ASM字节码注入（8文件）+ 事件消费端`hooks`（7文件）。4个Visitor：实体受击钩子/TextureMap图标补注册/`PlayerManager`+`PlayerInstance`联手新增"查询区块观察玩家"公开API/替换`HooksKt._getLoadingPlayersAt`占位体。`build.gradle.kts`补`FMLCorePlugin`+`FMLCorePluginContainsFMLMod` manifest。同时回补`sendToLoadingPlayers`欠账（2026-07-25，Aegis-System-Mod commit d8f356b） |
+| `observer` | ✅ 完成，当前7项JUnit验证通过，**已提交** | Observer/Observable接口 + Subject（属性委托+并发安全广播）+ subscribes{}（4文件+烟雾测试），编译+逻辑验证通过（2026-07-25，Aegis-System-Mod commit 2e959ec） |
 | `exception` | ✅ 完成，已编译验证，**已提交** | `PowerCantChangeException`（1个类），编译验证通过（2026-07-25，同 commit 2e959ec） |
 
-**阶段1收尾检查清单**（离开本阶段前必须全部打勾）：
+**阶段1源码迁入检查清单（历史记录）**：
 - [x] `toolStruct`拆分后重新编译通过（2026-07-25 BUILD SUCCESSFUL）
 - [x] **补完 `toolStruct` 缺口里没有依赖阻塞的部分**（2026-07-25，commit da7fc0a）：
   `EntityBasicInfo`/`WeaponEntityData`+`WeaponEntity`/`Link11Mode`/`ASMRandom`
-  共285行，12项测试。余下5类1103行确认为跨阶段依赖阻塞，已转跨阶段欠账
+  共285行，12项测试。当时余下5类1103行转跨阶段欠账；其中
+  `WeaponRadarEntityData` 已随 radarEntity 完成，当前还剩4类1005行
 - [x] 用"原始文件名清单 vs 重写工程实际类型名"做过文件级 diff 复核
   （方法已固化进 `AI_ONBOARDING.md` 6.2.1）
 - [ ] `toolStruct`各子包的逻辑验证脚本（若有）重新跑通
-- [~] `network`模块：**A层基础设施已完成**（2026-07-25，编译+烟雾测试通过）。
-  **B层64个具体消息类未写**——决定按约定随各自业务模块（li/gunLi/missile/
-  radar/tileSync/link11/other）重写时再补，不在阶段1一次性写完。因此本条
+- [~] `network`模块：**A层基础设施已完成**（2026-07-25，编译+测试通过）。
+  B层决定按约定随各自业务模块重写；radar域与当前tileSync消息已经落地。因此本条
   在阶段1语境下视为"基础设施部分已完成"，B层消息类分散到阶段2-4各业务模块
 - [x] `coreMod`完整编写（2026-07-25，commit d8f356b）。ASM注入用
   `org.ow2.asm:asm-debug-all:5.0.3`（Forge 1.7.10 自带，已在编译类路径上，
@@ -66,13 +66,28 @@
   （新增`PacketHandlerASM.sendPacketPlayersLoadingTheBlock`）。
   剩余两项见下方"阶段1遗留欠账"
 
-**阶段1遗留欠账**（不阻塞进入阶段2，但必须记住）：
+**阶段1遗留欠账**（现已纳入下方稳定化里程碑）：
 - [ ] `cable/serializer/CableWireFormat.kt`的`ChunkedPacketSink`仍未接真实网络层
   ——发送基础设施现已齐备，但还缺 B 层消息类
   `CableConnectionDataPacketMessage`（PacketId=96），随`cable`相关业务补
-- [ ] `toolStruct/launchingitem/MissileTarget.kt`占位，待阶段2`radarEntity`
-- [ ] `network/TileEntityMessage.kt`的`ActsWorldResolver` seam，待`acts`+
-  `machineI.uyk43`写完后安装真实resolver
+- [x] `toolStruct/launchingitem/MissileTarget.kt`占位已随阶段2回补
+- [ ] `network/TileEntityMessage.kt`的`ActsWorldResolver` seam，待`acts`落地后
+  安装真实resolver
+
+### 稳定化里程碑：最小可运行闭环（当前优先级最高）
+
+> 2026-08-29质量审计确认：70项测试和assemble全绿只能证明现有纯逻辑与打包
+> 基线，不能证明Mod运行闭环。**本里程碑完成前暂停`machineI_other`。**详细证据、
+> 验收结果和Definition of Done见`docs/00_project/07_code-quality-audit.md`。
+
+| 工作包 | 状态 | 验收重点 |
+|---|---|---|
+| 启动入口与注册收敛 | ⬜ | Logger/config/network/proxy/event bus/GUI/renderer全部接通；只保留一个Mod门面 |
+| cable运行时 | ⬜ | TickEventManager、PortsContainer reset/connect、PacketId 96/99、D1客户端恢复 |
+| radar主引擎重写 | ⬜ | javap核实集合/订阅/iterator/循环/射线；航迹与同步业务测试 |
+| UYK43真实状态机 | ⬜ | 真实Tile类型、NBT、CD阶段、LI/导弹更新和GunLI接缝 |
+| 网络安全与线程 | ⬜ | 方向、距离、权限、payload边界及Minecraft主线程切换 |
+| Forge客户端happy path | ⬜ | 放置设备→连接→探测→同步→保存重载，无残留监听器 |
 
 ### 阶段2：雷达与核心枢纽
 
@@ -96,9 +111,8 @@
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `radarEntity` + `radar`（合并块） | ✅ **已完成** | 见下方进度细目 |
-| `machineI.uyk43` | ✅ 已完成（精读已完成，45个文件全部精读） | CD核心枢纽
-+8种职能变体，是全项目最复杂的单一模块 |
+| `radarEntity` + `radar`（合并块） | 🟡 主要源码已迁入，运行验收重新打开 | `EntityRadar`仍有阻断级反编译控制流残留 |
+| `machineI.uyk43` | 🟡 类型与核心骨架已迁入 | CD cable阶段、自动分配、LI/导弹更新、GunLI和真实Tile切换未闭环 |
 
 **合并块进度**（2026-07-25）：
 
@@ -109,11 +123,11 @@
 | `Logger`（共同前置） | ✅ 已提交 104fb24 |
 | `ServerRadarEntityData`（对数时间轴历史缓冲） | ✅ 已迁入重写工程并提交 |
 | `CommonVars` / `ASMConfigCore`（共同前置，291行） | ✅ 已完成 |
-| `ServerEntityRadarAccess`（事件总线324行） | ✅ 已完成 |
+| `ServerEntityRadarAccess`（事件总线324行） | 🟡 源码已迁入，初始化/事件注册/并发待修 |
 | `SingleServerRadarEntityData`(395) / `ComplexServerRadarEntityData`(928，编队聚类图论) | ✅ 已完成并恢复双向邻接图聚类逻辑 |
-| `radarEntity` client(680) / recording(912) | ✅ 已提供基础实现确保通过编译 |
-| `radar` 顶层：`EntityRadar`(829主引擎) / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | ✅ 已完成 |
-| `radar` `lsd`(1330，显控台) + 6型号的 Block/Tile | ✅ 已完成 |
+| `radarEntity` client(680) / recording(912) | 🟡 基础实现可编译，Complex更新与回放待补 |
+| `radar` 顶层：`EntityRadar` / `TileSPY1D` / `TileSurfaceRadarBase` / `IRadarAntenna` | 🔴 运行验收未过，需整体核实重写 |
+| `radar` `lsd` + 6型号 Block/Tile | 🟡 源码已迁入，注册/renderer/回放待闭环 |
 
 **阶段2收尾检查清单**：
 - [x] 回头补上`toolStruct/launchingitem/MissileTarget.kt`里
@@ -123,15 +137,16 @@
   `docs/machineI/uyk43/tile-uyk43-cd-00.md ~ -03.md`逐一还原，这是全项目最
   关键的核心算法，建议单独分配充分时间+额外的数值验证测试（比如
   构造已知输入输出的拦截场景，验证解算结果是否合理）
+- [ ] `EntityRadar`清除反编译控制流残留并通过航迹/火控/同步测试
+- [ ] UYK43/UYK44真实Tile创建、注册、NBT和网络切换通过集成验收
+- [ ] cable tick与客户端恢复接通后完成雷达设备端到端验证
 
 ### 阶段3：其余machineI + machineO
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `machineI.uyk44` | ✅ 已完成（精读已完成） | 8个完整实现+6个用户确认未完成
-  的"纯枚举占位"（含`TomahawkMissile`——若要开发战斧巡航导弹系统，这是起点） |
-| `machineI_other`(uyq21/anuyh3/cicClearBoard/electric) | ⬜ 未开始（精读已完成） |
-  两段式坐席交互设计需要保留 |
+| `machineI.uyk44` | 🟡 8种变体源码已迁入 | 注册/模式切换仍需稳定化验收；另有6个原mod占位型号 |
+| `machineI_other`(uyq21/anuyh3/cicClearBoard/electric) | ⏸ 稳定化完成前暂停（精读已完成） | 两段式坐席交互设计需要保留 |
 | `machineO`(14个子包) | ⬜ 未开始（精读已完成，含完成度全景图） | 9个空壳+5个完整，
   建议先写5个完整的，9个空壳按P3优先级后续补 |
 
@@ -171,8 +186,8 @@
 | `gui.radarGui` | ⬜ 未开始（精读已完成，6个类） | PPI雷达显示，NATO配色 |
 | `gui`本体 | ⬜ 未开始（精读已完成，89个真实顶层类） | `UYK43GUI`/`UYK44GUI`/
 `UYQ21*`系列实际操作界面 |
-| `hooks`/`debug`/`recipe` | ⬜ 未开始（精读已完成，体量都很小） | 可以
-穿插在其他阶段空隙时间完成 |
+| `hooks` | ✅ 已随阶段1 coreMod完成 | 事件消费端7文件 |
+| `debug`/`recipe` | ⬜ 未开始（精读已完成，体量都很小） | 可以穿插在其他阶段空隙时间完成 |
 | `radar` 渲染层（12文件444行） | ⬜ 未开始 | 阶段2 合并块剥离出来的：6个雷达型号的
 `*Model.kt`/`*Renderer.kt`，依赖 `modelLoader.DirectionModelParallelLoad` +
 `toolStruct.IParallelModelLoad` |
@@ -211,14 +226,15 @@
 
   | 测试类 | 用例数 |
   |---|---|
-  | `CableTest` | 6 |
+  | `CableTest` | 11 |
   | `CableWireFormatTest` | 8 |
   | `CoreModTest` | 13 |
   | `NetworkSerializationTest` | 6 |
   | `ObserverTest` | 7 |
   | `DebugPointTest` | 10 |
   | `ToolStructTypesTest` | 12 |
-  | **合计** | **62，全绿** |
+  | `UYK44Test` | 3 |
+  | **合计** | **70，全绿**（2026-08-29，JDK 8强制重编译） |
 
 - **迁移顺带修掉的实际问题**：这些测试原本在 `src/main` 里，
   会被编译进发布 jar 一起分发给玩家。移到 `src/test` 后自然排除
@@ -244,4 +260,3 @@ docs/99_rebuild/
   need-to-be-done.md         标题"完成度总清单"：mod内容缺什么 + 重写欠账清单
   99_all-needed.md           标题"装备参照表"：真实装备参数考据数据
 ```
-

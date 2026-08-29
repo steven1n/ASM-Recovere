@@ -232,3 +232,31 @@ CFR 对这个方法**完全成功**（Vineflower 的 Kotlin 插件才是失败�
    agent 定义都明确要求 agent 自行追加。**已按派活消息执行追加**（写前后各读一遍、
    断言原内容未被破坏），**同时把本条目全文放进了最终回报**，主控若发现并发
    丢失可直接从回报里恢复。这处规则冲突建议主控裁定并统一。
+
+---
+
+## 2026-08-29 · 主控接手 · cable D3–D6 修复
+
+**范围**：依据 `docs/cable/cable.md` 第 10 节的字节码定论，修复重写工程
+`Aegis-System-Mod/src/main/kotlin/mil/usn/asm/cable/Ports.kt` 中已确认的
+D3–D6；同步扩充 `CableTest.kt` 并校正文档中的当前项目状态。
+
+**实现**：
+1. `Connection` 改为同时持有 master/slave 两端，连接建立、断开均原子更新两端；
+2. 任意一侧调用 `disconnect()` 都会释放双方端口；
+3. 任意一侧 `accept = false` 会立即断开当前连接；
+4. `Connection.isValid` 恢复两侧 `accept` 检查，并验证两端 tile 身份与可达性；
+5. `MasterPort.tryConnectTo` 恢复原版返回语义：禁用/已有连接返回 `true`，
+   只有尝试连接却找不到可用 slave 时返回 `false`；
+6. 两端事件均在一致状态下发出，监听器迭代使用快照，避免通知期间修改集合。
+
+**验证**：`CableTest` 从 6 项扩至 11 项，覆盖单侧断开、slave 侧断开、两侧
+`accept=false`、禁用端口、无可用 slave、双方事件顺序；JDK 8 下定向测试全绿。
+随后以 `./gradlew test --rerun-tasks` 强制重编译并跑完整套件，70/70 全绿。
+
+**剩余欠账**：D1 客户端全量恢复路径仍未实现，继续绑定
+`CableConnectionDataPacketMessage`（PacketId 96）及 `PortsContainer` 的网络阶段方法；
+本次没有把该路径伪装成普通 `tryConnectTo`，避免偏离原版的坐标直连和全量清空语义。
+
+**环境定论**：该旧版 Kotlin/Gradle 工程必须使用 JDK 8。JDK 25 会在 Kotlin 1.7.0
+编译器解析版本号时以 `IllegalArgumentException: 25.0.3` 失败，不属于源码回归。

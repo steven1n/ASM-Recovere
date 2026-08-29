@@ -5,11 +5,62 @@
 
 ---
 
-## P0 — 明确的bug修复（成本低，建议最先做）
+## P0 — 最小可运行闭环（当前唯一开发主线）
+
+> 2026-08-29代码质量审计确认：当前工程可以编译、测试和打包，但启动、注册、
+> tick/cable、radar和UYK43没有形成游戏内闭环。**暂停新增`machineI_other`，先完成
+> 本节。**详细证据与验收定义见`docs/00_project/07_code-quality-audit.md`。
+
+### P0.1 启动骨架与注册
+
+- [ ] 合并`AegisSystemMod`与占位`ModAegisSystem`，全工程只保留一个权威Mod入口
+- [ ] 在正确阶段接通`Logger.registry`、`ASMConfigCore.loadConfig`、
+      `PacketHandlerASM.init`、`proxy.init`及客户端renderer注册
+- [ ] 注册Tick/config/ServerEntityRadarAccess事件和GUI handler
+- [ ] 修复creative tab图标及所有Block的tab引用
+- [ ] 注册当前已迁入的六种雷达Block/Tile，并建立注册清单测试
+- [ ] Forge客户端进入集成世界烟雾验收：无`lateinit`/`Delegates.notNull`异常
+
+### P0.2 cable运行时闭环
+
+- [ ] 实现`TickEventManager`的服务端/客户端队列、更新标记与世界卸载清理
+- [ ] 实现`PortsContainer.doResetPhase/doConnectPhase`及生产环境邻接解析
+- [ ] 实现PacketId 96/99消息、分片发送与重组
+- [ ] 实现D1客户端全量清空后按坐标恢复连接，不能复用服务端拓扑搜索
+- [ ] 集成测试：放置→连接→拒绝/拆除→双端断开→客户端同步
+
+### P0.3 radar热路径重新验证
+
+- [ ] 对`EntityRadar.updateRadar/autoWeaponRadarInternal`逐段跑javap，重写而非
+      局部修补：修正集合包裹、订阅作用域、错误iterator、反向区间和二次射线
+- [ ] 消除`EntityRadar`中的`Any`、危险强转、标签循环和反编译临时变量
+- [ ] 测试航迹新增/更新/丢失、编队分裂、玩家同步和录像器各恰好一次
+- [ ] 测试火炮目标选择、遮挡、俯仰/方位限制及提前量边界
+
+### P0.4 UYK43真实状态机
+
+- [ ] UYK43模式切换必须创建/替换真实Tile子类，并通过NBT和网络往返
+- [ ] `ServerEntityRadarAccess`绑定真实CD与坐标，不再默认`(0,0,0)`
+- [ ] 完成CD cable三阶段、本机RadarSystemInfo、自动WCS分配及LI同步
+- [ ] 完成导弹更新/注销；删除随机UUID stub并保证死亡实体真正移出map
+- [ ] 完成`GunLIController`，或在weapon依赖落地前显式禁用入口并测试
+
+### P0.5 网络与验收门槛
+
+- [ ] 所有服务端handler校验方向、玩家距离、GUI会话/权限和payload边界
+- [ ] 核实SimpleImpl线程模型，world/tile修改统一切回Minecraft主线程
+- [ ] 修复`ServerEntityRadarAccess`弱引用列表的跨线程访问
+- [ ] 建立模块Definition of Done：源码无未登记stub、已注册、tick/network/NBT
+      接通、单元测试+游戏happy path、JDK 8下test+assemble全绿
+
+## P0.6 — 已知局部bug与原mod行为核实
 
 - [x] 修复 `vector/Vec3IRange.contains` 逻辑反转（已用javap确认是真实bug，
   越界返回true、范围内返回false）→ **重写代码里已修复**，原mod代码若要
   参考需注意这个坑
+- [x] 修复 cable 端口D3-D6语义差异（2026-08-29）：`Connection.disconnect()`
+  双向释放、`accept=false`自动断连、`tryConnectTo`返回极性、`isValid`两端
+  accept/世界对象校验；新增5项回归测试
 - [ ] 验证 `weapon.vls/TileVLS.init()` 里 `cellMissileStatus` 被覆盖两次的
   疑似bug（预装弹药的STARE初始状态设计可能从未生效，待javap验证是否
   是真实缺陷还是反编译artifact）→ 走到阶段4写`weapon`时同步做
@@ -69,14 +120,12 @@
       参照 `docs/enums/enum-wire-values.md` 里 `GunLaunchItemPhase` 的判别方法：
       看 `invokespecial` 走的是真构造器还是带 `DefaultConstructorMarker` 的合成版
 
-- [ ] ⚠️ **抢救两处"已重写但当时看不到原方法体"的方法**（2026-07-25 扫描发现）：
-      `cable/MasterPort.kt:84` 和 `toolStruct/Coefficients.kt:140` 是 Vineflower
-      彻底反编译失败的方法（源码里只剩 `$VF: Couldn't be decompiled` + 字节码注释），
-      **而 `cable` 和 `toolStruct` 都已经重写完并通过测试**——说明当时是在没有
-      原方法体的情况下写的，正确性没有依据。
-      派 `decompile-rescuer` 用 CFR + javap 抢救出来，**与重写版本逐条比对**。
-      这是验证既有代码，不只是补资料。全部受影响文件：
-      `grep -rn "Couldn't be decompiled" decompile_clean/`（11 个文件）
+- [~] ⚠️ **抢救并核对两处反编译失败的方法**（2026-08-29 更新）：
+  - [x] `cable/MasterPort.kt:84`：已用 CFR + javap 恢复并逐条比对，
+        同步修复 D3–D6 双向断连、`accept=false`、返回值和端点校验语义。
+  - [ ] `toolStruct/Coefficients.kt:140`：仍需用 CFR + javap 恢复并与重写版比对。
+  - [ ] 继续处理 `decompile_clean/` 其余含 `Couldn't be decompiled`
+        的文件，并将结论登记到 agent ledger。
 
 - [ ] 用 `resugar-sweeper` 跑一次全语料循环边界扫描，产出对照表
       （`enum-arg-extractor` 已验证 agent 产出可信，这个可以放心跑）
@@ -104,53 +153,52 @@
 
 ## P6 — 重写代码进度（权威版见根目录 `progress.md`，此处只留粗粒度索引）
 
-**阶段0 地基 ✅ / 阶段1 横切基础设施 ✅（均已收尾并提交）**
+**阶段0 地基 ✅ / 阶段1源码骨架已迁入，运行时闭环🟡**
 
 - [x] `vector` — Vec2D/Vec3D/Vec3I/Vec3IRange + 序列化扩展（含bug修复）
 - [x] `matrix` — Mat3x3D
 - [x] `enums` — 状态机去反射化 + SM-2完整模型 + WeaponType修正为4种真实类型
       + CanisterType家族 + LauncherType/VLSType/RadarType修正
 - [x] `cable` — 端口协议 + BFS遍历 + 物理电缆洪水填充 + GZIP分片序列化
-- [x] `toolStruct` — 9个子包 + 补齐的4个类；5类因跨阶段依赖转欠账
+- [x] `toolStruct` — 9个子包 + 已补齐`WeaponRadarEntityData`；4类因跨阶段依赖转欠账
       （math/diagnostics/container/tick/launchingitem/power/aiming/radar/capability）
 - [x] `observer` / `exception`（commit 2e959ec）
-- [x] `network` **A层基础设施**（commit 623046d）——B层64个消息类按约定
-      随各业务模块补，见下
+- [x] `network` **A层基础设施**（commit 623046d）——B层按业务模块推进，
+      radar域及当前tileSync消息已落地
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      5套烟雾测试迁移为独立`@Test`，现共62个用例，`./gradlew test` 全绿
+      现有8个测试类、70个用例，JDK 8下`./gradlew test`全绿
 
 **`toolStruct` 缺口处理结果**（2026-07-25）
 
 曾发现 10 个类从未重写。核对依赖后：**能写的 4 项 285 行已补完**
-（commit da7fc0a，12 项测试）；余下 5 项 1103 行是真实的跨阶段阻塞，
-已并入下方"跨阶段约定/欠账"。
+（commit da7fc0a，12 项测试）；当时余下 5 项 1103 行转为跨阶段阻塞，
+其中 `WeaponRadarEntityData` 已随 radarEntity 完成，当前还剩 4 项 1005 行。
 
 - [x] `EntityBasicInfo` / `WeaponEntityData`+`WeaponEntity` / `Link11Mode` / `ASMRandom`
 
-**阶段2（已完成）**
+**阶段2（主要源码已迁入；2026-08-29审计后重新打开）**
 
-- [x] `radarEntity` — 雷达追踪核心
-- [x] `radar` — `EntityRadar.updateRadar` 主引擎 与 基础雷达方块
-- [x] `radar` — LSD 显示系统
-- [x] `radar` — 其余 6 个型号 Block/Tile
-- [x] 回补 `MissileTarget.kt` 占位与网络 B 层消息类
-- [x] `machineI.uyk43` — 核心枢纽CD，全项目最复杂模块
-- [x] `machineI.uyk44` — 8种发射台与火控控制器
+- [~] `radarEntity` — 类型和主要算法已迁入；事件生命周期与业务测试待补
+- [~] `radar` — 主引擎源码已迁入，但存在阻断级控制流残留，见P0.3
+- [~] `radar` — LSD及6型号源码已迁入；回放、注册和renderer尚未闭环
+- [x] 回补 `MissileTarget.kt` 占位与当前radar网络消息类源码
+- [~] `machineI.uyk43` — 核心骨架已迁入，CD/GunLI/导弹更新仍有stub，见P0.4
+- [~] `machineI.uyk44` — 8种变体源码已迁入，注册/模式切换依赖P0.1/P0.4
 - [ ] 阶段3-5 其余模块 — 见 `REBUILD_PLAN.md`
 
 **跨阶段约定/欠账**（每条都绑定在某个未来模块上，别漏）
 
-- [ ] network **B层64个消息类**：每写一个业务模块，顺带把它名下的消息类
+- [ ] network **剩余B层消息类**：每写一个业务模块，顺带把它名下的消息类
       写掉并在 `PacketHandlerASM.init()` 取消注释注册
-- [x] `toolStruct/launchingitem/MissileTarget.kt` 占位 → 待 `radarEntity`
+- [x] `toolStruct/launchingitem/MissileTarget.kt` 占位已随 `radarEntity` 回补
 - [ ] `cable/serializer/CableWireFormat.kt` 的 `ChunkedPacketSink` → 只差 B层
       消息类 `CableConnectionDataPacketMessage`（PacketId=96），发送基础设施已就绪
 - [ ] `network/TileEntityMessage.kt` 的 `ActsWorldResolver` seam →
-      待 `acts` + `machineI.uyk43` 写完后安装真实 resolver
-- [ ] **`toolStruct` 的 5 个跨阶段阻塞类**（1103行）：
-      ~~`WeaponRadarEntityData`(98) → 待 `radarEntity.server`~~ ✅已随 `radarEntity` 补完；
+      `machineI.uyk43` 源码骨架已迁入；待 `acts` 落地且 UYK43
+      稳定化后安装真实 resolver
+- [ ] **`toolStruct` 的 4 个跨阶段阻塞类**：
       `Tool`(247)/`VlsModuleCell`(20) → 待阶段4 `weapon.vls`；
       `GunLaunchingItem`(383)/`MissileLaunchingItemViewOfGunLI`(355，适配器模式之二)
       → 待 `machineI.uyk43`+`missile`+`gui`
@@ -180,5 +228,5 @@
   本清单的详细版本）
 - 精读+重写进度追踪：`progress.md`（根目录）
 
-> 早期文档提到的 `docs/00_project/01_module-map.md` 从未创建过（git 全历史
-> 无该文件），引用已删除。整体架构图见 `AI_ONBOARDING.md` 第4.1节。
+> 项目依赖图见 `docs/00_project/01_module-map.md`；整体指挥链架构图见
+> `AI_ONBOARDING.md` 第4.1节。
