@@ -260,3 +260,27 @@ D3–D6；同步扩充 `CableTest.kt` 并校正文档中的当前项目状态。
 
 **环境定论**：该旧版 Kotlin/Gradle 工程必须使用 JDK 8。JDK 25 会在 Kotlin 1.7.0
 编译器解析版本号时以 `IllegalArgumentException: 25.0.3` 失败，不属于源码回归。
+
+---
+
+## 2026-08-29 · 主控接手 · P0.1启动与注册收敛（第一轮）
+
+**实现**：
+
+1. 删除占位`ModAegisSystem`，将creative tab、proxy数据和GUI owner全部收敛到
+   `AegisSystemMod`；
+2. preInit按Logger→config→network→registry顺序接线，init注册GUI handler、
+   Tick/config/ServerEntityRadarAccess事件并调用proxy renderer/init；
+3. 建立权威注册清单，注册UYK43、UYK44、OPS20、OPS24B、OPS28、
+   SPS49、SPY-1D V5/V6及已迁入Tile子类；
+4. 客户端绑定UYK43和六种雷达renderer，creative tab图标改为UYK43；
+5. 修正OPS24B与SPY-1D V5/V6的贴图路径，并为CoreMod声明MC 1.7.10版本。
+
+**验证**：JDK 8下74/74 JUnit通过，`assemble --rerun-tasks`通过。
+Forge客户端实际启动，CoreMod注入成功，FML识别4个Mod，出现
+`AegisSystemMod initialization complete`与`successfully loaded 4 mods`，进入主菜单；
+修正后无ASM域贴图缺失。
+
+**未完成**：尚未自动操作原生Minecraft界面进入集成世界，因此创意栏取物、
+放置、模式切换和NBT重载仍保持未验收。GUI具体容器/界面也未迁入，
+当前handler是安全的统一路由接缝，会拒绝未实现GUI。

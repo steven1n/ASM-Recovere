@@ -13,13 +13,14 @@
 
 ### P0.1 启动骨架与注册
 
-- [ ] 合并`AegisSystemMod`与占位`ModAegisSystem`，全工程只保留一个权威Mod入口
-- [ ] 在正确阶段接通`Logger.registry`、`ASMConfigCore.loadConfig`、
+- [x] 合并`AegisSystemMod`与占位`ModAegisSystem`，全工程只保留一个权威Mod入口
+- [x] 在正确阶段接通`Logger.registry`、`ASMConfigCore.loadConfig`、
       `PacketHandlerASM.init`、`proxy.init`及客户端renderer注册
-- [ ] 注册Tick/config/ServerEntityRadarAccess事件和GUI handler
-- [ ] 修复creative tab图标及所有Block的tab引用
-- [ ] 注册当前已迁入的六种雷达Block/Tile，并建立注册清单测试
-- [ ] Forge客户端进入集成世界烟雾验收：无`lateinit`/`Delegates.notNull`异常
+- [x] 注册Tick/config/ServerEntityRadarAccess事件和GUI handler
+- [x] 修复creative tab图标及所有Block的tab引用
+- [x] 注册当前已迁入的六种雷达Block/Tile，并建立注册清单测试
+- [~] Forge客户端烟雾验收：已加载到主菜单，Mod/CoreMod/8个Block及renderer
+      初始化成功且贴图引用无缺失；仍需进入集成世界并验证创意栏、放置与重载
 
 ### P0.2 cable运行时闭环
 
@@ -168,7 +169,7 @@
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      现有8个测试类、70个用例，JDK 8下`./gradlew test`全绿
+      现有9个测试类、74个用例，JDK 8下`./gradlew test`全绿
 
 **`toolStruct` 缺口处理结果**（2026-07-25）
 

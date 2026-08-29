@@ -34,15 +34,16 @@ JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部 70 个用例，全绿**（2026-08-29 强制重编译验证；
-  含新增的 UYK44 3 项和 cable 端口生命周期回归 5 项）。但这些测试没有覆盖
-  Mod启动、设备注册、cable tick、`EntityRadar`热路径或UYK43主循环，不能把
+  **`./gradlew test` 跑全部 74 个用例，全绿**（2026-08-29 强制重编译验证；
+  含UYK44、cable端口生命周期和注册清单测试）。Mod入口、配置、网络、事件、
+  GUI路由、客户端renderer与8个Block注册已接通，Forge客户端可加载到主菜单。
+  但测试尚未覆盖集成世界、cable tick、`EntityRadar`热路径或UYK43主循环，不能把
   “测试全绿”解释成“游戏内可用”。
 - `network` B层消息类按业务模块逐步补：`radarEntity`/`radar`及当前
   `tileSync` 所需消息已落地，其余 li/gunLi/missile/link11/other 消息随对应
   模块实现并在 `PacketHandlerASM.init()` 注册。
 - **阶段2重新打开**：`radarEntity`/`radar`/`machineI.uyk43`主要类型和算法骨架
-  已迁入，但启动接线、`EntityRadar`控制流、CD业务stub与集成测试未收尾。
+  已迁入，但`EntityRadar`控制流、CD业务stub与集成测试未收尾。
 - **当前唯一主线是“最小可运行闭环”**：先修启动/注册、cable运行时、radar、
   UYK43与网络安全；完成后才恢复`machineI_other`，随后是`machineO`。
 

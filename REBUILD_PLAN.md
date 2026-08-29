@@ -76,13 +76,13 @@
 
 ### 稳定化里程碑：最小可运行闭环（当前优先级最高）
 
-> 2026-08-29质量审计确认：70项测试和assemble全绿只能证明现有纯逻辑与打包
+> 2026-08-29质量审计确认：74项测试和assemble全绿只能证明现有纯逻辑与打包
 > 基线，不能证明Mod运行闭环。**本里程碑完成前暂停`machineI_other`。**详细证据、
 > 验收结果和Definition of Done见`docs/00_project/07_code-quality-audit.md`。
 
 | 工作包 | 状态 | 验收重点 |
 |---|---|---|
-| 启动入口与注册收敛 | ⬜ | Logger/config/network/proxy/event bus/GUI/renderer全部接通；只保留一个Mod门面 |
+| 启动入口与注册收敛 | 🟡 接线完成，主菜单烟雾通过 | 唯一Mod门面、Logger/config/network/proxy/event bus/GUI路由/renderer及8个Block已接通；待集成世界放置/NBT验收 |
 | cable运行时 | ⬜ | TickEventManager、PortsContainer reset/connect、PacketId 96/99、D1客户端恢复 |
 | radar主引擎重写 | ⬜ | javap核实集合/订阅/iterator/循环/射线；航迹与同步业务测试 |
 | UYK43真实状态机 | ⬜ | 真实Tile类型、NBT、CD阶段、LI/导弹更新和GunLI接缝 |

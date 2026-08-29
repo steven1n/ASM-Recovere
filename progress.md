@@ -147,11 +147,14 @@
 
 ### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
 
-> JDK 8下70项测试与完整assemble均通过，但审计确认现有测试没有进入Mod启动、
+> JDK 8下74项测试与完整assemble均通过；Forge客户端已通过主菜单启动烟雾，
+> 但尚未完成集成世界验收，且现有测试没有进入
 > cable tick、radar热路径和UYK43主循环。新增业务模块前，先完成
 > `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
 
-- [ ] 接通唯一Mod入口：Logger/config/network/proxy/event bus/GUI/renderer
+- [x] 接通唯一Mod入口：Logger/config/network/proxy/event bus/GUI路由/renderer
+- [x] 注册UYK43、UYK44和六种雷达；注册清单、唯一ID与Tile无参构造有测试保护
+- [~] Forge客户端已加载到主菜单；集成世界创意栏、放置、NBT重载仍待验收
 - [ ] 实现TickEventManager、PortsContainer reset/connect及cable D1客户端恢复
 - [ ] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
 - [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
@@ -245,7 +248,7 @@
 | `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
 | `104fb24` | **`Logger`** |
 
-**当日测试：40 → 62 个用例，全绿**（后续已增至70个）。
+**当日测试：40 → 62 个用例，全绿**（后续已增至74个）。
 
 ### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 

@@ -17,14 +17,19 @@
 - 主源码 195 个 Kotlin 文件、约 9927 行；测试仅 8 个类，覆盖明显集中在
   cable纯逻辑、序列化、coreMod、observer和少量类型约束。
 
+P0.1首轮修复后重新验证：测试增至74项、测试类增至9个，assemble通过；Forge
+客户端成功加载4个Mod到主菜单，`AegisSystemMod initialization complete`出现且
+无未初始化字段异常。集成世界验收仍未完成。
+
 ## 2. 阻断级发现
 
-### 2.1 Mod启动链未接通
+### 2.1 Mod启动链未接通（✅ P0.1首轮已修复）
 
 `AegisSystemMod.preInit/init`尚未调用Logger、配置、PacketHandler、proxy初始化，
 也没有注册TickEventManager、配置事件、ServerEntityRadarAccess事件或GUI handler。
 `ServerEntityRadarAccess`构造时会读取`ASMConfigCore.rsUptime`，因此正确初始化顺序
-不是可选优化，而是运行前提。
+不是可选优化，而是运行前提。现已按Logger→config→network→registry顺序接线，
+init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；主菜单烟雾通过。
 
 ### 2.2 EntityRadar仍有反编译控制流残留
 
@@ -44,11 +49,14 @@
 PacketId 96/99及客户端全量恢复路径D1尚未实现。端口D3-D6已修复并有11项测试，
 但目前没有生产调度器真正驱动它们。
 
-### 2.4 注册、类型切换和GUI未闭环
+### 2.4 注册、类型切换和GUI未闭环（注册已修，状态机仍阻断）
 
-当前只注册UYK43/UYK44两个Block及部分Tile，已迁入的六种雷达没有进入注册表；
-源码同时存在`AegisSystemMod`和占位`ModAegisSystem`，方块仍引用后者的null creative
-tab。`BlockUYK43`始终创建`TileUYK43(None)`，改变mode不会替换成CD/WCS等真实子类。
+初始审计时只注册UYK43/UYK44两个Block及部分Tile，六种雷达未进入注册表；
+源码同时存在`AegisSystemMod`和占位`ModAegisSystem`，方块引用后者的null creative
+tab。P0.1现已删除占位门面、修复creative tab与贴图引用，并注册UYK43/UYK44和
+六种雷达及客户端renderer；注册清单有唯一ID、无参Tile构造测试。GUI路由已注册，
+但具体GUI尚未迁入。`BlockUYK43`仍始终创建`TileUYK43(None)`，改变mode不会替换成
+CD/WCS等真实子类，留给P0.4。
 
 ### 2.5 UYK43 CD仍含业务stub
 

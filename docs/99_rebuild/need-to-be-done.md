@@ -221,7 +221,8 @@ Packet发送/接收。
 - `AegisSystemMod`未接Logger/config/network/proxy/event/GUI初始化；
 - `TickEventManager`为空，`PortsContainer`缺reset/connect生产阶段；
 - `EntityRadar`仍有集合包裹、订阅作用域、错误iterator、反向区间等控制流残留；
-- Block/Tile/renderer注册不完整，`ModAegisSystem`占位门面仍被生产代码引用；
+- ✅ P0.1已删除`ModAegisSystem`占位门面，并接通当前Block/Tile/renderer注册；
+  集成世界放置与NBT重载仍待验收；
 - UYK43模式不会创建真实子类，CD/GunLI/导弹更新仍含stub；
 - 服务端handler缺方向、距离、权限、payload边界和线程校验。
 
