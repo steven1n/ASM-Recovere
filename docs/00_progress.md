@@ -428,8 +428,8 @@ gui.radarGui/gui本体均已补齐）。工作重心已经从"精读"转入"重�
 - 当前主线：启动/注册、cable tick与D1、EntityRadar、UYK43、网络安全组成的
   “最小可运行闭环”；`machineI_other`在此之后恢复
 - 阶段4-5：weapon/missile与完整表现层待推进
-- JDK 8强制重编译下74个JUnit用例和assemble全绿；Forge客户端已加载到
-  主菜单，但尚未完成集成世界验收
+- JDK 8下83个JUnit用例全绿；Forge客户端已完成集成世界取得/放置、正常
+  退出重载、旧ID迁移和Tick调度回归；Cable真实世界适配器与同步仍待完成
 
 代码质量审计与完成定义见`docs/00_project/07_code-quality-audit.md`。
 

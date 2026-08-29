@@ -19,13 +19,18 @@
 - [x] 注册Tick/config/ServerEntityRadarAccess事件和GUI handler
 - [x] 修复creative tab图标及所有Block的tab引用
 - [x] 注册当前已迁入的六种雷达Block/Tile，并建立注册清单测试
-- [~] Forge客户端烟雾验收：已加载到主菜单，Mod/CoreMod/8个Block及renderer
-      初始化成功且贴图引用无缺失；仍需进入集成世界并验证创意栏、放置与重载
+- [x] Forge客户端烟雾验收：Mod/CoreMod/8个Block及renderer初始化成功；进入
+      集成世界后用创意模式取得UYK43/OPS20、完成放置，并在正常退出重载后按
+      原坐标验证两者仍存在；早期重写误用的`tile.UYK-43/44`方块/物品ID也已迁移
 
 ### P0.2 cable运行时闭环
 
-- [ ] 实现`TickEventManager`的服务端/客户端队列、更新标记与世界卸载清理
-- [ ] 实现`PortsContainer.doResetPhase/doConnectPhase`及生产环境邻接解析
+- [x] 实现`TickEventManager`的服务端/客户端队列、更新标记、三阶段屏障、
+      失效Tile裁剪与世界卸载清理（commit 576c156，5项生命周期测试）
+- [x] 实现`PortsContainer.doResetPhase/doConnectPhase`及基于物理`CableNetwork`
+      的邻接解析算法（同commit，3项新增端口/拓扑测试）
+- [ ] 把`WorldCableConnectionResolver`接入真实Cable Block/Tile的世界查找与
+      放置/拆除注册；当前算法已有测试，但生产世界适配器尚未安装
 - [ ] 实现PacketId 96/99消息、分片发送与重组
 - [ ] 实现D1客户端全量清空后按坐标恢复连接，不能复用服务端拓扑搜索
 - [ ] 集成测试：放置→连接→拒绝/拆除→双端断开→客户端同步
@@ -169,7 +174,7 @@
 - [x] `coreMod` + `hooks` — ASM字节码注入（commit d8f356b），
       同时回补 `sendToLoadingPlayers` 欠账
 - [x] **测试基础设施正规化** — `src/test/kotlin` + JUnit 5 + `kotlin.test`，
-      现有9个测试类、74个用例，JDK 8下`./gradlew test`全绿
+      现有10个测试类、83个用例，JDK 8下`./gradlew test`全绿
 
 **`toolStruct` 缺口处理结果**（2026-07-25）
 

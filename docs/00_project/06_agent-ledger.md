@@ -284,3 +284,29 @@ Forge客户端实际启动，CoreMod注入成功，FML识别4个Mod，出现
 **未完成**：尚未自动操作原生Minecraft界面进入集成世界，因此创意栏取物、
 放置、模式切换和NBT重载仍保持未验收。GUI具体容器/界面也未迁入，
 当前handler是安全的统一路由接缝，会拒绝未实现GUI。
+
+---
+
+## 2026-08-29 · 主控接手 · P0.1验收与P0.2第一批
+
+**范围**：重写工程的旧注册名兼容、Forge集成世界回归、`TickEventManager`、
+`PortsContainer`阶段、物理CableNetwork邻接解析；同步根目录状态文档。
+**未覆盖**：真实Cable Block/Tile世界适配器、Packet 96/99、客户端D1恢复、
+EntityRadar热路径、UYK43真实Tile状态机。
+
+**产出**：
+
+1. Aegis-System-Mod commit `7a3b7e9`：早期`tile.UYK-43/44`方块与物品ID迁移；
+2. Aegis-System-Mod commit `576c156`：双端Tick队列、更新合并、三阶段屏障、
+   失效/卸载清理、PortsContainer reset/connect、物理网络邻接核心；
+3. 测试总数74→83；新增5项Tick生命周期、3项端口/拓扑及1项注册迁移测试；
+4. 集成世界完成UYK43/OPS20取得、放置、正常退出、重载持久化及新Tick回归。
+
+**结论**：P0.1可关闭；P0.2的调度器与纯逻辑核心完成，但生产世界适配和网络同步
+仍是阻断项，状态保持进行中而非完成。
+
+**移交**：下一步把真实Cable Block/Tile注册到世界适配器，然后按原版全量协议
+实现Packet 96/99、`PortsContainer.doIo`与D1坐标恢复；客户端恢复不能复用服务端
+拓扑搜索。
+
+**偏差**：无。用户已有的AT删除与`sounds.json`/`mcmod.info`改动未纳入代码提交。

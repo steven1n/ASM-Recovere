@@ -10,16 +10,18 @@
 的重写中间态。此前文档中的“radar/UYK43 已完成”应理解为“主要类型与算法骨架
 已经迁入”，不能理解为“注册、生命周期、网络、持久化和玩家操作全部可用”。
 
-2026-08-29 使用 JDK 8 验证：
+2026-08-29 最新一轮使用 JDK 8 验证：
 
-- `./gradlew test --rerun-tasks`：70/70 通过；
-- `./gradlew assemble --rerun-tasks`：compile、reobf、shadow、assemble 通过；
-- 主源码 195 个 Kotlin 文件、约 9927 行；测试仅 8 个类，覆盖明显集中在
-  cable纯逻辑、序列化、coreMod、observer和少量类型约束。
+- `./gradlew test`：83/83 通过；
+- `./gradlew assemble`：compile、reobf、shadow、assemble 通过；
+- 主源码196个Kotlin文件、约10395行；测试10个类、约1518行。覆盖仍集中在
+  cable/Tick纯逻辑、序列化、coreMod、observer和少量类型约束，radar/UYK43
+  业务热路径尚无对应覆盖。
 
-P0.1首轮修复后重新验证：测试增至74项、测试类增至9个，assemble通过；Forge
-客户端成功加载4个Mod到主菜单，`AegisSystemMod initialization complete`出现且
-无未初始化字段异常。集成世界验收仍未完成。
+P0.1/P0.2第一批修复后重新验证：测试增至83项、测试类增至10个；Forge客户端
+成功加载4个Mod并进入集成世界。UYK43/OPS20可在创意模式取得并放置，正常退出
+重载后仍能按原坐标找到；早期重写误用的`tile.UYK-43/44`方块和物品注册名可显式
+迁移。Tick调度器接入后再次进入同一世界并正常卸载，无新增运行时异常。
 
 ## 2. 阻断级发现
 
@@ -29,7 +31,7 @@ P0.1首轮修复后重新验证：测试增至74项、测试类增至9个，asse
 也没有注册TickEventManager、配置事件、ServerEntityRadarAccess事件或GUI handler。
 `ServerEntityRadarAccess`构造时会读取`ASMConfigCore.rsUptime`，因此正确初始化顺序
 不是可选优化，而是运行前提。现已按Logger→config→network→registry顺序接线，
-init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；主菜单烟雾通过。
+init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；集成世界回归通过。
 
 ### 2.2 EntityRadar仍有反编译控制流残留
 
@@ -43,11 +45,14 @@ init阶段注册GUI、Tick/config/radar事件并调用proxy renderer/init；主�
 
 该文件不能以“已完成”对待，必须结合javap整体重写并建立业务测试。
 
-### 2.3 cable没有运行时驱动
+### 2.3 cable运行时闭环（🟡 调度与核心算法已恢复）
 
-`TickEventManager`四个方法均为空；`PortsContainer`缺原版reset/connect/IO阶段；
-PacketId 96/99及客户端全量恢复路径D1尚未实现。端口D3-D6已修复并有11项测试，
-但目前没有生产调度器真正驱动它们。
+commit 576c156已恢复服务端/客户端动作队列、更新合并标记、严格的全局
+reset→connect→business阶段屏障、失效Tile裁剪与世界卸载清理；
+`PortsContainer.doResetPhase/doConnectPhase`及基于物理`CableNetwork`的邻接解析
+核心也已落地。相关测试使cable端口测试从11增至14项，并新增5项Tick生命周期
+测试。仍缺真实Cable Block/Tile到`WorldCableConnectionResolver`的世界适配器、
+PacketId 96/99、`doIo`和客户端全量恢复路径D1，因此cable仍不能标为完整闭环。
 
 ### 2.4 注册、类型切换和GUI未闭环（注册已修，状态机仍阻断）
 
@@ -60,7 +65,8 @@ CD/WCS等真实子类，留给P0.4。
 
 ### 2.5 UYK43 CD仍含业务stub
 
-CD的cable三阶段、自动WCS分配、LaunchingItem同步、导弹目标更新及
+CD已接通通用cable reset/connect，但业务第三阶段、自动WCS分配、
+LaunchingItem同步、导弹目标更新及
 `GunLIController`均未完成；死亡导弹路径加入随机UUID且未从`listMissiles`删除。
 本地雷达融合还加入了空`RadarSystemInfo`，不是本机真实配置。
 

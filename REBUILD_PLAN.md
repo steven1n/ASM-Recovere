@@ -35,7 +35,7 @@
 
 | 模块 | 状态 | 备注 |
 |---|---|---|
-| `cable`（端口协议核心） | ✅ 完成，11项JUnit验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker；2026-08-29修复D3-D6端口生命周期语义 |
+| `cable`（端口协议核心） | ✅ 完成，14项JUnit验证通过 | Master/Slave/Connection/InfinitySlavePorts/PortsContainer+Walker；2026-08-29修复D3-D6并补reset/connect与物理网络邻接核心 |
 | `cable`（物理电缆网络） | ✅ 完成 | CableNetwork+CableConnectionMaker洪水填充 |
 | `cable.serializer`（压缩分片） | ✅ 完成，8项JUnit验证通过 | GZIP+分片核心逻辑；真实网络发送依赖`network`模块（欠账） |
 | `toolStruct` | ✅ 完成（能写的部分），4类转跨阶段欠账 | 9个子包 + 已补齐的基础类和`WeaponRadarEntityData`；剩余`Tool`/`VlsModuleCell`/`GunLaunchingItem`/`MissileLaunchingItemViewOfGunLI`受weapon/missile/gui阻塞。详见`progress.md` |
@@ -76,14 +76,15 @@
 
 ### 稳定化里程碑：最小可运行闭环（当前优先级最高）
 
-> 2026-08-29质量审计确认：74项测试和assemble全绿只能证明现有纯逻辑与打包
-> 基线，不能证明Mod运行闭环。**本里程碑完成前暂停`machineI_other`。**详细证据、
+> 2026-08-29质量审计确认：83项测试全绿与Forge集成世界回归仍只能证明当前
+> 已覆盖的启动、注册、持久化、Tick及纯逻辑基线，不能证明整个Mod运行闭环。
+> **本里程碑完成前暂停`machineI_other`。**详细证据、
 > 验收结果和Definition of Done见`docs/00_project/07_code-quality-audit.md`。
 
 | 工作包 | 状态 | 验收重点 |
 |---|---|---|
-| 启动入口与注册收敛 | 🟡 接线完成，主菜单烟雾通过 | 唯一Mod门面、Logger/config/network/proxy/event bus/GUI路由/renderer及8个Block已接通；待集成世界放置/NBT验收 |
-| cable运行时 | ⬜ | TickEventManager、PortsContainer reset/connect、PacketId 96/99、D1客户端恢复 |
+| 启动入口与注册收敛 | ✅ | 唯一Mod门面、全部启动服务及8个Block接通；集成世界取得/放置/退出重载和旧ID迁移通过 |
+| cable运行时 | 🟡 Tick与端口阶段已完成 | 仍需真实Cable Tile世界适配器、PacketId 96/99、D1客户端恢复与端到端放置/断开测试 |
 | radar主引擎重写 | ⬜ | javap核实集合/订阅/iterator/循环/射线；航迹与同步业务测试 |
 | UYK43真实状态机 | ⬜ | 真实Tile类型、NBT、CD阶段、LI/导弹更新和GunLI接缝 |
 | 网络安全与线程 | ⬜ | 方向、距离、权限、payload边界及Minecraft主线程切换 |

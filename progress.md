@@ -81,8 +81,9 @@
 - [x] `cable`（端口协议核心）— CableKind/SignalKind/CableConnectableInfo，
   ICableConnectableBlock/Tile/ICableUpdateTile，MasterPort/SlavePort/
   Connection，InfinitySlavePorts，PortsContainer+Walker
-  —— **11项 JUnit 验证通过**；2026-08-29 按 javap 结论修复双向断连、
-  `accept=false`自动断连、`tryConnectTo`返回语义和`isValid`端点校验
+  —— **14项 JUnit 验证通过**；2026-08-29 按 javap 结论修复双向断连、
+  `accept=false`自动断连、`tryConnectTo`返回语义和`isValid`端点校验，并补
+  reset/connect阶段与基于物理CableNetwork的邻接解析算法
 - [x] `cable`（物理电缆网络）— CableNetwork + CableConnectionMaker洪水填充
 - [x] `cable.serializer` — CableWireFormat(GZIP+分片) + ChunkedPacketAccumulator
   —— **8项 JUnit 验证通过**（真实网络发送依赖`network`模块，已留占位）
@@ -147,18 +148,22 @@
 
 ### 当前稳定化里程碑：最小可运行闭环（2026-08-29审计后新增）
 
-> JDK 8下74项测试与完整assemble均通过；Forge客户端已通过主菜单启动烟雾，
-> 但尚未完成集成世界验收，且现有测试没有进入
-> cable tick、radar热路径和UYK43主循环。新增业务模块前，先完成
+> JDK 8下83项测试全绿；Forge客户端已完成集成世界放置、退出重载和P0.2
+> Tick调度回归，但真实Cable Block/Tile世界适配器、同步、radar热路径和UYK43
+> 主循环仍未闭环。新增业务模块前，先完成
 > `docs/00_project/07_code-quality-audit.md`定义的最小可运行闭环。
 
 - [x] 接通唯一Mod入口：Logger/config/network/proxy/event bus/GUI路由/renderer
 - [x] 注册UYK43、UYK44和六种雷达；注册清单、唯一ID与Tile无参构造有测试保护
-- [~] Forge客户端已加载到主菜单；集成世界创意栏、放置、NBT重载仍待验收
-- [ ] 实现TickEventManager、PortsContainer reset/connect及cable D1客户端恢复
+- [x] Forge客户端进入集成世界；UYK43/OPS20可取得、放置并在退出重载后保留；
+      早期`tile.UYK-43/44`注册名已有显式迁移
+- [~] TickEventManager双端队列/更新标记/卸载清理与PortsContainer
+      reset/connect、物理网络邻接核心已完成；仍需真实Cable Tile世界适配器、
+      Packet 96/99及D1客户端恢复
 - [ ] 按javap重写`EntityRadar`残留控制流并补航迹/同步/录像/火控测试
 - [ ] 完成UYK43真实Tile类型切换、CD阶段、LI/导弹更新与GunLI接缝
-- [ ] 注册现有雷达与Tile，并完成Forge客户端集成世界happy path
+- [~] 现有雷达与Tile注册及基础放置/重载happy path已完成；完整
+      放置设备→连接→探测→同步链路仍待P0.2-P0.4
 
 ### 阶段2：雷达与核心枢纽（主要源码已迁入，运行验收重新打开）
 
@@ -230,7 +235,8 @@
     **适配器模式之二**) → 待 `machineI.uyk43` + `missile` + `gui`
 - `machineI.uyk43/GunLIController`仍是受上述发射项与weapon阻塞的接缝
 - cable端口D3-D6语义缺陷 **✅ 2026-08-29已修复并新增5项回归测试**；
-  客户端连接全量恢复路径（D1）仍待B层消息接入时补
+  Tick/PortsContainer阶段与邻接核心 **✅ commit 576c156**；真实Cable Tile
+  世界适配器和客户端连接全量恢复路径（D1）仍待B层消息接入时补
 
 ---
 
@@ -248,7 +254,7 @@
 | `7d6007e` | **`radarEntity.debugPoint`** + `CommonEntityRadarAccess` |
 | `104fb24` | **`Logger`** |
 
-**当日测试：40 → 62 个用例，全绿**（后续已增至74个）。
+**当日测试：40 → 62 个用例，全绿**（后续已增至83个）。
 
 ### 本日发现的原 mod 缺陷（均已 javap 核实，非反编译 artifact）
 

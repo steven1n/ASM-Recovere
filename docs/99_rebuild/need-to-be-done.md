@@ -210,19 +210,22 @@ Packet发送/接收。
 ### 6. `cable` 客户端连接恢复路径 — 依赖B层消息
 
 2026-08-29已修复D3-D6：双向断连、`accept=false`自动释放、`tryConnectTo`
-返回语义及`isValid`端点校验。仍缺原版`MasterPort.$$setData`对应的客户端
-全量恢复入口与`PortsContainer.doResetPhase/doIo`；应与
+返回语义及`isValid`端点校验。commit 576c156又补上Tick双端队列、更新标记、
+卸载清理、`PortsContainer.doResetPhase/doConnectPhase`和基于物理
+`CableNetwork`的邻接算法。仍缺真实Cable Block/Tile世界适配器、原版
+`MasterPort.$$setData`对应的客户端全量恢复入口与`PortsContainer.doIo`；应与
 `CableConnectionDataPacketMessage`一起落地，不能复用服务端拓扑搜索路径。
 
 ### 7. 运行闭环稳定化 — 阻塞新增业务模块
 
 2026-08-29审计确认以下问题必须先处理：
 
-- `AegisSystemMod`未接Logger/config/network/proxy/event/GUI初始化；
-- `TickEventManager`为空，`PortsContainer`缺reset/connect生产阶段；
+- ✅ `AegisSystemMod`已接Logger/config/network/proxy/event/GUI初始化；
+- ✅ `TickEventManager`与`PortsContainer`阶段已恢复；真实Cable Tile世界适配器、
+  Packet 96/99和D1仍缺；
 - `EntityRadar`仍有集合包裹、订阅作用域、错误iterator、反向区间等控制流残留；
-- ✅ P0.1已删除`ModAegisSystem`占位门面，并接通当前Block/Tile/renderer注册；
-  集成世界放置与NBT重载仍待验收；
+- ✅ P0.1已删除`ModAegisSystem`占位门面，接通当前Block/Tile/renderer注册，
+  并通过集成世界取得、放置、退出重载及旧ID迁移验收；
 - UYK43模式不会创建真实子类，CD/GunLI/导弹更新仍含stub；
 - 服务端handler缺方向、距离、权限、payload边界和线程校验。
 

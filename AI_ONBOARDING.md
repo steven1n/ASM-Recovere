@@ -34,18 +34,21 @@ JDK 8编译、测试和打包，但代码质量审计确认尚未形成游戏内
   基类，commit 623046d）；`coreMod`+`hooks`（ASM字节码注入8文件+事件消费端
   7文件，commit d8f356b）。
 - **测试基础设施已正规化**：`src/test/kotlin` + JUnit 5 + `kotlin.test`，
-  **`./gradlew test` 跑全部 74 个用例，全绿**（2026-08-29 强制重编译验证；
-  含UYK44、cable端口生命周期和注册清单测试）。Mod入口、配置、网络、事件、
-  GUI路由、客户端renderer与8个Block注册已接通，Forge客户端可加载到主菜单。
-  但测试尚未覆盖集成世界、cable tick、`EntityRadar`热路径或UYK43主循环，不能把
-  “测试全绿”解释成“游戏内可用”。
+  **`./gradlew test` 跑全部83个用例，全绿**（2026-08-29 JDK 8验证；新增
+  Tick双端队列/三阶段屏障和物理CableNetwork邻接解析测试）。Mod入口、配置、
+  网络、事件、GUI路由、客户端renderer与8个Block注册已接通；Forge客户端已进入
+  集成世界，完成UYK43/OPS20取得、放置、正常退出与重载持久化检查。
+  cable的生产世界适配器、Packet 96/99、客户端D1恢复、`EntityRadar`热路径和
+  UYK43主循环仍未闭环，不能把“测试全绿”解释成“游戏内可用”。
 - `network` B层消息类按业务模块逐步补：`radarEntity`/`radar`及当前
   `tileSync` 所需消息已落地，其余 li/gunLi/missile/link11/other 消息随对应
   模块实现并在 `PacketHandlerASM.init()` 注册。
 - **阶段2重新打开**：`radarEntity`/`radar`/`machineI.uyk43`主要类型和算法骨架
   已迁入，但`EntityRadar`控制流、CD业务stub与集成测试未收尾。
-- **当前唯一主线是“最小可运行闭环”**：先修启动/注册、cable运行时、radar、
-  UYK43与网络安全；完成后才恢复`machineI_other`，随后是`machineO`。
+- **当前唯一主线是“最小可运行闭环”**：P0.1启动/注册已完成；P0.2已完成
+  Tick调度器、PortsContainer阶段和邻接核心，下一步接真实Cable Tile世界适配器，
+  再做Packet 96/99与D1；之后依次是radar、UYK43与网络安全。完成后才恢复
+  `machineI_other`，随后是`machineO`。
 
 详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md` P0。
 
