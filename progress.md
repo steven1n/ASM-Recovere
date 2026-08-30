@@ -1,5 +1,9 @@
 # progress.md（根目录）— 精读 + 重写进度打勾清单
 
+> **归档状态（2026-08-30）**：本文是逆向与早期重写的完整进度账本。当前里程碑、
+> 工作包与验收状态已迁至`Aegis-System-Mod/docs/ROADMAP.md`和`docs/tasks/`，不再在
+> 两个仓库同时打勾。组织迁移说明见`MIGRATION_TO_AGENT_ORG.md`。
+
 > 精读进度 + 重写进度的打勾清单。本文件在本轮长期对话结尾处基于完整对话
 > 记录重新生成，反映截至目前的真实状态。请用这份覆盖本地旧版本。
 
@@ -11,11 +15,10 @@
 
 | 目录 | 角色 | 内容 |
 |---|---|---|
-| `ASM-Recovere`（**本目录**） | 逆向资料库 + 进度中枢 | `decompile_clean/asm/` 反编译源码、`docs/` 精读成果、`progress.md`/`REBUILD_PLAN.md`/`TODO.md`/`AI_ONBOARDING.md` 全部规划文档。**无 gradle 工程，不编译。** |
-| `Aegis-System-Mod`（`~/IdeaProjects/Aegis-System-Mod`） | 真正的重写 gradle 工程 | 重写后的 Kotlin 代码全部落在这里（`src/main/kotlin/mil/usn/asm/`）。vector/matrix/enums/cable/toolStruct/observer/exception 等成果均在此。编译验证用 `./gradlew compileKotlin`。 |
+| `ASM-Recovere`（**本目录**） | 逆向证据与历史档案 | 反编译源码、字节码核查、精读成果、装备考据及历史进度。**无Gradle工程，不拥有当前任务状态。** |
+| `Aegis-System-Mod` | 活跃工程与工程事实源 | 生产代码、根`AGENTS.md`、架构/ADR、路线图、工作包、构建状态。编译验证在该仓库执行。 |
 
-**约定**：所有"精读/规划/进度记录"写在本目录；所有"重写代码"写进 `Aegis-System-Mod`。
-提交重写代码时在 `Aegis-System-Mod` 里 commit，本目录只提交文档变更。
+**约定**：新的计划与进度写入活跃仓库；本目录只接受工作包明确要求的证据产出。
 
 ---
 
@@ -256,7 +259,7 @@
 
 ## 四、2026-07-25 历史进度快照
 
-> 本节保留当日调查记录，不再代表当前下一步；当前阶段以第二节为准。
+> 本节保留当日调查记录，不代表当前下一步；当前权威状态见活跃代码仓库。
 
 ### 本日完成
 
@@ -312,10 +315,11 @@
 原本写去了 99_rebuild）；agent 定义里把"自检"从"声明方法相同"改为"必须重新
 跑出结果并贴证据"——这次它是声明等价而非演示等价，自检形同虚设。
 
-### 当前下一步（2026-08-30）
+### 迁移前最后记录的下一步（2026-08-30）
 
 P0最小可运行闭环已完成；用户随后把优先级调整为模型/渲染/贴图。第一批表现层
 基础设施和8个P0设备由commit `f3687af`完成，雷达跨帧插值由`aeb28bc`补齐，物品
 视图保持原版贴图图标。下一步先为控制台补通电/屏幕发光状态和视觉回归场景；随后在
 业务设备迁入时扩展OBJ与weapon/missile renderer，再处理P1及恢复`machineI_other`。
-完整清单见`TODO.md`和`docs/00_project/07_code-quality-audit.md`。
+该快照之后的权威任务已迁至`Aegis-System-Mod/docs/tasks/`；历史完整清单仍见
+`TODO.md`和`docs/00_project/07_code-quality-audit.md`。

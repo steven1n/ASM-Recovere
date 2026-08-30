@@ -1,5 +1,9 @@
 # REBUILD_PLAN.md
 
+> **归档状态（2026-08-30）**：本文保留完整模块迁移历史和深层依赖分析；当前路线图
+> 与里程碑权威版已迁至`Aegis-System-Mod/docs/ROADMAP.md`。新工作必须先进入该仓库的
+> `docs/tasks/ACTIVE.md`，不要直接从本文旧阶段表开工。迁移规则见`MIGRATION_TO_AGENT_ORG.md`。
+
 > 重写工作的阶段/模块/优先级规划。与`docs/99_rebuild/need-to-be-done.md`
 > （"mod内容缺什么"）配套使用——那份文档回答"原mod缺什么"，本文档回答
 > "重写工作该按什么顺序推进"。
@@ -255,8 +259,8 @@
 ```
 REBUILD_PLAN.md              本文档
 AI_ONBOARDING.md             新AI/新开发者入职文档
-progress.md                  精读 + 重写进度的唯一权威打勾清单
-TODO.md                      全部具体行动项（P0-P7 分级）
+progress.md                  精读 + 早期重写进度归档账本
+TODO.md                      历史具体行动项（提升为工作包后才可实施）
 docs/00_progress.md          逆向工程全局导航（正文标题仍写作"00_总览"）
 docs/99_rebuild/
   need-to-be-done.md         标题"完成度总清单"：mod内容缺什么 + 重写欠账清单

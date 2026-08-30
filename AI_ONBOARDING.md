@@ -2,9 +2,9 @@
 
 > 本文档是给**任何接手本项目的新AI/新开发者**看的入职文档。
 > 项目：AegisSystemMod（Minecraft Forge 1.7.10 Kotlin mod）逆向工程 + 从零重写。
-> 阅读顺序建议：本文档 → `docs/00_project/07_code-quality-audit.md`
-> → `TODO.md` P0 → `docs/00_progress.md` →
-> `docs/99_rebuild/need-to-be-done.md` → `REBUILD_PLAN.md` → 具体要动手的模块文档。
+> **当前工作入口已迁移**：先读重写仓库`Aegis-System-Mod/AGENTS.md`及其要求的
+> 架构、路线图、工作包和构建报告；只有工作包需要追查原始行为时再读本文档。
+> 本仓库的组织迁移说明见`MIGRATION_TO_AGENT_ORG.md`。
 
 ---
 
@@ -16,14 +16,11 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 （包名`mil.usn.asm`，仓库路径本地为`~/IdeaProjects/Aegis-System-Mod`）。
 
 **两个工程的分工（新接手第一件要搞清楚的事）**：
-- **`ASM-Recovere`**（本目录）= 逆向资料库 + 进度中枢。存放 `decompile_clean/asm/`
-  反编译源码、`docs/` 精读成果、`progress.md`/`REBUILD_PLAN.md`/`TODO.md`/
-  本文档等全部规划文档。**无 gradle 工程，不编译。**
-- **`Aegis-System-Mod`**（`~/IdeaProjects/Aegis-System-Mod`）= 真正的重写
-  gradle 工程。重写后的 Kotlin 代码（`src/main/kotlin/mil/usn/asm/`）全部在这里，
-  编译用 `./gradlew compileKotlin`。
-- **约定**：精读/规划/进度记录写在本目录；重写代码写进 `Aegis-System-Mod`。
-  提交时两个工程各自 commit。
+- **`ASM-Recovere`**（本目录）= 逆向证据与历史档案。存放反编译源码、字节码核查、
+  精读成果、装备考据和历史重写记录。**无Gradle工程，不拥有当前任务状态。**
+- **`Aegis-System-Mod`** = 活跃重写工程，同时拥有当前`AGENTS.md`、架构、ADR、路线图、
+  工作包、构建状态和生产代码，是工程事实源。
+- **约定**：新进度只写活跃仓库；本仓库只在工作包产生新的逆向证据时更新对应资料。
 
 **当前所处阶段**（截至 2026-08-30）：逆向精读已实质性完成，重写工程的
 **P0最小可运行闭环已经关闭**（commit `10a1d69`）：
@@ -55,14 +52,13 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
 - **真实运行验收**：Forge客户端连续两次进入同一集成世界，4个Mod、CoreMod、
   双端握手、Packet 96/99、保存与重载均正常；物理雷达可右键开关，UYK43/UYK44
   有最小模式GUI。
-- **当前主线由用户调整为表现层**：commit `f3687af`完成通用MQO解析/Forge注册、
+- **组织迁移时主线已调整为表现层**：commit `f3687af`完成通用MQO解析/Forge注册、
   Display List缓存和资源重载清理，并恢复UYK43、UYK44及六种雷达的模型、方向、
   旋转部件与贴图；commit `aeb28bc`又补齐OPS-28/SPS-49的partial-tick旋转插值，
   物品视图维持原始贴图图标。45个MQO及18张模型贴图有自动资产校验和游戏内视觉
-  验收。下一步先补控制台通电/屏幕发光状态与视觉回归场景，随后随设备模块扩展OBJ/
-  武器/导弹renderer，再回到P1功能缺陷。
+  验收。迁移后的下一步及工作包以`Aegis-System-Mod/docs/tasks/ACTIVE.md`为准。
 
-详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md`。
+详细历史审计见`docs/00_project/07_code-quality-audit.md`，历史欠账见`TODO.md`。
 
 ---
 
@@ -442,27 +438,25 @@ MissileQueItem        — 轻量调度凭证（80tick延迟发射，CD每tick分
 
 ### 7.3 建议的第一步操作（新对话开场白模板）
 ```
-继续 AegisSystemMod 逆向工程+重写项目。
-已读 AI_ONBOARDING.md / docs/00_progress.md /
-     docs/99_rebuild/need-to-be-done.md / REBUILD_PLAN.md / progress.md。
+进入 AegisSystemMod 组织化开发模式。
+以 Aegis-System-Mod 为活跃工程与事实源，先读取：
+AGENTS.md / ARCHITECTURE.md / docs/ROADMAP.md /
+docs/tasks/ACTIVE.md / docs/reports/BUILD_STATUS.md /
+docs/reports/KNOWN_ISSUES.md。
 
-两个工程：
-- 资料库 ASM-Recovere（反编译源码+文档+进度）
-- 重写工程 ~/IdeaProjects/Aegis-System-Mod（gradle，代码写这里）
+你担任 GENERAL CONTRACTOR：先确认当前里程碑、依赖和可并行工作包；
+架构歧义交给 Architect，普通实现交给 Implementation，验收交给 QA。
+每个派工必须包含 OBJECTIVE / READ FIRST / SCOPE / DO NOT CHANGE /
+ACCEPTANCE CRITERIA / VERIFY / REPORT。
 
-当前资料库 git：[粘贴 git log --oneline -5]
-当前重写工程 git：[粘贴 cd Aegis-System-Mod && git log --oneline -5]
-当前 docs/ 目录：[粘贴 find docs -name "*.md"]
-接下来想做：[具体任务，比如"继续写 coreMod 模块" 或
-            "调查 TileMk158VLS 64格之谜" 或 "补全 SM-3 导弹实体类"]
+不要先修改代码。先报告当前可立即派发、被阻塞和可并行的工作包。
 ```
 
 ### 7.4 权威进度文档的分工（避免文档打架）
-- `progress.md`（资料库根目录）= 精读+重写进度的**唯一权威打勾清单**，
-  含两工程关系说明。任何进度变化以它为准。
-- `REBUILD_PLAN.md`（资料库根目录）= 重写阶段/模块/优先级规划（阶段0-5）。
-- `TODO.md`（资料库根目录）= 全部具体行动项（P0-P7 分级）。
-- `docs/00_progress.md` = 逆向精读期的总结导航，第8节起指向上述三份文档，
-  **不再记录重写进度**（避免与 progress.md 重复冲突）。
-- 每完成一个模块并提交，请同步更新 progress.md + REBUILD_PLAN.md，并在
-  commit message 里写清对应的另一工程 commit 号，方便交叉追溯。
+- `Aegis-System-Mod/AGENTS.md` = 组织章程与启动地图。
+- `Aegis-System-Mod/ARCHITECTURE.md` + `docs/decisions/` = 当前架构与决策。
+- `Aegis-System-Mod/docs/ROADMAP.md` + `docs/tasks/` = 当前里程碑与工作包。
+- `Aegis-System-Mod/docs/reports/` = 构建状态和已知问题。
+- 本仓库`progress.md`/`REBUILD_PLAN.md`/`TODO.md` = 历史重写账本与深层欠账，
+  不再同步普通进度；需要实施的条目先提升为活跃仓库的工作包。
+- `docs/00_progress.md` = 逆向成果导航，不再记录当前工程进度。
