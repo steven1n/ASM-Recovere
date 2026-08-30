@@ -219,6 +219,8 @@
 - [x] `modelLoader`核心职责重写：MQO解析、UV/法线/三角化、双编码、Forge适配、
       CPU缓存、渲染线程Display List与资源重载清理
 - [x] UYK43/UYK44及六种雷达真实模型和贴图完成游戏内视觉验收
+- [x] OPS-28/SPS-49跨帧旋转插值（commit `aeb28bc`）；物品栏/手持/掉落物继续保留
+      原版方块贴图图标
 - [ ] 13个OBJ和其余设备/武器/导弹renderer随对应业务模块迁入
 
 详见`REBUILD_PLAN.md`的完整阶段划分。
@@ -313,6 +315,7 @@
 ### 当前下一步（2026-08-30）
 
 P0最小可运行闭环已完成；用户随后把优先级调整为模型/渲染/贴图。第一批表现层
-基础设施和8个P0设备已由commit `f3687af`完成。下一步在业务设备迁入时扩展
-OBJ与weapon/missile renderer，再处理P1及恢复`machineI_other`。完整清单见`TODO.md`和
-`docs/00_project/07_code-quality-audit.md`。
+基础设施和8个P0设备由commit `f3687af`完成，雷达跨帧插值由`aeb28bc`补齐，物品
+视图保持原版贴图图标。下一步先为控制台补通电/屏幕发光状态和视觉回归场景；随后在
+业务设备迁入时扩展OBJ与weapon/missile renderer，再处理P1及恢复`machineI_other`。
+完整清单见`TODO.md`和`docs/00_project/07_code-quality-audit.md`。

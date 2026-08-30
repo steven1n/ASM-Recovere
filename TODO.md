@@ -103,8 +103,13 @@ reobf/shadow打包通过。Forge客户端连续两次加载同一集成世界，
 - [x] 恢复UYK43、UYK44、OPS-20/24B/28、SPS-49、SPY-1D V5/V6真实TESR，
       包含方块朝向、OPS-28/SPS-49旋转部件、原始缩放和规范化`asm:`贴图路径
 - [x] 45个MQO全部解析、18张模型贴图全部解码；P0设备动画组与TESR契约有测试
-- [x] JDK 8下160/160测试及`clean test assemble`通过；Forge两轮进入世界，
+- [x] JDK 8下163/163测试及`clean test assemble`通过；Forge两轮进入世界，
       现场确认模型/贴图/Display List渲染，无新增模型或OpenGL异常
+- [x] OPS-28、SPS-49旋转部件改为partial-tick短弧插值；跨0°不反向跳转，角度
+      归一化与环绕行为有单测（commit `aeb28bc`）
+- [x] 保持物品栏、手持和掉落物使用原版方块贴图图标；不为当前设备引入3D物品模型
+- [ ] 为控制台屏幕与电源状态补充发光/关闭视觉，并建立覆盖世界模型、原始物品贴图
+      图标和资源包重载的截图验收场景
 - [ ] 随后续设备迁入扩展13个OBJ与weapon/missile/machineI_other renderer；
       未注册、无Tile运行时的模型暂不制造脱离业务的展示壳
 

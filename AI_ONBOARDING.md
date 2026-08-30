@@ -57,8 +57,10 @@ Minecraft mod。原mod（`AegisSystemMod` v1.5.7a，作者疑似日本开发者�
   有最小模式GUI。
 - **当前主线由用户调整为表现层**：commit `f3687af`完成通用MQO解析/Forge注册、
   Display List缓存和资源重载清理，并恢复UYK43、UYK44及六种雷达的模型、方向、
-  旋转部件与贴图；45个MQO及18张模型贴图有自动资产校验和游戏内视觉验收。
-  下一步随设备模块扩展OBJ/武器/导弹renderer，再回到P1功能缺陷。
+  旋转部件与贴图；commit `aeb28bc`又补齐OPS-28/SPS-49的partial-tick旋转插值，
+  物品视图维持原始贴图图标。45个MQO及18张模型贴图有自动资产校验和游戏内视觉
+  验收。下一步先补控制台通电/屏幕发光状态与视觉回归场景，随后随设备模块扩展OBJ/
+  武器/导弹renderer，再回到P1功能缺陷。
 
 详细审计见`docs/00_project/07_code-quality-audit.md`，可执行清单见`TODO.md`。
 

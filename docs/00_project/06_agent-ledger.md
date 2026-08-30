@@ -384,3 +384,22 @@ reobf/shadow通过。Forge客户端两轮载入`New World`，现场截图确认�
 **边界**：本批完成当前已注册的8个设备，不虚构尚无Block/Tile运行时的武器展示
 壳。LSD、weapon/missile和`machineI_other`模型随对应业务模块继续。用户已有的
 AT删除（staged）与`sounds.json`/`mcmod.info`编辑（unstaged）仍未纳入提交。
+
+---
+
+## 2026-08-30 · 主控接手 · 模型表现层第二批
+
+**实现**：
+
+1. `RotateModelTile`保存前一Tick角度，OPS-28/SPS-49渲染器使用partial tick沿短弧
+   插值，解决低帧率下按Tick跳动及跨0°反向旋转；
+2. 角度归一化与环绕插值加入自动测试；物品栏、手持和掉落物明确维持原始方块贴图
+   图标，不引入3D MQO预览。
+
+**验证**：重写commit `aeb28bc`；JDK 8下163/163测试及`clean test assemble`通过。
+Forge客户端再次进入`New World`并完成4 Mod双端握手；日志未出现新的模型、贴图或
+OpenGL异常。Kotlin MR-JAR的Forge ASM5扫描警告与Forge版本检查JSON警告为既有开发
+环境噪声。
+
+**下一步**：实现控制台通电/屏幕发光状态，并建立覆盖世界模型、原始物品贴图图标和
+资源包重载的视觉回归场景；OBJ和武器/导弹renderer仍与对应业务运行时一起迁入。
